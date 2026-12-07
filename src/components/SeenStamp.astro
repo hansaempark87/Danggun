@@ -1,0 +1,29 @@
+---
+// "봤어요" 도장. 로그인 없이 브라우저(localStorage)에만 기록됩니다.
+interface Props { id: string; title: string }
+const { id, title } = Astro.props;
+---
+<div class="seen" data-seen={id} data-seen-title={title}>
+  <button type="button" class="stamp" data-seen-btn aria-pressed="false">
+    <span class="circle" aria-hidden="true"><span>봤어요</span></span>
+    <span class="txt" data-seen-text>감상했다면 도장을 찍어 주세요</span>
+  </button>
+  <p class="count label" data-seen-count></p>
+</div>
+
+<style>
+  .seen { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 18px 0; }
+  .stamp { display: flex; align-items: center; gap: 16px; text-align: left; }
+  .circle {
+    width: 64px; height: 64px; border-radius: 50%; border: 1.5px dashed var(--muted);
+    display: grid; place-items: center; font-size: 13px; font-weight: 700; color: var(--muted);
+    transition: all .5s var(--ease);
+  }
+  .stamp[aria-pressed='true'] .circle {
+    border: 2px solid var(--accent); color: var(--accent); transform: rotate(-12deg);
+    animation: thump .5s var(--ease);
+  }
+  .txt { font-weight: 600; }
+  .count { margin: 0; }
+  @keyframes thump { 0% { transform: scale(1.6) rotate(-30deg); opacity: 0; } 100% { transform: scale(1) rotate(-12deg); opacity: 1; } }
+</style>

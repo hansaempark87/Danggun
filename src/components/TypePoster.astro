@@ -1,0 +1,51 @@
+---
+// 이미지가 없는 글(대구 전시 브리핑 등)을 위한 타이포그래피 포스터
+import type { Post } from '../lib/posts';
+import { CORNERS } from '../data/corners';
+interface Props { post: Post; mode?: 'card' | 'hero' | 'full' }
+const { post, mode = 'card' } = Astro.props;
+const c = CORNERS[post.data.corner];
+---
+<div class:list={['poster', mode]} data-tilt={mode !== 'full' ? '' : undefined} data-cursor={mode !== 'full' ? 'VIEW' : undefined}>
+  <div class="inner frame" transition:name={`art-${post.id}`}>
+    <p class="label"><span class="dot"></span>{c.en}</p>
+    <p class="t">{post.data.title}</p>
+    <p class="label foot">Daegu · Weekday</p>
+    <span class="sheen" aria-hidden="true"></span>
+    <span class="grid" aria-hidden="true"></span>
+  </div>
+</div>
+
+<style>
+  .poster { perspective: 1400px; }
+  .inner {
+    position: relative; overflow: hidden;
+    background: var(--ink); color: var(--wall);
+    padding: clamp(22px, 3vw, 44px);
+    display: flex; flex-direction: column; justify-content: space-between;
+    aspect-ratio: 4 / 5;
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .7s var(--ease);
+    box-shadow: 0 30px 60px -30px rgba(0,0,0,.45);
+  }
+  .full .inner { aspect-ratio: 16 / 9; }
+  .hero .inner { aspect-ratio: 4 / 5; }
+  .label { color: #a9a69e; position: relative; z-index: 1; }
+  .t {
+    position: relative; z-index: 1; margin: 0;
+    font-size: clamp(28px, 3.4vw, 56px); line-height: 1.12; letter-spacing: -0.05em; font-weight: 700;
+  }
+  .card .t { font-size: clamp(22px, 2.2vw, 32px); }
+  .full .t { font-size: clamp(32px, 5vw, 80px); max-width: 16ch; }
+  .grid {
+    position: absolute; inset: 0; pointer-events: none; opacity: .5;
+    background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(420px circle at var(--mx, 70%) var(--my, 30%), #000, transparent 70%);
+    -webkit-mask-image: radial-gradient(420px circle at var(--mx, 70%) var(--my, 30%), #000, transparent 70%);
+  }
+  .sheen {
+    position: absolute; inset: 0; pointer-events: none;
+    background: radial-gradient(500px circle at var(--mx, 70%) var(--my, 30%), rgba(216,50,30,.35), transparent 50%);
+  }
+</style>

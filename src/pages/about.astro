@@ -1,0 +1,33 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="소개" description="대구 평일 미술관은 평일에 미술관을 함께 걷는 대구의 동네 모임이에요.">
+  <section class="wrap head">
+    <p class="label" data-reveal><span class="dot"></span>About</p>
+    <h1 class="display" data-reveal style="--i:1">평일 아침,<br />작품 한 점.</h1>
+  </section>
+  <section class="wrap body">
+    <div class="prose" data-reveal>
+      <p class="lede"><strong>{SITE.name}</strong>은 당근 동네 모임에서 시작했어요. 사람이 붐비지 않는 평일에 대구의 미술관과 갤러리를 함께 걷는 모임이에요.</p>
+      <h2>매주 월요일부터 금요일까지</h2>
+      <p>월요명화, 대구 전시 브리핑, 한국의 미, 숨은그림 읽기, 예술 한 스푼. 다섯 개의 코너로 매일 아침 작품 한 점과 이야기를 전해요. 모임 채팅방에는 짧은 소개를, 이곳에는 크게 확대해 볼 수 있는 이미지와 감상 포인트를 올려요.</p>
+      <h2>작품 이미지에 대하여</h2>
+      <p>메트로폴리탄 미술관, 시카고 미술관 등 세계 미술관이 공개한 퍼블릭 도메인(CC0) 이미지와, 국립중앙박물관 등 공공기관이 출처표시 조건으로 공개한 공공저작물(공공누리 제1유형)을 사용해요. 저작권이 남아 있는 근현대 작품과 전시 포스터는 이미지 대신 공식 링크로 소개해요. 모든 작품 페이지에 출처를 밝혀요.</p>
+      <p>Google Arts &amp; Culture는 초고화질 감상과 작품 탐색을 위한 바로가기로 연결해요.</p>
+      <h2>모임 참여 · 문의</h2>
+      <p>당근 앱에서 「대구 평일 미술관」 모임을 검색해 주세요. 잘못된 정보나 저작권 관련 문의는 아래 메일로 보내 주시면 빠르게 확인할게요.</p>
+      <p class="contact">contact@weekdayart.co.kr</p>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 56px; }
+  .head h1 { margin-top: 16px; }
+  .body { border-top: 1px solid var(--ink); padding-top: 48px; }
+  .prose { max-width: 720px; margin-left: auto; }
+  .prose h2 { font-size: 22px; letter-spacing: -0.04em; margin: 44px 0 10px; }
+  .prose p { color: var(--ink-2); font-size: 17px; }
+  .contact { font-weight: 700; color: var(--ink) !important; }
+</style>

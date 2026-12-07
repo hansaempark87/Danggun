@@ -1,0 +1,72 @@
+---
+import Base from '../layouts/Base.astro';
+import { VENUES } from '../data/venues';
+import { EXHIBITIONS } from '../data/exhibitions';
+import { todayKST } from '../lib/posts';
+const today = todayKST();
+const current = EXHIBITIONS.filter((e) => e.end >= today).sort((a, b) => a.end.localeCompare(b.end));
+const fmt = (s: string) => s.replaceAll('-', '.');
+---
+<Base title="대구 전시" description="지금 대구에서 볼 수 있는 전시와 평일에 가기 좋은 미술관을 모았어요.">
+  <section class="wrap head">
+    <p class="label" data-reveal><span class="dot"></span>Exhibitions in Daegu</p>
+    <h1 class="display" data-reveal style="--i:1">지금, 대구에서<br />볼 수 있는 전시</h1>
+    <p class="lede" data-reveal style="--i:2">매주 화요일 「대구 전시 브리핑」과 함께 갱신해요. 방문 전에는 꼭 각 기관의 공식 안내에서 휴관일과 예약 여부를 확인해 주세요.</p>
+  </section>
+
+  <section class="wrap list">
+    {current.length > 0 ? (
+      <ol>
+        {current.map((e, i) => (
+          <li data-reveal style={`--i:${i % 6}`}>
+            <a href={e.url} target="_blank" rel="noopener">
+              <span class="date">{fmt(e.start)} — {fmt(e.end)}</span>
+              <span class="title">{e.title}</span>
+              <span class="venue">{e.venue}{e.free ? ' · 무료' : ''} ↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    ) : (
+      <p class="empty" data-reveal>이번 주 전시 목록을 정리하고 있어요. 화요일 브리핑을 기다려 주세요.</p>
+    )}
+  </section>
+
+  <section class="wrap venues">
+    <h2 class="h2" data-reveal>평일에 가기 좋은 대구의 전시 공간</h2>
+    <div class="grid">
+      {VENUES.map((v, i) => (
+        <a class="venue-card" href={v.map} target="_blank" rel="noopener" data-reveal style={`--i:${i % 6}`}>
+          <span class="label">{v.area}</span>
+          <span class="name">{v.name}</span>
+          <span class="note">{v.note}</span>
+          <span class="map">지도 보기 ↗</span>
+        </a>
+      ))}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 56px; }
+  .head h1 { margin: 16px 0 24px; }
+  .head .lede { max-width: 40em; }
+  .list ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .list a { display: grid; grid-template-columns: 220px 1fr auto; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; transition: padding .5s var(--ease); }
+  .list a:hover { padding-left: 14px; }
+  .date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .title { font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
+  .venue { font-size: 14px; color: var(--ink-2); }
+  .empty { border-top: 1px solid var(--ink); padding: 32px 0; color: var(--ink-2); margin: 0; }
+  .venues { padding-top: clamp(64px, 9vw, 130px); }
+  .venues h2 { margin-bottom: 32px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
+  .venue-card { display: flex; flex-direction: column; gap: 8px; padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 220px; transition: background .4s var(--ease), color .4s var(--ease); }
+  .venue-card:hover { background: var(--ink); color: var(--wall); }
+  .venue-card:hover .note { color: #c9c6be; }
+  .name { font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
+  .note { color: var(--ink-2); font-size: 14px; }
+  .map { margin-top: auto; font-size: 13px; font-weight: 600; }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .list a { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } }
+</style>

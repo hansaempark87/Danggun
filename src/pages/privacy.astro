@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE } from '../data/site';
+---
+<Base title="개인정보처리방침" description={`${SITE.name} 개인정보처리방침`}>
+  <section class="wrap doc">
+    <p class="label"><span class="dot"></span>Privacy</p>
+    <h1 class="h2">개인정보처리방침</h1>
+    <p class="note">시행일: 2026년 12월 7일 · 광고 도입 시 내용을 갱신합니다.</p>
+
+    <h2>1. 수집하는 개인정보</h2>
+    <p>{SITE.name}(이하 '사이트')은 회원가입 없이 이용할 수 있으며, 이름·연락처 등 개인을 식별할 수 있는 정보를 직접 수집하지 않아요.</p>
+
+    <h2>2. 브라우저에 저장되는 정보</h2>
+    <p>'봤어요' 도장 기록은 이용자 기기의 브라우저 저장소(localStorage)에만 저장되며 사이트 서버로 전송되지 않아요. 브라우저 설정에서 언제든 삭제할 수 있어요.</p>
+
+    <h2>3. 쿠키와 광고</h2>
+    <p>사이트는 방문 통계 분석과 광고 게재를 위해 Google 등 제3자 서비스를 이용할 수 있어요. Google을 포함한 제3자 광고 사업자는 쿠키를 사용해 이용자의 이 사이트 및 다른 사이트 방문 기록을 바탕으로 광고를 게재할 수 있어요. 이용자는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 맞춤 광고를 해제할 수 있어요.</p>
+
+    <h2>4. 외부 링크</h2>
+    <p>작품 이미지와 링크는 각 미술관·박물관, Wikimedia Commons, Google Arts &amp; Culture 등 외부 사이트로 연결돼요. 외부 사이트의 개인정보 처리는 해당 사이트의 방침을 따라요.</p>
+
+    <h2>5. 문의</h2>
+    <p>개인정보 관련 문의: contact@weekdayart.co.kr</p>
+  </section>
+</Base>
+
+<style>
+  .doc { max-width: 760px; padding-top: clamp(40px, 6vw, 96px); }
+  h1 { margin: 12px 0 8px; }
+  .note { color: var(--muted); font-size: 14px; margin-bottom: 40px; }
+  h2 { font-size: 18px; letter-spacing: -0.03em; margin: 36px 0 8px; }
+  p { color: var(--ink-2); }
+  a { text-decoration: underline; text-underline-offset: 4px; }
+</style>

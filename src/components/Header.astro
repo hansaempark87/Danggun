@@ -1,0 +1,53 @@
+---
+import { SITE } from '../data/site';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/', label: '오늘의 작품', match: (p: string) => p === '/' || p.startsWith('/works') },
+  { href: '/archive', label: '아카이브', match: (p: string) => p.startsWith('/archive') },
+  { href: '/exhibitions', label: '대구 전시', match: (p: string) => p.startsWith('/exhibitions') },
+  { href: '/about', label: '소개', match: (p: string) => p.startsWith('/about') },
+];
+---
+<header class="site-header">
+  <div class="wrap bar">
+    <a href="/" class="brand" aria-label={`${SITE.name} 홈`}>
+      <span class="mark" aria-hidden="true"></span>
+      <span class="ko">{SITE.name}</span>
+      <span class="en">Weekday Art</span>
+    </a>
+    <nav aria-label="주요 메뉴">
+      <ul>
+        {nav.map((n) => (
+          <li><a href={n.href} class:list={[{ active: n.match(path) }]} data-nav>{n.label}</a></li>
+        ))}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--wall) 82%, transparent);
+    backdrop-filter: saturate(1.4) blur(14px);
+    -webkit-backdrop-filter: saturate(1.4) blur(14px);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+  .brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; letter-spacing: -0.03em; font-size: 17px; white-space: nowrap; }
+  .mark { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; align-self: center; }
+  .en { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  ul { display: flex; gap: clamp(14px, 2.4vw, 36px); list-style: none; margin: 0; padding: 0; }
+  nav a { font-size: 14px; font-weight: 500; color: var(--ink-2); position: relative; padding: 6px 0; white-space: nowrap; }
+  nav a::after {
+    content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--ink);
+    transform: scaleX(0); transform-origin: right; transition: transform .5s var(--ease);
+  }
+  nav a:hover::after, nav a.active::after { transform: scaleX(1); transform-origin: left; }
+  nav a.active { color: var(--ink); font-weight: 600; }
+  @media (max-width: 720px) {
+    .en { display: none; }
+    .bar { height: auto; padding-top: 12px; padding-bottom: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
+    ul { gap: 18px; overflow-x: auto; max-width: 100%; }
+  }
+</style>

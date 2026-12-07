@@ -1,0 +1,160 @@
+---
+import Base from '../layouts/Base.astro';
+import Artwork from '../components/Artwork.astro';
+import TypePoster from '../components/TypePoster.astro';
+import PostCard from '../components/PostCard.astro';
+import { getPublished, formatDate, ymd } from '../lib/posts';
+import { CORNERS, CORNER_ORDER } from '../data/corners';
+import { VENUES } from '../data/venues';
+
+const posts = await getPublished();
+const today = posts[0];
+const total = posts.length;
+const recent = posts.slice(1, 7);
+
+// 이번 주(월~금) 진열대
+const monday = today ? new Date(today.data.date) : new Date();
+monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
+const week = CORNER_ORDER.map((corner, i) => {
+  const d = new Date(monday);
+  d.setUTCDate(monday.getUTCDate() + i);
+  const post = posts.find((p) => ymd(p.data.date) === ymd(d));
+  return { corner, date: d, post };
+});
+---
+<Base image={today?.data.image?.src}>
+  {today ? (
+    <section class="hero wrap">
+      <div class="hero-text">
+        <p class="label" data-reveal><span class="dot"></span>Today · {formatDate(today.data.date)}</p>
+        <p class="corner" data-reveal style="--i:1">{CORNERS[today.data.corner].name}</p>
+        <h1 class="display" data-reveal style="--i:2">{today.data.title}</h1>
+        {today.data.artist && (
+          <p class="by" data-reveal style="--i:3">{today.data.artist}{today.data.year ? `, ${today.data.year}` : ''}</p>
+        )}
+        <p class="lede" data-reveal style="--i:4">{today.data.summary.trim().split('\n')[0]}</p>
+        <a class="link-arrow" href={`/works/${today.id}`} data-reveal style="--i:5">작품 감상하러 가기 <span aria-hidden="true">→</span></a>
+      </div>
+      <a class="hero-art" href={`/works/${today.id}`} aria-label={`${today.data.title} 감상하기`} data-reveal style="--i:2">
+        {today.data.image ? <Artwork post={today} mode="hero" eager /> : <TypePoster post={today} mode="hero" />}
+      </a>
+    </section>
+  ) : (
+    <section class="hero wrap"><h1 class="display">곧 첫 작품이 걸려요.</h1></section>
+  )}
+
+  <section class="wrap week" aria-labelledby="week-h">
+    <div class="sec-head">
+      <h2 id="week-h" class="label"><span class="dot"></span>This Week</h2>
+      <p class="label" data-seen-summary></p>
+    </div>
+    <ol class="week-grid">
+      {week.map((w, i) => (
+        <li data-reveal style={`--i:${i}`} class:list={[{ locked: !w.post, today: w.post && w.post.id === today?.id }]}>
+          {w.post ? (
+            <a href={`/works/${w.post.id}`} data-post-id={w.post.id} class="day">
+              <span class="d">{CORNERS[w.corner].dayEn}</span>
+              <span class="n">{CORNERS[w.corner].name}</span>
+              <span class="t">{w.post.data.title}</span>
+            </a>
+          ) : (
+            <div class="day">
+              <span class="d">{CORNERS[w.corner].dayEn}</span>
+              <span class="n">{CORNERS[w.corner].name}</span>
+              <span class="t">{ymd(w.date).slice(5).replace('-', '.')} 아침에 공개돼요</span>
+            </div>
+          )}
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  {recent.length > 0 && (
+    <section class="wrap recent" aria-labelledby="recent-h">
+      <div class="sec-head">
+        <h2 id="recent-h" class="h2" data-reveal>지난 작품</h2>
+        <a class="link-arrow" href="/archive">전체 아카이브 <span aria-hidden="true">→</span></a>
+      </div>
+      <div class="cards">
+        {recent.map((p, i) => <PostCard post={p} index={i} no={total - 1 - i} />)}
+      </div>
+    </section>
+  )}
+
+  <section class="wrap corners" aria-labelledby="corners-h">
+    <div class="sec-head"><h2 id="corners-h" class="h2" data-reveal>평일 다섯 개의 전시실</h2></div>
+    <ol>
+      {CORNER_ORDER.map((k, i) => (
+        <li data-reveal style={`--i:${i}`}>
+          <span class="label">{CORNERS[k].dayEn}</span>
+          <span class="name">{CORNERS[k].name}</span>
+          <span class="desc">{CORNERS[k].desc}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="wrap daegu" aria-labelledby="daegu-h">
+    <div class="daegu-inner" data-reveal>
+      <p class="label"><span class="dot"></span>Daegu</p>
+      <h2 id="daegu-h" class="h2">이번 평일엔<br />어느 미술관에 갈까요?</h2>
+      <p class="venues">{VENUES.map((v) => v.name).join(' · ')}</p>
+      <a class="link-arrow light" href="/exhibitions">대구 전시 보기 <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: 5fr 6fr; gap: clamp(32px, 6vw, 96px);
+    align-items: center; padding-top: clamp(40px, 7vw, 110px); padding-bottom: clamp(56px, 8vw, 120px);
+  }
+  .corner { margin: 18px 0 10px; font-weight: 600; }
+  .by { margin: 18px 0 0; font-size: 18px; color: var(--ink-2); }
+  .hero-text .lede { margin: 28px 0 36px; max-width: 34em; }
+  .hero-art { display: block; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: 1fr; }
+    .hero-art { order: -1; }
+  }
+
+  .sec-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-bottom: 28px; flex-wrap: wrap; }
+  .sec-head h2.label { margin: 0; }
+
+  .week { padding-bottom: clamp(64px, 9vw, 130px); }
+  .week-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid var(--ink); }
+  .week-grid li { border-right: 1px solid var(--line); }
+  .week-grid li:last-child { border-right: 0; }
+  .day { display: flex; flex-direction: column; gap: 6px; padding: 18px 18px 26px; min-height: 150px; height: 100%; position: relative; transition: background .4s var(--ease), color .4s var(--ease); }
+  a.day:hover { background: var(--ink); color: var(--wall); }
+  .d { font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+  .n { font-size: 13px; font-weight: 600; }
+  .t { font-size: 18px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.35; margin-top: auto; }
+  .locked .t { color: var(--muted); font-weight: 500; font-size: 14px; }
+  .today .day::before { content: ''; position: absolute; top: -1px; left: 0; right: 0; height: 3px; background: var(--accent); }
+  .week-grid a.is-seen .d::after { content: ' ●'; color: var(--accent); }
+  @media (max-width: 820px) {
+    .week-grid { grid-template-columns: 1fr; }
+    .week-grid li { border-right: 0; border-bottom: 1px solid var(--line); }
+    .day { min-height: 0; }
+  }
+
+  .recent { padding-bottom: clamp(64px, 9vw, 130px); }
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 48px) clamp(16px, 2.4vw, 36px); }
+  @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
+
+  .corners { padding-bottom: clamp(64px, 9vw, 130px); }
+  .corners ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
+  .corners li { display: grid; grid-template-columns: 80px 220px 1fr; gap: 16px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); transition: padding .5s var(--ease); }
+  .corners li:hover { padding-left: 14px; }
+  .corners .name { font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: -0.04em; }
+  .corners .desc { color: var(--ink-2); }
+  @media (max-width: 720px) { .corners li { grid-template-columns: 56px 1fr; } .corners .desc { grid-column: 2; } }
+
+  .daegu-inner { background: var(--ink); color: var(--wall); padding: clamp(32px, 6vw, 88px); }
+  .daegu-inner .label { color: #a9a69e; }
+  .daegu-inner h2 { margin: 14px 0 24px; }
+  .venues { color: #c9c6be; margin: 0 0 32px; }
+  .light { border-color: var(--wall); }
+</style>

@@ -1,0 +1,31 @@
+---
+// 미술관 벽에 붙은 작품 캡션 스타일
+import type { Post } from '../lib/posts';
+interface Props { post: Post }
+const d = Astro.props.post.data;
+const rows = [
+  ['작가', d.artist ? `${d.artist}${d.artistLife ? ` (${d.artistLife})` : ''}` : undefined],
+  ['제작', d.year],
+  ['재료', d.medium],
+  ['크기', d.dimensions],
+  ['소장', d.collection],
+].filter(([, v]) => v) as [string, string][];
+---
+<div class="wall-label">
+  <p class="title">{d.title}</p>
+  {d.titleOriginal && <p class="orig">{d.titleOriginal}</p>}
+  {rows.length > 0 && (
+    <dl>
+      {rows.map(([k, v]) => (<><dt>{k}</dt><dd>{v}</dd></>))}
+    </dl>
+  )}
+</div>
+
+<style>
+  .wall-label { border-top: 1px solid var(--ink); padding-top: 18px; }
+  .title { margin: 0; font-weight: 700; font-size: 18px; letter-spacing: -0.03em; }
+  .orig { margin: 2px 0 0; color: var(--muted); font-size: 14px; font-style: italic; }
+  dl { display: grid; grid-template-columns: 44px 1fr; gap: 6px 14px; margin: 18px 0 0; font-size: 14px; }
+  dt { color: var(--muted); }
+  dd { margin: 0; }
+</style>

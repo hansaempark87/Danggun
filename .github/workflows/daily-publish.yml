@@ -1,0 +1,19 @@
+# 평일 아침 6시(한국 시간)에 Cloudflare Pages를 다시 빌드해 오늘 날짜의 글을 공개합니다.
+# 저장소 Settings → Secrets and variables → Actions 에 CF_DEPLOY_HOOK 을 등록하세요.
+name: daily-publish
+
+on:
+  schedule:
+    - cron: '0 21 * * 0-4' # UTC 일~목 21:00 = KST 월~금 06:00
+  workflow_dispatch:
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Cloudflare Pages deploy hook
+        env:
+          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "CF_DEPLOY_HOOK secret is not set"; exit 1; fi
+          curl -fsS -X POST "$HOOK"

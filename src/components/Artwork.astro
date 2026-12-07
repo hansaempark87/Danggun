@@ -1,0 +1,124 @@
+---
+import type { Post } from '../lib/posts';
+
+interface Props {
+  post: Post;
+  mode?: 'card' | 'hero' | 'full';
+  eager?: boolean;
+}
+const { post, mode = 'card', eager = false } = Astro.props;
+const img = post.data.image!;
+const zoom = img.zoom ?? img.src;
+const vtName = `art-${post.id}`;
+---
+<figure class="art" data-art data-mode={mode} data-zoom={zoom}>
+  <div
+    class="stage"
+    data-tilt={mode !== 'full' ? '' : undefined}
+    data-cursor={mode !== 'full' ? 'VIEW' : undefined}
+    data-open-viewer={mode === 'full' ? '' : undefined}
+  >
+    <div class="frame" transition:name={vtName}>
+      <img
+        class="art-img"
+        src={img.src}
+        alt={img.alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        referrerpolicy="no-referrer"
+      />
+      <div class="art-fallback">
+        <div>
+          <p class="label"><span class="dot"></span>Image</p>
+          <p>{post.data.title}{post.data.artist ? ` — ${post.data.artist}` : ''}</p>
+          <p>이미지를 불러오지 못했어요.</p>
+        </div>
+      </div>
+      <span class="sheen" aria-hidden="true"></span>
+      {mode === 'full' && <span class="spot" aria-hidden="true"></span>}
+      {mode === 'full' && <span class="loupe" aria-hidden="true"></span>}
+    </div>
+  </div>
+
+  {mode === 'full' && (
+    <div class="tools" role="toolbar" aria-label="작품 감상 도구">
+      <button type="button" data-tool="loupe" aria-pressed="true"><span class="ic">◎</span> 돋보기</button>
+      <button type="button" data-tool="spot" aria-pressed="false"><span class="ic">◐</span> 어둠 속 감상</button>
+      <button type="button" data-tool="viewer"><span class="ic">⤢</span> 전체 화면</button>
+    </div>
+  )}
+  {mode === 'full' && (
+    <figcaption class="credit label">
+      {img.credit} · {img.license}
+    </figcaption>
+  )}
+</figure>
+
+<style>
+  .art { margin: 0; }
+  .stage { perspective: 1400px; }
+  .frame {
+    position: relative; overflow: hidden;
+    background: var(--paper);
+    box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 30px 60px -30px rgba(0,0,0,.35);
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform .7s var(--ease), box-shadow .7s var(--ease);
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+  [data-tilt]:hover .frame { box-shadow: 0 1px 0 rgba(0,0,0,.04), 0 50px 80px -30px rgba(0,0,0,.45); }
+  .frame img { width: 100%; }
+
+  /* 빛 반사 */
+  .sheen {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(600px circle at var(--mx, 50%) var(--my, 50%), rgba(255,255,255,.22), transparent 45%);
+    transition: opacity .5s var(--ease);
+    mix-blend-mode: soft-light;
+  }
+  [data-tilt]:hover .sheen { opacity: 1; }
+
+  /* 카드 */
+  .art[data-mode='card'] .frame { aspect-ratio: 4 / 5; }
+  .art[data-mode='card'] .frame img { height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 1.2s var(--ease); }
+  .art[data-mode='card'] .stage:hover img.is-loaded { transform: scale(1.045); }
+
+  /* 상세 */
+  .art[data-mode='full'] .stage { cursor: zoom-in; }
+  .art[data-mode='full'] .frame { box-shadow: 0 40px 80px -40px rgba(0,0,0,.4); }
+
+  /* 돋보기 */
+  .loupe {
+    position: absolute; left: 0; top: 0; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+    border-radius: 50%; pointer-events: none;
+    border: 1px solid rgba(255,255,255,.85);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.15), 0 20px 40px rgba(0,0,0,.35);
+    background-repeat: no-repeat; background-color: var(--paper);
+    transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(.4);
+    opacity: 0; transition: opacity .3s var(--ease), transform .35s var(--ease);
+  }
+  .frame.loupe-on:hover .loupe { opacity: 1; transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(1); }
+  @media (hover: none), (pointer: coarse) { .loupe { display: none; } }
+
+  /* 어둠 속 감상 (스포트라이트) */
+  .spot {
+    position: absolute; inset: 0; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at var(--sx, 50%) var(--sy, 50%),
+      transparent 0, transparent var(--sr, 120px), rgba(8,8,7,.94) calc(var(--sr, 120px) * 1.9));
+    transition: opacity .8s var(--ease);
+  }
+  .frame.spot-on .spot { opacity: 1; }
+  .frame.spot-on { cursor: none; }
+
+  /* 도구 */
+  .tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .tools button {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; padding: 9px 16px;
+    border: 1px solid var(--ink); border-radius: 999px;
+    transition: background .3s var(--ease), color .3s var(--ease);
+  }
+  .tools button:hover, .tools button[aria-pressed='true'] { background: var(--ink); color: var(--wall); }
+  .ic { font-size: 14px; line-height: 1; }
+  .credit { margin-top: 14px; text-transform: none; letter-spacing: .02em; }
+</style>

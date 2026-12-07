@@ -1,0 +1,31 @@
+---
+interface Props { question: string; answer?: string; id: string }
+const { question, answer, id } = Astro.props;
+---
+<section class="quiz" data-quiz={id}>
+  <p class="label"><span class="dot"></span>오늘의 질문</p>
+  <p class="q">{question}</p>
+  {answer ? (
+    <>
+      <button type="button" class="reveal-btn" data-quiz-reveal aria-expanded="false">정답 보기</button>
+      <div class="answer" data-quiz-answer hidden><p>{answer}</p></div>
+    </>
+  ) : (
+    <p class="hint">당근 모임 채팅방에 여러분의 생각을 남겨 주세요.</p>
+  )}
+</section>
+
+<style>
+  .quiz { background: var(--ink); color: var(--wall); padding: clamp(24px, 3vw, 40px); margin: 48px 0; }
+  .label { color: #a9a69e; }
+  .q { font-size: clamp(20px, 2vw, 26px); line-height: 1.5; letter-spacing: -0.035em; font-weight: 700; margin: 10px 0 20px; }
+  .hint { margin: 0; color: #c9c6be; font-size: 14px; }
+  .reveal-btn {
+    border: 1px solid var(--wall); border-radius: 999px; padding: 10px 20px; font-size: 14px; font-weight: 600;
+    transition: background .3s var(--ease), color .3s var(--ease);
+  }
+  .reveal-btn:hover { background: var(--wall); color: var(--ink); }
+  .answer { border-top: 1px solid #3a3936; margin-top: 20px; padding-top: 16px; animation: rise .8s var(--ease); }
+  .answer p { margin: 0; color: #e7e4dc; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+</style>

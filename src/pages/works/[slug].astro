@@ -1,0 +1,115 @@
+---
+import Base from '../../layouts/Base.astro';
+import Artwork from '../../components/Artwork.astro';
+import TypePoster from '../../components/TypePoster.astro';
+import WallLabel from '../../components/WallLabel.astro';
+import Quiz from '../../components/Quiz.astro';
+import SeenStamp from '../../components/SeenStamp.astro';
+import CopyForChat from '../../components/CopyForChat.astro';
+import Viewer from '../../components/Viewer.astro';
+import { render } from 'astro:content';
+import { getPublished, formatDate, chatText, type Post } from '../../lib/posts';
+import { CORNERS } from '../../data/corners';
+
+export async function getStaticPaths() {
+  const posts = await getPublished();
+  return posts.map((post, i) => ({
+    params: { slug: post.id },
+    props: { post, newer: posts[i - 1], older: posts[i + 1], no: posts.length - i },
+  }));
+}
+
+interface Props { post: Post; newer?: Post; older?: Post; no: number }
+const { post, newer, older, no } = Astro.props;
+const { Content } = await render(post);
+const d = post.data;
+const c = CORNERS[d.corner];
+const desc = d.summary.trim().split('\n').join(' ');
+---
+<Base title={d.artist ? `${d.title} — ${d.artist}` : d.title} description={desc} image={d.image?.src}>
+  <article class="work">
+    <header class="wrap head">
+      <p class="label" data-reveal><span class="dot"></span>No. {String(no).padStart(3, '0')} · {c.en} · {formatDate(d.date)}</p>
+      <p class="corner" data-reveal style="--i:1">{c.emoji} {c.name}</p>
+      <h1 class="display" data-reveal style="--i:2">{d.title}</h1>
+      {d.artist && <p class="by" data-reveal style="--i:3">{d.artist}{d.year ? `, ${d.year}` : ''}</p>}
+    </header>
+
+    <div class="wrap art-wrap" data-reveal style="--i:2">
+      {d.image ? <Artwork post={post} mode="full" eager /> : <TypePoster post={post} mode="full" />}
+    </div>
+
+    <div class="wrap body">
+      <aside class="side">
+        <div class="sticky">
+          <WallLabel post={post} />
+          {d.links.length > 0 && (
+            <ul class="links">
+              {d.links.map((l) => (
+                <li><a href={l.url} target="_blank" rel="noopener">{l.label} <span aria-hidden="true">↗</span></a></li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </aside>
+
+      <div class="main">
+        <p class="lede summary">{d.summary.trim()}</p>
+        <div class="prose"><Content /></div>
+        <Quiz question={d.question} answer={d.answer} id={post.id} />
+        <SeenStamp id={post.id} title={d.title} />
+        <CopyForChat text={chatText(post)} />
+      </div>
+    </div>
+
+    <nav class="wrap pager" aria-label="다른 작품">
+      {older ? (
+        <a href={`/works/${older.id}`} class="prev"><span class="label">← 이전 작품</span><span class="t">{older.data.title}</span></a>
+      ) : <span />}
+      {newer ? (
+        <a href={`/works/${newer.id}`} class="next"><span class="label">다음 작품 →</span><span class="t">{newer.data.title}</span></a>
+      ) : <span />}
+    </nav>
+  </article>
+
+  {d.image && (
+    <Viewer
+      src={d.image.zoom ?? d.image.src}
+      alt={d.image.alt}
+      caption={`${d.title}${d.artist ? ` — ${d.artist}` : ''} · ${d.image.credit}`}
+    />
+  )}
+</Base>
+
+<style>
+  .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: clamp(28px, 4vw, 56px); }
+  .corner { margin: 16px 0 8px; font-weight: 600; }
+  .by { margin: 16px 0 0; font-size: 18px; color: var(--ink-2); }
+  .art-wrap { max-width: 1240px; }
+
+  .body { display: grid; grid-template-columns: 300px minmax(0, 720px); gap: clamp(32px, 7vw, 120px); padding-top: clamp(48px, 6vw, 96px); }
+  .sticky { position: sticky; top: calc(var(--header-h) + 32px); }
+  .links { list-style: none; margin: 28px 0 0; padding: 0; display: grid; gap: 10px; font-size: 14px; }
+  .links a { border-bottom: 1px solid var(--line); padding-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; transition: border-color .3s; }
+  .links a:hover { border-color: var(--ink); }
+  .summary { white-space: pre-line; margin-top: 0; padding-bottom: 28px; border-bottom: 1px solid var(--line); }
+
+  .prose :global(h2) { font-size: 24px; letter-spacing: -0.04em; margin: 48px 0 14px; line-height: 1.3; }
+  .prose :global(p), .prose :global(li) { font-size: 17px; color: var(--ink-2); }
+  .prose :global(ol), .prose :global(ul) { padding-left: 1.2em; }
+  .prose :global(li) { margin-bottom: 10px; }
+  .prose :global(strong) { color: var(--ink); }
+  .prose :global(a) { text-decoration: underline; text-underline-offset: 4px; }
+
+  .pager { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: clamp(64px, 8vw, 120px); border-top: 1px solid var(--ink); padding-top: 24px; }
+  .pager a { display: flex; flex-direction: column; gap: 6px; }
+  .pager .next { text-align: right; align-items: flex-end; }
+  .pager .t { font-size: clamp(20px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.045em; transition: color .3s; }
+  .pager a:hover .t { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; }
+    .side { order: 2; }
+    .sticky { position: static; }
+  }
+</style>
