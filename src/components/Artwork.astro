@@ -42,11 +42,12 @@ const vtName = `art-${post.id}`;
 
   {mode === 'full' && (
     <div class="tools" role="toolbar" aria-label="작품 감상 도구">
-      <button type="button" data-tool="loupe" aria-pressed="true"><span class="ic">◎</span> 돋보기</button>
+      <button type="button" data-tool="loupe" aria-pressed="false"><span class="ic">◎</span> 돋보기</button>
       <button type="button" data-tool="spot" aria-pressed="false"><span class="ic">◐</span> 어둠 속 감상</button>
       <button type="button" data-tool="viewer"><span class="ic">⤢</span> 전체 화면</button>
     </div>
   )}
+  {mode === 'full' && <p class="tool-hint" data-tool-hint aria-live="polite"></p>}
   {mode === 'full' && (
     <figcaption class="credit label">
       {img.credit} · {img.license}
@@ -97,8 +98,13 @@ const vtName = `art-${post.id}`;
     transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(.4);
     opacity: 0; transition: opacity .3s var(--ease), transform .35s var(--ease);
   }
-  .frame.loupe-on:hover .loupe { opacity: 1; transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(1); }
-  @media (hover: none), (pointer: coarse) { .loupe { display: none; } }
+  .frame.loupe-on.loupe-show .loupe { opacity: 1; transform: translate3d(var(--lx, 0), var(--ly, 0), 0) scale(1); }
+  @media (hover: none), (pointer: coarse) {
+    .loupe { width: 170px; height: 170px; margin: -85px 0 0 -85px; border-width: 2px; }
+    .frame { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  }
+  .tool-hint { margin: 10px 0 0; font-size: 13px; color: var(--accent); font-weight: 600; min-height: 0; }
+  .tool-hint:empty { display: none; }
 
   /* 어둠 속 감상 (스포트라이트) */
   .spot {

@@ -108,22 +108,45 @@ function initFullArtwork() {
     const btnLoupe = fig.querySelector<HTMLButtonElement>('[data-tool="loupe"]')!;
     const btnSpot = fig.querySelector<HTMLButtonElement>('[data-tool="spot"]')!;
     const btnViewer = fig.querySelector<HTMLButtonElement>('[data-tool="viewer"]')!;
-    const Z = 2.6;
+    const hint = fig.querySelector<HTMLElement>('[data-tool-hint]');
+    const touch = !finePointer();
+    const Z = touch ? 3 : 2.6;
     let hiLoaded = false;
+    let dragged = false;
 
     const setMode = (mode: 'loupe' | 'spot' | 'none') => {
       frame.classList.toggle('loupe-on', mode === 'loupe');
       frame.classList.toggle('spot-on', mode === 'spot');
+      frame.classList.remove('loupe-show');
       btnLoupe.setAttribute('aria-pressed', String(mode === 'loupe'));
       btnSpot.setAttribute('aria-pressed', String(mode === 'spot'));
-      stage.style.touchAction = mode === 'spot' ? 'none' : '';
+      // 모바일: 돋보기·어둠 모드에서는 그림 위 손가락 움직임을 스크롤 대신 감상에 써요
+      stage.style.touchAction = mode !== 'none' && touch ? 'none' : '';
+      if (hint) {
+        hint.textContent =
+          mode === 'loupe' && touch ? '그림 위를 손가락으로 누른 채 움직여 보세요.'
+          : mode === 'spot' && touch ? '그림 위를 손가락으로 문질러 비춰 보세요.'
+          : mode === 'spot' ? '마우스 휠로 빛의 크기를 바꿀 수 있어요.' : '';
+      }
+      if (mode === 'loupe') loadHi();
     };
-    setMode(finePointer() ? 'loupe' : 'none');
+
+    loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+    function loadHi() {
+      if (hiLoaded) return;
+      hiLoaded = true;
+      const hi = new Image();
+      hi.referrerPolicy = 'no-referrer';
+      hi.onload = () => (loupe.style.backgroundImage = `url("${zoomSrc}")`);
+      hi.src = zoomSrc;
+    }
+
+    setMode(touch ? 'none' : 'loupe');
 
     btnLoupe.addEventListener('click', () => setMode(frame.classList.contains('loupe-on') ? 'none' : 'loupe'));
     btnSpot.addEventListener('click', () => {
       const on = !frame.classList.contains('spot-on');
-      setMode(on ? 'spot' : finePointer() ? 'loupe' : 'none');
+      setMode(on ? 'spot' : touch ? 'none' : 'loupe');
       if (on) {
         const r = frame.getBoundingClientRect();
         frame.style.setProperty('--sx', `${r.width / 2}px`);
@@ -131,32 +154,64 @@ function initFullArtwork() {
       }
     });
 
-    loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
-    const loadHi = () => {
-      if (hiLoaded) return;
-      hiLoaded = true;
-      const hi = new Image();
-      hi.referrerPolicy = 'no-referrer';
-      hi.onload = () => (loupe.style.backgroundImage = `url("${zoomSrc}")`);
-      hi.src = zoomSrc;
-    };
-
-    frame.addEventListener('pointerenter', loadHi);
-    frame.addEventListener('pointermove', (e) => {
+    const move = (e: PointerEvent) => {
       const r = frame.getBoundingClientRect();
-      const x = e.clientX - r.left;
-      const y = e.clientY - r.top;
+      const x = Math.min(r.width, Math.max(0, e.clientX - r.left));
+      const y = Math.min(r.height, Math.max(0, e.clientY - r.top));
       if (frame.classList.contains('loupe-on')) {
-        loupe.style.setProperty('--lx', `${x}px`);
-        loupe.style.setProperty('--ly', `${y}px`);
+        let size = 220;
+        let lx = x, ly = y;
+        if (e.pointerType !== 'mouse') {
+          // 그림 크기에 맞춰 돋보기 크기를 정하고, 손가락에 가리지 않는 자리를 찾아요
+          size = Math.round(Math.min(170, r.height * 0.62, r.width * 0.5));
+          loupe.style.width = loupe.style.height = `${size}px`;
+          loupe.style.margin = `${-size / 2}px 0 0 ${-size / 2}px`;
+          const h = size / 2, gap = size * 0.7;
+          if (y - gap - h >= 0) ly = y - gap;            // 손가락 위
+          else if (y + gap + h <= r.height) ly = y + gap; // 손가락 아래
+          else {                                          // 옆
+            ly = Math.min(r.height - h, Math.max(h, y));
+            lx = x > r.width / 2 ? x - gap : x + gap;
+          }
+          lx = Math.min(r.width - h, Math.max(h, lx));
+        }
+        const half = size / 2;
+        loupe.style.setProperty('--lx', `${lx}px`);
+        loupe.style.setProperty('--ly', `${ly}px`);
         loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-        loupe.style.backgroundPosition = `${-(x * Z - 110)}px ${-(y * Z - 110)}px`;
+        loupe.style.backgroundPosition = `${-(x * Z - half)}px ${-(y * Z - half)}px`;
       }
       if (frame.classList.contains('spot-on')) {
         frame.style.setProperty('--sx', `${x}px`);
         frame.style.setProperty('--sy', `${y}px`);
       }
+    };
+
+    frame.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') { loadHi(); frame.classList.add('loupe-show'); }
     });
+    frame.addEventListener('pointerleave', (e) => {
+      if (e.pointerType === 'mouse') frame.classList.remove('loupe-show');
+    });
+    frame.addEventListener('pointerdown', (e) => {
+      dragged = false;
+      if (e.pointerType === 'mouse') return;
+      if (frame.classList.contains('loupe-on') || frame.classList.contains('spot-on')) {
+        frame.setPointerCapture(e.pointerId);
+        frame.classList.add('loupe-show');
+        move(e);
+      }
+    });
+    frame.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') dragged = true;
+      move(e);
+    });
+    const end = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') frame.classList.remove('loupe-show');
+    };
+    frame.addEventListener('pointerup', end);
+    frame.addEventListener('pointercancel', end);
+
     frame.addEventListener('wheel', (e) => {
       if (!frame.classList.contains('spot-on')) return;
       e.preventDefault();
@@ -167,6 +222,8 @@ function initFullArtwork() {
     const open = () => openViewer();
     stage.addEventListener('click', () => {
       if (frame.classList.contains('spot-on') || frame.classList.contains('is-broken')) return;
+      // 모바일에서 돋보기로 끌어 보던 중에는 전체 화면을 열지 않아요
+      if (touch && (dragged || frame.classList.contains('loupe-on'))) return;
       open();
     });
     btnViewer.addEventListener('click', open);
