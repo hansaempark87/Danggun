@@ -6,7 +6,6 @@ import CopyForChat from '../components/CopyForChat.astro';
 import { url } from '../lib/url';
 import { getCollection } from 'astro:content';
 import { chatText, formatDate, todayKST, ymd } from '../lib/posts';
-import { CORNERS } from '../data/corners';
 
 const today = todayKST();
 const all = (await getCollection('posts', (p) => !p.data.draft)).sort(
@@ -26,7 +25,7 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
     {upcoming.map((p) => (
       <article class:list={['item', { today: ymd(p.data.date) === today }]}>
         <p class="label">
-          {ymd(p.data.date) === today ? '오늘 · ' : '예약 · '}{formatDate(p.data.date)} · {CORNERS[p.data.corner].name}
+          {ymd(p.data.date) === today ? '오늘 · ' : '예약 · '}{formatDate(p.data.date)} · {p.data.genre}
         </p>
         <h2>{p.data.title}</h2>
         <a class="pv" href={url(`/works/${p.id}/`)}>{ymd(p.data.date) === today ? '사이트에서 보기' : '미리보기'} →</a>
@@ -39,7 +38,7 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
         <summary>지난 글 {past.length}개</summary>
         {past.map((p) => (
           <article class="item">
-            <p class="label">{formatDate(p.data.date)} · {CORNERS[p.data.corner].name}</p>
+            <p class="label">{formatDate(p.data.date)} · {p.data.genre}</p>
             <h2>{p.data.title}</h2>
             <CopyForChat text={chatText(p)} />
           </article>

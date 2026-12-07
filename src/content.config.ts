@@ -6,7 +6,8 @@ const posts = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/posts' }),
   schema: z.object({
     date: z.coerce.date(),
-    corner: z.enum(['masterpiece', 'exhibition', 'korea', 'details', 'spoonful']),
+    // 회화·조각·판화·사진·공예·건축 등 무엇이든
+    genre: z.string().default('회화'),
     title: z.string(),
     titleOriginal: z.string().optional(),
     artist: z.string().optional(),

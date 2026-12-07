@@ -17,7 +17,7 @@ npm run build      # dist/ 에 정적 사이트 생성 (오늘 날짜까지의 �
 
 | 항목 | 설명 |
 |---|---|
-| `corner` | `masterpiece`(월) · `exhibition`(화) · `korea`(수) · `details`(목) · `spoonful`(금) |
+| `genre` | 회화, 조각, 판화, 사진, 공예 등 자유롭게 (아카이브 필터에 쓰여요) |
 | `summary` | 당근 채팅방에 그대로 들어가는 3줄 소개 |
 | `image` | 퍼블릭 도메인 / CC0 / 공공누리 1유형 이미지만. `credit`, `license` 필수 |
 | `question` / `answer` | 오늘의 질문. `answer`가 있으면 사이트에서만 정답 공개 |
@@ -48,7 +48,7 @@ npm run build      # dist/ 에 정적 사이트 생성 (오늘 날짜까지의 �
 ```
 src/
 ├─ content/posts/      하루치 글 (Markdown)
-├─ data/               코너, 대구 전시 공간, 전시 목록, 사이트 정보
+├─ data/               대구 전시 공간, 전시 목록, 사이트 정보
 ├─ components/         Artwork(돋보기·어둠 속 감상·3D 기울기), Viewer(전체 화면 확대) 등
 ├─ scripts/site.ts     인터랙션
 └─ pages/              홈 · 작품 · 아카이브 · 대구 전시 · 소개 · 개인정보처리방침

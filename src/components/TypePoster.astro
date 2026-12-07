@@ -1,14 +1,13 @@
 ---
-// 이미지가 없는 글(대구 전시 브리핑 등)을 위한 타이포그래피 포스터
+// 이미지가 없는 글을 위한 타이포그래피 포스터
 import type { Post } from '../lib/posts';
-import { CORNERS } from '../data/corners';
+import { dayEn } from '../lib/weekday.mjs';
 interface Props { post: Post; mode?: 'card' | 'hero' | 'full' }
 const { post, mode = 'card' } = Astro.props;
-const c = CORNERS[post.data.corner];
 ---
 <div class:list={['poster', mode]} data-tilt={mode !== 'full' ? '' : undefined} data-cursor={mode !== 'full' ? 'VIEW' : undefined}>
   <div class="inner frame" transition:name={`art-${post.id}`}>
-    <p class="label"><span class="dot"></span>{c.en}</p>
+    <p class="label"><span class="dot"></span>{dayEn(post.data.date)} · Today’s Work</p>
     <p class="t">{post.data.title}</p>
     <p class="label foot">Daegu · Weekday</p>
     <span class="sheen" aria-hidden="true"></span>

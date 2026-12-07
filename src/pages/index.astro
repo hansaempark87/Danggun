@@ -5,7 +5,7 @@ import Artwork from '../components/Artwork.astro';
 import TypePoster from '../components/TypePoster.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPublished, formatDate, ymd } from '../lib/posts';
-import { CORNERS, CORNER_ORDER } from '../data/corners';
+import { DAY_EN, dayKo } from '../lib/weekday.mjs';
 import { VENUES } from '../data/venues';
 
 const posts = await getPublished();
@@ -16,11 +16,11 @@ const recent = posts.slice(1, 7);
 // 이번 주(월~금) 진열대
 const monday = today ? new Date(today.data.date) : new Date();
 monday.setUTCDate(monday.getUTCDate() - ((monday.getUTCDay() + 6) % 7));
-const week = CORNER_ORDER.map((corner, i) => {
+const week = [0, 1, 2, 3, 4].map((i) => {
   const d = new Date(monday);
   d.setUTCDate(monday.getUTCDate() + i);
   const post = posts.find((p) => ymd(p.data.date) === ymd(d));
-  return { corner, date: d, post };
+  return { date: d, post };
 });
 ---
 <Base image={today?.data.image?.src}>
@@ -28,7 +28,7 @@ const week = CORNER_ORDER.map((corner, i) => {
     <section class="hero wrap">
       <div class="hero-text">
         <p class="label" data-reveal><span class="dot"></span>Today · {formatDate(today.data.date)}</p>
-        <p class="corner" data-reveal style="--i:1">{CORNERS[today.data.corner].name}</p>
+        <p class="corner" data-reveal style="--i:1">오늘의 작품 · {today.data.genre}</p>
         <h1 class="display" data-reveal style="--i:2">{today.data.title}</h1>
         {today.data.artist && (
           <p class="by" data-reveal style="--i:3">{today.data.artist}{today.data.year ? `, ${today.data.year}` : ''}</p>
@@ -54,14 +54,14 @@ const week = CORNER_ORDER.map((corner, i) => {
         <li data-reveal style={`--i:${i}`} class:list={[{ locked: !w.post, today: w.post && w.post.id === today?.id }]}>
           {w.post ? (
             <a href={url(`/works/${w.post.id}/`)} data-post-id={w.post.id} class="day">
-              <span class="d">{CORNERS[w.corner].dayEn}</span>
-              <span class="n">{CORNERS[w.corner].name}</span>
+              <span class="d">{DAY_EN[w.date.getUTCDay()]}</span>
+              <span class="n">{w.post.data.genre}</span>
               <span class="t">{w.post.data.title}</span>
             </a>
           ) : (
             <div class="day">
-              <span class="d">{CORNERS[w.corner].dayEn}</span>
-              <span class="n">{CORNERS[w.corner].name}</span>
+              <span class="d">{DAY_EN[w.date.getUTCDay()]}</span>
+              <span class="n">{dayKo(w.date)}요일</span>
               <span class="t">{ymd(w.date).slice(5).replace('-', '.')} 아침에 공개돼요</span>
             </div>
           )}
@@ -82,18 +82,6 @@ const week = CORNER_ORDER.map((corner, i) => {
     </section>
   )}
 
-  <section class="wrap corners" aria-labelledby="corners-h">
-    <div class="sec-head"><h2 id="corners-h" class="h2" data-reveal>평일 다섯 개의 전시실</h2></div>
-    <ol>
-      {CORNER_ORDER.map((k, i) => (
-        <li data-reveal style={`--i:${i}`}>
-          <span class="label">{CORNERS[k].dayEn}</span>
-          <span class="name">{CORNERS[k].name}</span>
-          <span class="desc">{CORNERS[k].desc}</span>
-        </li>
-      ))}
-    </ol>
-  </section>
 
   <section class="wrap daegu" aria-labelledby="daegu-h">
     <div class="daegu-inner" data-reveal>
@@ -149,13 +137,6 @@ const week = CORNER_ORDER.map((corner, i) => {
   @media (max-width: 900px) { .cards { grid-template-columns: repeat(2, 1fr); } }
   @media (max-width: 560px) { .cards { grid-template-columns: 1fr; } }
 
-  .corners { padding-bottom: clamp(64px, 9vw, 130px); }
-  .corners ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  .corners li { display: grid; grid-template-columns: 80px 220px 1fr; gap: 16px; align-items: baseline; padding: 22px 0; border-bottom: 1px solid var(--line); transition: padding .5s var(--ease); }
-  @media (hover: hover) { .corners li:hover { padding-left: 14px; } }
-  .corners .name { font-size: clamp(20px, 2vw, 26px); font-weight: 700; letter-spacing: -0.04em; }
-  .corners .desc { color: var(--ink-2); }
-  @media (max-width: 720px) { .corners li { grid-template-columns: 56px 1fr; } .corners .desc { grid-column: 2; } }
 
   .daegu-inner { background: var(--ink); color: var(--wall); padding: clamp(32px, 6vw, 88px); }
   .daegu-inner .label { color: #a9a69e; }

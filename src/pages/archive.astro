@@ -2,8 +2,8 @@
 import Base from '../layouts/Base.astro';
 import PostCard from '../components/PostCard.astro';
 import { getPublished } from '../lib/posts';
-import { CORNERS, CORNER_ORDER } from '../data/corners';
 const posts = await getPublished();
+const genres = [...new Set(posts.map((p) => p.data.genre))];
 ---
 <Base title="아카이브" description="대구 평일 미술관에서 소개한 작품을 모두 모아 봤어요.">
   <section class="wrap head">
@@ -11,9 +11,9 @@ const posts = await getPublished();
     <h1 class="display" data-reveal style="--i:1">지금까지 걸린<br />작품들</h1>
   </section>
 
-  <div class="wrap filters" role="group" aria-label="코너별 보기">
+  <div class="wrap filters" role="group" aria-label="장르별 보기">
     <button type="button" data-filter="all" aria-pressed="true">전체</button>
-    {CORNER_ORDER.map((k) => <button type="button" data-filter={k} aria-pressed="false">{CORNERS[k].name}</button>)}
+    {genres.length > 1 && genres.map((g) => <button type="button" data-filter={g} aria-pressed="false">{g}</button>)}
   </div>
 
   <section class="wrap cards" data-cards>
@@ -32,7 +32,7 @@ const posts = await getPublished();
         const f = b.dataset.filter!;
         btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         cards.forEach((c) => {
-          const show = f === 'all' || c.dataset.corner === f;
+          const show = f === 'all' || c.dataset.genre === f;
           c.hidden = !show;
           if (show) { c.classList.remove('is-in'); requestAnimationFrame(() => c.classList.add('is-in')); }
         });
