@@ -8,6 +8,16 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://hansaempark87.github.io',
   base: process.env.BASE_PATH || '/Danggun',
   trailingSlash: 'ignore',
-  integrations: [sitemap({ filter: (page) => !page.includes('/studio/') })],
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        if (page.includes('/studio/')) return false;
+        // 예약된 글(미리보기 페이지)은 공개일이 지나야 사이트맵에 들어가요
+        const m = page.match(/\/works\/(\d{4}-\d{2}-\d{2})\//);
+        const today = new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
+        return !m || m[1] <= today;
+      },
+    }),
+  ],
   build: { format: 'directory' },
 });

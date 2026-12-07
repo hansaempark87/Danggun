@@ -1,5 +1,6 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { CORNERS } from '../data/corners';
+// @ts-ignore - 공용 JS 모듈
+import { formatChat } from './chat-format.mjs';
 import { SITE } from '../data/site';
 
 export type Post = CollectionEntry<'posts'>;
@@ -11,6 +12,18 @@ export function todayKST(): string {
 
 export function ymd(d: Date): string {
   return d.toISOString().slice(0, 10);
+}
+
+/** 초안이 아닌 모든 글 (예약 포함), 최신순 */
+export async function getAllPosts(): Promise<Post[]> {
+  const all = await getCollection('posts', (p) => !p.data.draft);
+  return all.sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+}
+
+/** 오늘(한국 시간) 기준으로 공개된 글인지 */
+export function isPublished(p: Post): boolean {
+  const showFuture = import.meta.env.DEV || import.meta.env.SHOW_FUTURE === '1';
+  return showFuture || ymd(p.data.date) <= todayKST();
 }
 
 /** 공개된 글만, 최신순. 개발 중이거나 SHOW_FUTURE=1 이면 예약 글도 보여 줍니다. */
@@ -31,14 +44,5 @@ export function formatDate(d: Date): string {
 
 /** 당근 모임 채팅방에 붙여 넣을 글 */
 export function chatText(p: Post): string {
-  const c = CORNERS[p.data.corner];
-  const head = `${c.emoji} [${c.name}] ${ymd(p.data.date).replaceAll('-', '.')}`;
-  const work = p.data.artist
-    ? `《${p.data.title}》 ${p.data.artist}${p.data.year ? `, ${p.data.year}` : ''}`
-    : p.data.title;
-  const lines = [head, '', work, '', p.data.summary.trim(), '', `💬 오늘의 질문: ${p.data.question}`];
-  if (p.data.answer) lines.push('(정답은 사이트에서 확인해 주세요)');
-  lines.push('', `🔗 크게 보기 · 감상 포인트: ${SITE.url}/works/${p.id}/`);
-  if (p.data.image) lines.push(`📷 ${p.data.image.credit} · ${p.data.image.license}`);
-  return lines.join('\n');
+  return formatChat({ id: p.id, date: ymd(p.data.date), data: p.data, siteUrl: SITE.url });
 }

@@ -8,25 +8,30 @@ import Quiz from '../../components/Quiz.astro';
 import SeenStamp from '../../components/SeenStamp.astro';
 import Viewer from '../../components/Viewer.astro';
 import { render } from 'astro:content';
-import { getPublished, formatDate, type Post } from '../../lib/posts';
+import { getAllPosts, isPublished, formatDate, type Post } from '../../lib/posts';
 import { CORNERS } from '../../data/corners';
 
 export async function getStaticPaths() {
-  const posts = await getPublished();
-  return posts.map((post, i) => ({
-    params: { slug: post.id },
-    props: { post, newer: posts[i - 1], older: posts[i + 1], no: posts.length - i },
-  }));
+  // 예약된 글도 페이지는 만들어 두되(모임장 미리보기용), 목록·검색에는 공개일부터 나와요
+  const posts = await getAllPosts();
+  return posts.map((post, i) => {
+    const pub = isPublished(post);
+    const newer = posts[i - 1] && (isPublished(posts[i - 1]) || !pub) ? posts[i - 1] : undefined;
+    return { params: { slug: post.id }, props: { post, newer, older: posts[i + 1], no: posts.length - i, preview: !pub } };
+  });
 }
 
-interface Props { post: Post; newer?: Post; older?: Post; no: number }
-const { post, newer, older, no } = Astro.props;
+interface Props { post: Post; newer?: Post; older?: Post; no: number; preview: boolean }
+const { post, newer, older, no, preview } = Astro.props;
 const { Content } = await render(post);
 const d = post.data;
 const c = CORNERS[d.corner];
 const desc = d.summary.trim().split('\n').join(' ');
 ---
-<Base title={d.artist ? `${d.title} — ${d.artist}` : d.title} description={desc} image={d.image?.src}>
+<Base title={d.artist ? `${d.title} — ${d.artist}` : d.title} description={desc} image={d.image?.src} noindex={preview}>
+  {preview && (
+    <div class="preview-bar"><div class="wrap">미리보기 · {formatDate(d.date)} 아침 6시에 공개돼요. 모임원에게는 아직 보이지 않아요.</div></div>
+  )}
   <article class="work">
     <header class="wrap head">
       <p class="label" data-reveal><span class="dot"></span>No. {String(no).padStart(3, '0')} · {c.en} · {formatDate(d.date)}</p>
@@ -81,6 +86,7 @@ const desc = d.summary.trim().split('\n').join(' ');
 </Base>
 
 <style>
+  .preview-bar { background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 0; }
   .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: clamp(28px, 4vw, 56px); }
   .corner { margin: 16px 0 8px; font-weight: 600; }
   .by { margin: 16px 0 0; font-size: 18px; color: var(--ink-2); }
@@ -111,7 +117,8 @@ const desc = d.summary.trim().split('\n').join(' ');
     .sticky { position: static; }
   }
   @media (max-width: 640px) {
-    .head { padding-top: 28px; padding-bottom: 24px; }
+    .preview-bar { background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 0; }
+  .head { padding-top: 28px; padding-bottom: 24px; }
     .by { font-size: 16px; margin-top: 10px; }
     .prose :global(h2) { font-size: 20px; margin-top: 40px; }
     .prose :global(p), .prose :global(li) { font-size: 16px; }
