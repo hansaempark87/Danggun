@@ -59,6 +59,40 @@ const qfile = join(root, '.github/image-query.txt');
 if (existsSync(qfile)) {
   const base = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
   for (const q of readFileSync(qfile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)) {
+    // og:URL  → 그 페이지의 대표 이미지(og:image)와 큰 이미지 후보
+    if (q.startsWith('og:')) {
+      const u = q.slice(3);
+      console.log(`\n=== 페이지 이미지: ${u}`);
+      try {
+        const res = await fetch(u, { headers: { ...UA, 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' } });
+        const html = await res.text();
+        console.log(`  status ${res.status}`);
+        const found = new Set();
+        for (const m of html.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi)) {
+          const c = m[0].match(/content=["']([^"']+)/i); if (c) found.add('og  ' + new URL(c[1], u).href);
+        }
+        for (const m of html.matchAll(/<img[^>]+>/gi)) {
+          const c = m[0].match(/\s(?:data-src|src)=["']([^"']+)/i);
+          const alt = (m[0].match(/alt=["']([^"']*)/i) || [])[1] || '';
+          if (c && !/\.svg|logo|icon|sprite|data:/i.test(c[1])) found.add(`img ${new URL(c[1], u).href}  [${alt.slice(0, 60)}]`);
+        }
+        [...found].slice(0, 15).forEach((x) => console.log('  ' + x));
+      } catch (e) { console.log('  실패 ' + e); }
+      continue;
+    }
+    // wp:en:제목  → 위키백과 문서의 대표 이미지
+    if (q.startsWith('wp:')) {
+      const [, lang, ...rest] = q.split(':');
+      const title = rest.join(':');
+      console.log(`\n=== 위키백과(${lang}) 대표 이미지: ${title}`);
+      await sleep(1500);
+      const j = await api(`https://${lang}.wikipedia.org/w/api.php?format=json&action=query&prop=pageimages|images&piprop=original&imlimit=20&redirects=1&titles=${encodeURIComponent(title)}`);
+      for (const p of Object.values(j.query?.pages || {})) {
+        console.log(`  ${p.title} | original: ${p.original?.source || '(없음)'} ${p.original ? p.original.width + 'x' + p.original.height : ''}`);
+        (p.images || []).forEach((im) => console.log(`    - ${im.title}`));
+      }
+      continue;
+    }
     console.log(`\n=== Commons 검색: ${q}`);
     await sleep(1500);
     const s = await api(base + `action=query&list=search&srnamespace=6&srlimit=6&srsearch=${encodeURIComponent(q)}`);
