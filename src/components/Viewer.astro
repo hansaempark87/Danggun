@@ -5,7 +5,7 @@ const { src, alt, caption } = Astro.props;
 ---
 <dialog class="viewer" data-viewer aria-label="작품 전체 화면 보기">
   <div class="canvas" data-viewer-canvas>
-    <img data-viewer-img data-src={src} alt={alt} draggable="false" />
+    <img data-viewer-img data-src={src} alt={alt} draggable="false" referrerpolicy="no-referrer" />
   </div>
   <div class="hud">
     <p class="cap">{caption}</p>

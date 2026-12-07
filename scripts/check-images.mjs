@@ -11,6 +11,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UA = { 'User-Agent': 'weekdayart-image-check/1.0 (static art site)' };
 const dir = join(root, 'src/content/posts');
 let bad = 0;
+let dl = 0;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 async function api(url) {
   for (let i = 0; i < 4; i++) {
@@ -59,6 +60,22 @@ const qfile = join(root, '.github/image-query.txt');
 if (existsSync(qfile)) {
   const base = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
   for (const q of readFileSync(qfile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)) {
+    // dl:URL  → candidates/ 폴더에 내려받아요(워크플로가 아티팩트로 올려 눈으로 확인)
+    if (q.startsWith('dl:')) {
+      const u = q.slice(3);
+      const { mkdirSync, writeFileSync } = await import('node:fs');
+      mkdirSync(join(root, 'candidates'), { recursive: true });
+      dl = (typeof dl === 'number' ? dl : 0) + 1;
+      try {
+        const res = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' } });
+        const buf = Buffer.from(await res.arrayBuffer());
+        const ext = (res.headers.get('content-type') || '').split('/')[1]?.split(';')[0] || 'bin';
+        const name = `${String(dl).padStart(2, '0')}.${ext}`;
+        writeFileSync(join(root, 'candidates', name), buf);
+        console.log(`\n=== 내려받음 ${name} ${res.status} ${Math.round(buf.length / 1024)}KB ${u}`);
+      } catch (e) { console.log(`\n=== 내려받기 실패 ${u} ${e}`); }
+      continue;
+    }
     // og:URL  → 그 페이지의 대표 이미지(og:image)와 큰 이미지 후보
     if (q.startsWith('og:')) {
       const u = q.slice(3);

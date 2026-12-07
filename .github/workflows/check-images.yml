@@ -22,3 +22,17 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: node scripts/check-images.mjs
+      - name: Shrink downloaded candidates for review
+        if: always() && hashFiles('candidates/*') != ''
+        run: |
+          sudo apt-get install -y -qq imagemagick webp >/dev/null
+          cd candidates
+          for f in *.webp; do [ -e "$f" ] && dwebp -quiet "$f" -o "${f%.webp}.png" && rm "$f"; done
+          mogrify -format jpg -resize '900x900>' -quality 80 * && find . -type f ! -name '*.jpg' -delete
+          ls -la
+      - uses: actions/upload-artifact@v4
+        if: always() && hashFiles('candidates/*') != ''
+        with:
+          name: candidates
+          path: candidates/
+          retention-days: 3

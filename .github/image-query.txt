@@ -1,13 +1,16 @@
-wp:en:"Untitled" (Portrait of Ross in L.A.)
-wp:en:Do Ho Suh
-wp:ko:서도호
-wp:en:Lee Kun-yong
-wp:ko:이건용
-og:https://www.pacegallery.com/artists/lee-kun-yong/
-og:https://www.koreatimes.co.kr/amp/lifestyle/arts-theater/20190612/lee-kun-yong-draws-with-his-body
-og:https://www.genesis.com/kr/ko/genesis/art/mmca-suh-do-ho.html
-og:https://www.segye.com/newsView/20260831514372
-og:https://www.koreajoongangdaily.com/lifestyle/inteobyu-seodohoui-gwihyang-geuleul-ulge-mandeun-jagpumgwa-wanbyeoghan-jib/12850195
-og:https://hyperallergic.com/art-institute-of-chicago-erased-aids-from-a-label-then-quietly-added-it-back/
-og:https://www.npr.org/2010/03/24/125143653/museums-new-acquisition-the-at-sign
-At sign
+dl:https://www.pacegallery.com/media/images/77923.width-2000.jpg
+dl:https://www.pacegallery.com/media/images/72920.width-2000.jpg
+dl:https://www.pacegallery.com/media/images/79764.original.jpg
+dl:https://www.pacegallery.com/media/images/79921.width-2000.jpg
+dl:https://www.pacegallery.com/media/images/72910.width-2000.jpg
+dl:https://www.pacegallery.com/media/images/69868.width-2000.jpg
+dl:https://www.pacegallery.com/media/images/91958.width-2000.webp
+dl:https://www.pacegallery.com/media/images/87627.width-2000.webp
+dl:https://img.koreatimes.co.kr/upload/newsV2/images/201906/98d31dad690d41dca9a11a8975780306.jpg
+dl:https://img.segye.com/content/image/2026/08/31/20260831517723.jpg
+dl:https://img.segye.com/content/image/2026/08/31/20260831517721.jpg
+dl:https://image.koreajoongangdaily.com/12848889.webp?imageId=12848889&width=960&height=644&format=jpg
+dl:https://upload.wikimedia.org/wikipedia/commons/9/94/%22Untitled%22_%28Portrait_of_Ross_in_L.A%29_in_the_Art_Institute_of_Chicago.jpg
+og:https://www.pacegallery.com/exhibitions/lee-kun-yong-snails-gallop
+og:https://www.pacegallery.com/exhibitions/lee-kun-yong-3/
+og:https://www.koreatimes.co.kr/amp/lifestyle/arts-theater/20260203/the-rebel-returns-lee-kun-yong-and-art-of-letting-body-speak
