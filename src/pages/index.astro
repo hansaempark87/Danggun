@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import Base from '../layouts/Base.astro';
 import Artwork from '../components/Artwork.astro';
 import TypePoster from '../components/TypePoster.astro';
@@ -33,9 +34,9 @@ const week = CORNER_ORDER.map((corner, i) => {
           <p class="by" data-reveal style="--i:3">{today.data.artist}{today.data.year ? `, ${today.data.year}` : ''}</p>
         )}
         <p class="lede" data-reveal style="--i:4">{today.data.summary.trim().split('\n')[0]}</p>
-        <a class="link-arrow" href={`/works/${today.id}`} data-reveal style="--i:5">작품 감상하러 가기 <span aria-hidden="true">→</span></a>
+        <a class="link-arrow" href={url(`/works/${today.id}/`)} data-reveal style="--i:5">작품 감상하러 가기 <span aria-hidden="true">→</span></a>
       </div>
-      <a class="hero-art" href={`/works/${today.id}`} aria-label={`${today.data.title} 감상하기`} data-reveal style="--i:2">
+      <a class="hero-art" href={url(`/works/${today.id}/`)} aria-label={`${today.data.title} 감상하기`} data-reveal style="--i:2">
         {today.data.image ? <Artwork post={today} mode="hero" eager /> : <TypePoster post={today} mode="hero" />}
       </a>
     </section>
@@ -52,7 +53,7 @@ const week = CORNER_ORDER.map((corner, i) => {
       {week.map((w, i) => (
         <li data-reveal style={`--i:${i}`} class:list={[{ locked: !w.post, today: w.post && w.post.id === today?.id }]}>
           {w.post ? (
-            <a href={`/works/${w.post.id}`} data-post-id={w.post.id} class="day">
+            <a href={url(`/works/${w.post.id}/`)} data-post-id={w.post.id} class="day">
               <span class="d">{CORNERS[w.corner].dayEn}</span>
               <span class="n">{CORNERS[w.corner].name}</span>
               <span class="t">{w.post.data.title}</span>
@@ -73,7 +74,7 @@ const week = CORNER_ORDER.map((corner, i) => {
     <section class="wrap recent" aria-labelledby="recent-h">
       <div class="sec-head">
         <h2 id="recent-h" class="h2" data-reveal>지난 작품</h2>
-        <a class="link-arrow" href="/archive">전체 아카이브 <span aria-hidden="true">→</span></a>
+        <a class="link-arrow" href={url('/archive/')}>전체 아카이브 <span aria-hidden="true">→</span></a>
       </div>
       <div class="cards">
         {recent.map((p, i) => <PostCard post={p} index={i} no={total - 1 - i} />)}
@@ -99,7 +100,7 @@ const week = CORNER_ORDER.map((corner, i) => {
       <p class="label"><span class="dot"></span>Daegu</p>
       <h2 id="daegu-h" class="h2">이번 평일엔<br />어느 미술관에 갈까요?</h2>
       <p class="venues">{VENUES.map((v) => v.name).join(' · ')}</p>
-      <a class="link-arrow light" href="/exhibitions">대구 전시 보기 <span aria-hidden="true">→</span></a>
+      <a class="link-arrow light" href={url('/exhibitions/')}>대구 전시 보기 <span aria-hidden="true">→</span></a>
     </div>
   </section>
 </Base>

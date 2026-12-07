@@ -1,16 +1,17 @@
 ---
+import { url, stripBase } from '../lib/url';
 import { SITE } from '../data/site';
-const path = Astro.url.pathname;
+const path = stripBase(Astro.url.pathname);
 const nav = [
-  { href: '/', label: '오늘의 작품', match: (p: string) => p === '/' || p.startsWith('/works') },
-  { href: '/archive', label: '아카이브', match: (p: string) => p.startsWith('/archive') },
-  { href: '/exhibitions', label: '대구 전시', match: (p: string) => p.startsWith('/exhibitions') },
-  { href: '/about', label: '소개', match: (p: string) => p.startsWith('/about') },
+  { href: url('/'), label: '오늘의 작품', match: (p: string) => p === '/' || p.startsWith('/works') },
+  { href: url('/archive/'), label: '아카이브', match: (p: string) => p.startsWith('/archive') },
+  { href: url('/exhibitions/'), label: '대구 전시', match: (p: string) => p.startsWith('/exhibitions') },
+  { href: url('/about/'), label: '소개', match: (p: string) => p.startsWith('/about') },
 ];
 ---
 <header class="site-header">
   <div class="wrap bar">
-    <a href="/" class="brand" aria-label={`${SITE.name} 홈`}>
+    <a href={url('/')} class="brand" aria-label={`${SITE.name} 홈`}>
       <span class="mark" aria-hidden="true"></span>
       <span class="ko">{SITE.name}</span>
       <span class="en">Weekday Art</span>

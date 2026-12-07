@@ -1,19 +1,43 @@
-# 평일 아침 6시(한국 시간)에 Cloudflare Pages를 다시 빌드해 오늘 날짜의 글을 공개합니다.
-# 저장소 Settings → Secrets and variables → Actions 에 CF_DEPLOY_HOOK 을 등록하세요.
-name: daily-publish
+# 사이트를 빌드해 gh-pages 브랜치에 올립니다 (GitHub Pages).
+# - 코드나 글을 올릴 때마다
+# - 평일 아침 6시(한국 시간)마다 → 오늘 날짜의 글이 자동으로 공개돼요
+# 도메인을 산 뒤: 저장소 Settings → Secrets and variables → Actions → Variables 에
+#   SITE_URL=https://weekdayart.co.kr, BASE_PATH=/, CUSTOM_DOMAIN=weekdayart.co.kr 를 넣으면 돼요.
+name: publish
 
 on:
+  push:
+    branches: [main, claude/nifty-lovelace-s4p89h]
   schedule:
     - cron: '0 21 * * 0-4' # UTC 일~목 21:00 = KST 월~금 06:00
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: publish
+  cancel-in-progress: true
+
 jobs:
-  rebuild:
+  deploy:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Cloudflare Pages deploy hook
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
         env:
-          HOOK: ${{ secrets.CF_DEPLOY_HOOK }}
-        run: |
-          if [ -z "$HOOK" ]; then echo "CF_DEPLOY_HOOK secret is not set"; exit 1; fi
-          curl -fsS -X POST "$HOOK"
+          SITE_URL: ${{ vars.SITE_URL }}
+          BASE_PATH: ${{ vars.BASE_PATH }}
+          SHOW_FUTURE: ${{ vars.SHOW_FUTURE }}
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./dist
+          publish_branch: gh-pages
+          cname: ${{ vars.CUSTOM_DOMAIN }}
+          commit_message: 'Publish site'

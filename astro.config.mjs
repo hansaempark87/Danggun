@@ -2,10 +2,11 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
+// 지금은 GitHub Pages 주소(https://hansaempark87.github.io/Danggun/)로 운영해요.
+// 도메인을 산 뒤에는 빌드 환경 변수 SITE_URL=https://weekdayart.co.kr, BASE_PATH=/ 로 바꾸면 끝.
 export default defineConfig({
-  // 도메인을 사기 전에는 Cloudflare 무료 주소(*.pages.dev)를 씁니다.
-  // 도메인 연결 후 Cloudflare Pages 환경 변수 SITE_URL=https://weekdayart.co.kr 로 바꾸면 끝.
-  site: process.env.SITE_URL || 'https://weekdayart.pages.dev',
+  site: process.env.SITE_URL || 'https://hansaempark87.github.io',
+  base: process.env.BASE_PATH || '/Danggun',
   trailingSlash: 'ignore',
   integrations: [sitemap()],
   build: { format: 'directory' },

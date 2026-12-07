@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import { SITE } from '../data/site';
 const year = new Date().getFullYear();
 ---
@@ -13,9 +14,9 @@ const year = new Date().getFullYear();
       작품 이미지는 퍼블릭 도메인 또는 출처표시 조건의 공공저작물만 사용하며, 각 페이지에 출처를 밝혀요.
     </p>
     <ul>
-      <li><a href="/about">소개 · 문의</a></li>
-      <li><a href="/privacy">개인정보처리방침</a></li>
-      <li><a href="/sitemap-index.xml">사이트맵</a></li>
+      <li><a href={url('/about/')}>소개 · 문의</a></li>
+      <li><a href={url('/privacy/')}>개인정보처리방침</a></li>
+      <li><a href={url('/sitemap-index.xml')}>사이트맵</a></li>
     </ul>
   </div>
   <div class="wrap bottom label">© {year} {SITE.name}</div>

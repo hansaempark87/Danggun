@@ -1,4 +1,5 @@
 ---
+import { url } from '../lib/url';
 import type { Post } from '../lib/posts';
 import { formatDate } from '../lib/posts';
 import { CORNERS } from '../data/corners';
@@ -9,7 +10,7 @@ const { post, index = 0, no } = Astro.props;
 const c = CORNERS[post.data.corner];
 ---
 <article class="card" data-post-id={post.id} data-reveal style={`--i:${index % 6}`} data-corner={post.data.corner}>
-  <a href={`/works/${post.id}`} aria-label={`${post.data.title} 보기`}>
+  <a href={url(`/works/${post.id}/`)} aria-label={`${post.data.title} 보기`}>
     {post.data.image ? <Artwork post={post} mode="card" /> : <TypePoster post={post} mode="card" />}
     <div class="meta">
       <p class="label">

@@ -38,7 +38,7 @@ export function chatText(p: Post): string {
     : p.data.title;
   const lines = [head, '', work, '', p.data.summary.trim(), '', `💬 오늘의 질문: ${p.data.question}`];
   if (p.data.answer) lines.push('(정답은 사이트에서 확인해 주세요)');
-  lines.push('', `🔗 크게 보기 · 감상 포인트: ${SITE.url}/works/${p.id}`);
+  lines.push('', `🔗 크게 보기 · 감상 포인트: ${SITE.url}/works/${p.id}/`);
   if (p.data.image) lines.push(`📷 ${p.data.image.credit} · ${p.data.image.license}`);
   return lines.join('\n');
 }

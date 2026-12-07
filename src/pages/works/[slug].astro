@@ -1,4 +1,5 @@
 ---
+import { url } from '../../lib/url';
 import Base from '../../layouts/Base.astro';
 import Artwork from '../../components/Artwork.astro';
 import TypePoster from '../../components/TypePoster.astro';
@@ -64,10 +65,10 @@ const desc = d.summary.trim().split('\n').join(' ');
 
     <nav class="wrap pager" aria-label="다른 작품">
       {older ? (
-        <a href={`/works/${older.id}`} class="prev"><span class="label">← 이전 작품</span><span class="t">{older.data.title}</span></a>
+        <a href={url(`/works/${older.id}/`)} class="prev"><span class="label">← 이전 작품</span><span class="t">{older.data.title}</span></a>
       ) : <span />}
       {newer ? (
-        <a href={`/works/${newer.id}`} class="next"><span class="label">다음 작품 →</span><span class="t">{newer.data.title}</span></a>
+        <a href={url(`/works/${newer.id}/`)} class="next"><span class="label">다음 작품 →</span><span class="t">{newer.data.title}</span></a>
       ) : <span />}
     </nav>
   </article>
