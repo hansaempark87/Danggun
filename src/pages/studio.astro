@@ -1,0 +1,59 @@
+---
+// 모임장 전용 페이지: 당근 채팅방에 붙여 넣을 글 모음.
+// 메뉴·사이트맵에 없고 검색엔진에도 노출되지 않아요 (주소를 아는 사람만 볼 수 있음, 비밀번호는 아님).
+import Base from '../layouts/Base.astro';
+import CopyForChat from '../components/CopyForChat.astro';
+import { getCollection } from 'astro:content';
+import { chatText, formatDate, todayKST, ymd } from '../lib/posts';
+import { CORNERS } from '../data/corners';
+
+const today = todayKST();
+const all = (await getCollection('posts', (p) => !p.data.draft)).sort(
+  (a, b) => a.data.date.valueOf() - b.data.date.valueOf(),
+);
+// 오늘 글을 맨 위에, 그다음 예약된 글, 마지막에 지난 글
+const upcoming = all.filter((p) => ymd(p.data.date) >= today);
+const past = all.filter((p) => ymd(p.data.date) < today).reverse();
+---
+<Base title="모임장 스튜디오" noindex>
+  <section class="wrap studio">
+    <p class="label"><span class="dot"></span>Studio · 모임장 전용</p>
+    <h1 class="h2">당근 채팅방에 올릴 글</h1>
+    <p class="note">이 페이지는 메뉴에 없고 검색에도 나오지 않아요. 주소를 모임원에게 공유하지 마세요.</p>
+
+    {upcoming.length === 0 && <p class="note">예약된 글이 없어요.</p>}
+    {upcoming.map((p) => (
+      <article class:list={['item', { today: ymd(p.data.date) === today }]}>
+        <p class="label">
+          {ymd(p.data.date) === today ? '오늘 · ' : '예약 · '}{formatDate(p.data.date)} · {CORNERS[p.data.corner].name}
+        </p>
+        <h2>{p.data.title}</h2>
+        <CopyForChat text={chatText(p)} open={ymd(p.data.date) === today} />
+      </article>
+    ))}
+
+    {past.length > 0 && (
+      <details class="past">
+        <summary>지난 글 {past.length}개</summary>
+        {past.map((p) => (
+          <article class="item">
+            <p class="label">{formatDate(p.data.date)} · {CORNERS[p.data.corner].name}</p>
+            <h2>{p.data.title}</h2>
+            <CopyForChat text={chatText(p)} />
+          </article>
+        ))}
+      </details>
+    )}
+  </section>
+</Base>
+
+<style>
+  .studio { max-width: 760px; padding-top: clamp(32px, 5vw, 72px); }
+  h1 { margin: 10px 0 8px; }
+  .note { color: var(--muted); font-size: 14px; margin: 0 0 32px; }
+  .item { border-top: 1px solid var(--line); padding: 24px 0 8px; }
+  .item.today { border-top: 3px solid var(--accent); }
+  h2 { font-size: 20px; letter-spacing: -0.03em; margin: 6px 0 0; }
+  .past { margin-top: 40px; border-top: 1px solid var(--ink); padding-top: 16px; }
+  .past summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
+</style>

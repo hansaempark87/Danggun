@@ -1,16 +1,16 @@
 ---
 // 모임장용: 당근 모임 채팅방에 붙여 넣을 글
-interface Props { text: string }
-const { text } = Astro.props;
+interface Props { text: string; open?: boolean }
+const { text, open = false } = Astro.props;
 ---
-<details class="copy-box">
-  <summary><span class="label"><span class="dot"></span>모임장용</span> 당근 채팅방에 붙여 넣을 글</summary>
+<details class="copy-box" open={open}>
+  <summary>채팅방용 글 보기</summary>
   <pre data-copy-src>{text}</pre>
   <button type="button" data-copy-btn>복사하기</button>
 </details>
 
 <style>
-  .copy-box { border: 1px solid var(--line); background: var(--paper); margin-top: 32px; }
+  .copy-box { border: 1px solid var(--line); background: var(--paper); margin-top: 14px; }
   summary { cursor: pointer; padding: 16px 20px; font-weight: 600; font-size: 14px; display: flex; gap: 12px; align-items: center; }
   summary .label { margin: 0; }
   pre { white-space: pre-wrap; font-family: var(--font); font-size: 14px; line-height: 1.7; margin: 0; padding: 0 20px 16px; color: var(--ink-2); }

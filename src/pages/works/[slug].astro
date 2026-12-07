@@ -6,10 +6,9 @@ import TypePoster from '../../components/TypePoster.astro';
 import WallLabel from '../../components/WallLabel.astro';
 import Quiz from '../../components/Quiz.astro';
 import SeenStamp from '../../components/SeenStamp.astro';
-import CopyForChat from '../../components/CopyForChat.astro';
 import Viewer from '../../components/Viewer.astro';
 import { render } from 'astro:content';
-import { getPublished, formatDate, chatText, type Post } from '../../lib/posts';
+import { getPublished, formatDate, type Post } from '../../lib/posts';
 import { CORNERS } from '../../data/corners';
 
 export async function getStaticPaths() {
@@ -59,7 +58,6 @@ const desc = d.summary.trim().split('\n').join(' ');
         <div class="prose"><Content /></div>
         <Quiz question={d.question} answer={d.answer} id={post.id} />
         <SeenStamp id={post.id} title={d.title} />
-        <CopyForChat text={chatText(post)} />
       </div>
     </div>
 

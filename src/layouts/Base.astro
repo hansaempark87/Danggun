@@ -11,8 +11,9 @@ interface Props {
   description?: string;
   image?: string;
   dark?: boolean;
+  noindex?: boolean;
 }
-const { title, description = SITE.description, image, dark = false } = Astro.props;
+const { title, description = SITE.description, image, dark = false, noindex = false } = Astro.props;
 const fullTitle = title ? `${title} | ${SITE.name}` : `${SITE.name} — 평일 아침, 작품 한 점`;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 ---
@@ -27,7 +28,7 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
     <link rel="icon" href={url('/favicon.svg')} type="image/svg+xml" />
     <link rel="sitemap" href={url('/sitemap-index.xml')} />
     <meta name="theme-color" content="#f3f2ee" />
-    {!INDEXABLE && <meta name="robots" content="noindex, nofollow" />}
+    {(!INDEXABLE || noindex) && <meta name="robots" content="noindex, nofollow" />}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />

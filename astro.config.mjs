@@ -8,6 +8,6 @@ export default defineConfig({
   site: process.env.SITE_URL || 'https://hansaempark87.github.io',
   base: process.env.BASE_PATH || '/Danggun',
   trailingSlash: 'ignore',
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/studio/') })],
   build: { format: 'directory' },
 });
