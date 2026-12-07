@@ -34,6 +34,7 @@ const nav = [
     -webkit-backdrop-filter: saturate(1.4) blur(14px);
     border-bottom: 1px solid var(--line);
   }
+  .site-header { padding-top: env(safe-area-inset-top); }
   .bar { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 16px; }
   .brand { display: flex; align-items: baseline; gap: 10px; font-weight: 700; letter-spacing: -0.03em; font-size: 17px; white-space: nowrap; }
   .mark { width: 10px; height: 10px; background: var(--accent); border-radius: 50%; align-self: center; }
@@ -48,7 +49,14 @@ const nav = [
   nav a.active { color: var(--ink); font-weight: 600; }
   @media (max-width: 720px) {
     .en { display: none; }
-    .bar { height: auto; padding-top: 12px; padding-bottom: 10px; flex-direction: column; align-items: flex-start; gap: 6px; }
-    ul { gap: 18px; overflow-x: auto; max-width: 100%; }
+    .bar { height: auto; padding-top: 10px; padding-bottom: 0; flex-direction: column; align-items: stretch; gap: 2px; }
+    .brand { font-size: 16px; }
+    nav { margin: 0 calc(var(--pad) * -1); }
+    ul {
+      gap: 22px; overflow-x: auto; padding: 0 var(--pad);
+      scrollbar-width: none; -webkit-overflow-scrolling: touch;
+    }
+    ul::-webkit-scrollbar { display: none; }
+    nav a { display: inline-block; padding: 12px 0; font-size: 14.5px; }
   }
 </style>

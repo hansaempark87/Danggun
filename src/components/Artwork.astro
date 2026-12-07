@@ -81,7 +81,7 @@ const vtName = `art-${post.id}`;
   /* 카드 */
   .art[data-mode='card'] .frame { aspect-ratio: 4 / 5; }
   .art[data-mode='card'] .frame img { height: 100%; object-fit: cover; transition: transform 1.4s var(--ease), opacity 1.2s var(--ease); }
-  .art[data-mode='card'] .stage:hover img.is-loaded { transform: scale(1.045); }
+  @media (hover: hover) { .art[data-mode='card'] .stage:hover img.is-loaded { transform: scale(1.045); } }
 
   /* 상세 */
   .art[data-mode='full'] .stage { cursor: zoom-in; }
@@ -118,7 +118,13 @@ const vtName = `art-${post.id}`;
     border: 1px solid var(--ink); border-radius: 999px;
     transition: background .3s var(--ease), color .3s var(--ease);
   }
-  .tools button:hover, .tools button[aria-pressed='true'] { background: var(--ink); color: var(--wall); }
+  .tools button[aria-pressed='true'] { background: var(--ink); color: var(--wall); }
+  @media (hover: hover) { .tools button:hover { background: var(--ink); color: var(--wall); } }
   .ic { font-size: 14px; line-height: 1; }
+  @media (max-width: 640px) {
+    .tools { gap: 6px; }
+    .tools button { min-height: 44px; padding: 0 14px; flex: 1 1 auto; justify-content: center; }
+    .art[data-mode='full'] .frame { margin: 0 calc(var(--pad) * -1); box-shadow: none; }
+  }
   .credit { margin-top: 14px; text-transform: none; letter-spacing: .02em; }
 </style>

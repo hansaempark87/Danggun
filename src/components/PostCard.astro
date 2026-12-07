@@ -28,7 +28,8 @@ const c = CORNERS[post.data.corner];
   .no { color: var(--ink); margin-right: 10px; }
   h3 { margin: 6px 0 2px; font-size: 20px; line-height: 1.35; letter-spacing: -0.035em; font-weight: 700; }
   .artist { margin: 0; color: var(--muted); font-size: 14px; }
-  a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  @media (hover: hover) { a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
+  @media (max-width: 640px) { h3 { font-size: 18px; } }
 </style>
 
 <style is:global>

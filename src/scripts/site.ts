@@ -249,7 +249,16 @@ function openViewer() {
       apply();
     }
   });
+  // 모바일: 두 번 탭하면 확대 / 원래대로
+  let lastTap = 0;
   const up = (e: PointerEvent) => {
+    if (e.pointerType === 'touch' && pts.size === 1) {
+      const now = Date.now();
+      if (now - lastTap < 300) {
+        s > 1 ? reset() : zoomAt(2.5, e.clientX, e.clientY);
+        lastTap = 0;
+      } else lastTap = now;
+    }
     pts.delete(e.pointerId);
     if (pts.size === 0) canvas.classList.remove('dragging');
   };

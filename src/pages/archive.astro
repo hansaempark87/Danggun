@@ -45,13 +45,13 @@ const posts = await getPublished();
 <style>
   .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 40px; }
   .head h1 { margin-top: 16px; }
-  .filters { display: flex; gap: 8px; flex-wrap: wrap; padding-bottom: 40px; border-bottom: 1px solid var(--ink); margin-bottom: 40px; }
-  .filters button { font-size: 13px; font-weight: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; transition: all .3s var(--ease); }
+  .filters { display: flex; gap: 8px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 40px; border-bottom: 1px solid var(--ink); margin-bottom: 40px; }
+  .filters button { flex: none; min-height: 40px; font-size: 13px; font-weight: 600; padding: 8px 16px; border: 1px solid var(--line); border-radius: 999px; transition: all .3s var(--ease); }
   .filters button:hover { border-color: var(--ink); }
   .filters button[aria-pressed='true'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
   .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: clamp(28px, 3vw, 52px) clamp(16px, 2vw, 32px); }
   .cards :global(.card[hidden]) { display: none; }
   @media (max-width: 1100px) { .cards { grid-template-columns: repeat(3, 1fr); } }
   @media (max-width: 760px) { .cards { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 480px) { .cards { grid-template-columns: 1fr; } }
+  @media (max-width: 480px) { .cards { grid-template-columns: 1fr 1fr; gap: 28px 12px; } .cards :global(h3) { font-size: 15px; } .cards :global(.artist) { font-size: 12.5px; } }
 </style>

@@ -106,11 +106,18 @@ const desc = d.summary.trim().split('\n').join(' ');
   .pager a { display: flex; flex-direction: column; gap: 6px; }
   .pager .next { text-align: right; align-items: flex-end; }
   .pager .t { font-size: clamp(20px, 2.4vw, 32px); font-weight: 700; letter-spacing: -0.045em; transition: color .3s; }
-  .pager a:hover .t { color: var(--accent); }
+  @media (hover: hover) { .pager a:hover .t { color: var(--accent); } }
 
   @media (max-width: 900px) {
-    .body { grid-template-columns: 1fr; }
-    .side { order: 2; }
+    .body { grid-template-columns: 1fr; padding-top: 32px; gap: 36px; }
     .sticky { position: static; }
+  }
+  @media (max-width: 640px) {
+    .head { padding-top: 28px; padding-bottom: 24px; }
+    .by { font-size: 16px; margin-top: 10px; }
+    .prose :global(h2) { font-size: 20px; margin-top: 40px; }
+    .prose :global(p), .prose :global(li) { font-size: 16px; }
+    .pager { grid-template-columns: 1fr; gap: 20px; }
+    .pager .next { text-align: left; align-items: flex-start; }
   }
 </style>
