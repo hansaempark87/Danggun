@@ -8,6 +8,7 @@ const { post, mode = 'card' } = Astro.props;
 <div class:list={['poster', mode]} data-tilt={mode !== 'full' ? '' : undefined} data-cursor={mode !== 'full' ? 'VIEW' : undefined}>
   <div class="inner frame" transition:name={`art-${post.id}`}>
     <p class="label"><span class="dot"></span>{dayEn(post.data.date)} · Today’s Work</p>
+    {post.data.glyph && <p class="glyph" aria-hidden="true">{post.data.glyph}</p>}
     <p class="t">{post.data.title}</p>
     <p class="label foot">Daegu · Weekday</p>
     <span class="sheen" aria-hidden="true"></span>
@@ -36,6 +37,12 @@ const { post, mode = 'card' } = Astro.props;
   }
   .card .t { font-size: clamp(22px, 2.2vw, 32px); }
   .full .t { font-size: clamp(32px, 5vw, 80px); max-width: 16ch; }
+  .glyph {
+    position: absolute; z-index: 0; right: -0.04em; bottom: -0.22em; margin: 0;
+    font-size: clamp(220px, 34vw, 560px); line-height: 1; font-weight: 300; letter-spacing: -0.06em;
+    color: var(--accent); opacity: .9; pointer-events: none;
+  }
+  .card .glyph { font-size: clamp(160px, 22vw, 300px); }
   .grid {
     position: absolute; inset: 0; pointer-events: none; opacity: .5;
     background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px);

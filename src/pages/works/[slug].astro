@@ -41,6 +41,12 @@ const desc = d.summary.trim().split('\n').join(' ');
 
     <div class="wrap art-wrap" data-reveal style="--i:2">
       {d.image ? <Artwork post={post} mode="full" eager /> : <TypePoster post={post} mode="full" />}
+      {!d.image && d.links[0] && (
+        <p class="no-image">
+          작가와 소장처의 저작권을 지키기 위해 작품 이미지는 싣지 않았어요.
+          실제 작품은 <a href={d.links[0].url} target="_blank" rel="noopener">{d.links[0].label} <span aria-hidden="true">↗</span></a>에서 보실 수 있어요.
+        </p>
+      )}
     </div>
 
     <div class="wrap body">
@@ -88,6 +94,8 @@ const desc = d.summary.trim().split('\n').join(' ');
   .preview-bar { background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; padding: 10px 0; }
   .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: clamp(28px, 4vw, 56px); }
   .corner { margin: 16px 0 8px; font-weight: 600; }
+  .no-image { margin: 14px 0 0; font-size: 14px; color: var(--muted); }
+  .no-image a { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
   .by { margin: 16px 0 0; font-size: 18px; color: var(--ink-2); }
   .art-wrap { max-width: 1240px; }
 

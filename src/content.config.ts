@@ -26,6 +26,8 @@ const posts = defineCollection({
         license: z.string(),
       })
       .optional(),
+    // 이미지 대신 포스터에 크게 보여 줄 글자(예: '@')
+    glyph: z.string().optional(),
     question: z.string(),
     answer: z.string().optional(),
     links: z.array(z.object({ label: z.string(), url: z.url() })).default([]),
