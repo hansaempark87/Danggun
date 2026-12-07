@@ -35,9 +35,9 @@ jobs:
           TODAY=$(TZ=Asia/Seoul date +%F)
           # 오늘 메일은 하루 한 번만: GitHub 예약 실행과 Claude 예약 작업 중 먼저 온 쪽만 보내요
           if [ "$GITHUB_EVENT_NAME" = schedule ] || [ "${DATE:-$TODAY}" = "$TODAY" ]; then
-            SINCE=$(TZ=Asia/Seoul date -d "$TODAY 00:00" -u +%Y-%m-%dT%H:%M:%SZ)
+            SINCE=$(date -u -d "TZ=\"Asia/Seoul\" $TODAY 00:00" +%Y-%m-%dT%H:%M:%SZ)
             SENT=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/daily-mail.yml/runs?status=success&created=>=$SINCE&per_page=20" \
-              --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | select(.event == \"schedule\" or (.head_commit.message | startswith(\"Daily publish\")))] | length")
+              --jq "[.workflow_runs[] | select(.id != $GITHUB_RUN_ID) | select(.event == \"schedule\" or (.head_commit.message | startswith(\"Daily publish\")))] | length" || echo 0)
             if [ "$SENT" -gt 0 ]; then echo "오늘($TODAY) 메일은 이미 보냈어요. 건너뛰어요."; exit 0; fi
           fi
           node scripts/send-mail.mjs $DATE
