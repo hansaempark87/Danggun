@@ -27,38 +27,33 @@ npm run build      # dist/ 에 정적 사이트 생성 (오늘 날짜까지의 �
 
 대구 전시 목록은 `src/data/exhibitions.ts`에 추가해요.
 
-## Cloudflare 배포 (Workers)
+## Cloudflare Pages 배포
 
-이 사이트는 Cloudflare **Workers**(정적 파일 배포)로 올려요. 설정은 저장소의 `wrangler.jsonc`에 있어요.
+### 1단계 · 도메인 없이 개발 (무료 주소 `weekdayart.pages.dev`)
 
-### 대시보드 설정 경로
+1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → **Connect to Git** → 이 저장소 선택
+2. **Project name을 `weekdayart`로** 지으면 주소가 `https://weekdayart.pages.dev`가 돼요.
+   이름이 이미 쓰이고 있으면 다른 이름을 쓰고, 환경 변수 `SITE_URL`에 그 주소를 넣어 주세요.
+3. 빌드 설정
+   - Framework preset: **Astro**
+   - Build command: `npm run build`
+   - Build output directory: `dist`
+   - Production branch: `main` (개발 브랜치를 바로 보려면 이 브랜치 이름을 넣어도 돼요)
+   - 환경 변수: `NODE_VERSION` = `22.23.5`
+   - (선택) `SHOW_FUTURE` = `1` → 예약된 글까지 미리 보기
+4. 이 단계에서는 사이트가 **검색엔진에 노출되지 않아요** (`noindex`). 나중에 도메인으로 옮길 때 검색 결과가 나뉘는 걸 막기 위해서예요.
+5. 브랜치마다 미리보기 주소(`<브랜치>.weekdayart.pages.dev`)가 자동으로 생겨요.
 
-**Workers & Pages → `weekdayart` → Settings → Build**
+### 2단계 · 도메인을 산 뒤
 
-| 항목 | 값 |
-|---|---|
-| Build configuration → Build command | `npm run build` |
-| Build configuration → Deploy command | `npx wrangler deploy` |
-| Build configuration → Root directory | (비워 두기) |
-| Branch control → Production branch | `claude/nifty-lovelace-s4p89h` (나중에 `main`) |
-| Build variables and secrets | `NODE_VERSION` = `22.23.5`, `SITE_URL` = 이 Worker 주소, (선택) `SHOW_FUTURE` = `1` |
-
-Worker 주소는 **Settings → Domains & Routes**의 `workers.dev` 항목에서 확인해요 (예: `https://weekdayart.<계정이름>.workers.dev`).
-도메인을 연결하기 전까지는 검색엔진에 노출되지 않아요 (`noindex`).
-
-### 도메인을 산 뒤
-
-1. **Settings → Domains & Routes → Add → Custom domain** 에 `weekdayart.co.kr`, `www.weekdayart.co.kr` 추가
-2. Build variables의 `SITE_URL`을 `https://weekdayart.co.kr`로 바꾸고 다시 배포 → 검색 노출이 켜져요
-3. GitHub 저장소 변수 `SITE_URL`도 같이 바꿔요 (아래 자동 공개용)
-4. 구글 서치 콘솔 · 네이버 서치어드바이저 등록 → 애드센스 신청
+1. Pages 프로젝트 → **Custom domains** → `weekdayart.co.kr`, `www.weekdayart.co.kr` 추가
+2. Settings → Environment variables 에 `SITE_URL` = `https://weekdayart.co.kr` 추가 후 다시 배포
+   → 검색 노출, 사이트맵, 당근 공유 링크가 모두 새 주소로 바뀌어요
+3. 구글 서치 콘솔 · 네이버 서치어드바이저 등록 → 애드센스 신청
 
 ### 평일 아침 자동 공개
 
-`.github/workflows/daily-publish.yml`이 평일 06:00(KST)마다 빌드하고 배포해요. GitHub 저장소 **Settings → Secrets and variables → Actions**에 다음을 넣어요.
-
-- Secrets: `CLOUDFLARE_API_TOKEN` (Cloudflare → My Profile → API Tokens → *Edit Cloudflare Workers* 템플릿), `CLOUDFLARE_ACCOUNT_ID` (대시보드 주소의 `dash.cloudflare.com/` 바로 뒤 문자열)
-- Variables: `SITE_URL`
+Pages 프로젝트 Settings → Builds → **Deploy hooks**에서 훅을 만들고, GitHub 저장소 Settings → Secrets → Actions에 `CF_DEPLOY_HOOK`으로 저장해요. `.github/workflows/daily-publish.yml`이 평일 06:00(KST)마다 다시 빌드해요. (도메인과 상관없이 1단계부터 작동해요)
 
 ## 구조
 
