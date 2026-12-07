@@ -29,14 +29,31 @@ npm run build      # dist/ 에 정적 사이트 생성 (오늘 날짜까지의 �
 
 ## Cloudflare Pages 배포
 
+### 1단계 · 도메인 없이 개발 (무료 주소 `weekdayart.pages.dev`)
+
 1. Cloudflare 대시보드 → Workers & Pages → Create → Pages → **Connect to Git** → 이 저장소 선택
-2. 빌드 설정
+2. **Project name을 `weekdayart`로** 지으면 주소가 `https://weekdayart.pages.dev`가 돼요.
+   이름이 이미 쓰이고 있으면 다른 이름을 쓰고, 환경 변수 `SITE_URL`에 그 주소를 넣어 주세요.
+3. 빌드 설정
    - Framework preset: **Astro**
    - Build command: `npm run build`
    - Build output directory: `dist`
-   - 환경 변수: `NODE_VERSION` = `22`
-3. 배포가 끝나면 **Custom domains**에서 `weekdayart.co.kr`과 `www.weekdayart.co.kr` 연결
-4. **평일 아침 자동 공개**: Pages 프로젝트 Settings → Builds → **Deploy hooks**에서 훅을 만들고, GitHub 저장소 Settings → Secrets → Actions에 `CF_DEPLOY_HOOK`으로 저장해요. `.github/workflows/daily-publish.yml`이 평일 06:00(KST)마다 다시 빌드해요.
+   - Production branch: `main` (개발 브랜치를 바로 보려면 이 브랜치 이름을 넣어도 돼요)
+   - 환경 변수: `NODE_VERSION` = `22.23.5`
+   - (선택) `SHOW_FUTURE` = `1` → 예약된 글까지 미리 보기
+4. 이 단계에서는 사이트가 **검색엔진에 노출되지 않아요** (`noindex`). 나중에 도메인으로 옮길 때 검색 결과가 나뉘는 걸 막기 위해서예요.
+5. 브랜치마다 미리보기 주소(`<브랜치>.weekdayart.pages.dev`)가 자동으로 생겨요.
+
+### 2단계 · 도메인을 산 뒤
+
+1. Pages 프로젝트 → **Custom domains** → `weekdayart.co.kr`, `www.weekdayart.co.kr` 추가
+2. Settings → Environment variables 에 `SITE_URL` = `https://weekdayart.co.kr` 추가 후 다시 배포
+   → 검색 노출, 사이트맵, 당근 공유 링크가 모두 새 주소로 바뀌어요
+3. 구글 서치 콘솔 · 네이버 서치어드바이저 등록 → 애드센스 신청
+
+### 평일 아침 자동 공개
+
+Pages 프로젝트 Settings → Builds → **Deploy hooks**에서 훅을 만들고, GitHub 저장소 Settings → Secrets → Actions에 `CF_DEPLOY_HOOK`으로 저장해요. `.github/workflows/daily-publish.yml`이 평일 06:00(KST)마다 다시 빌드해요. (도메인과 상관없이 1단계부터 작동해요)
 
 ## 구조
 
