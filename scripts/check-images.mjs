@@ -85,7 +85,14 @@ if (existsSync(qfile)) {
         const html = await res.text();
         const t = (html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)/i) || html.match(/<title>([^<]+)/i) || [])[1] || '';
         console.log(`  status ${res.status} | final ${res.url} | title ${t.slice(0, 120)}`);
-        if (u.includes('artsandculture.google.com')) continue;
+        const d = (html.match(/<meta[^>]+(?:property|name)=["'](?:og:)?description["'][^>]*content=["']([^"']+)/i) || [])[1] || '';
+        if (d) console.log(`  desc ${d.slice(0, 700)}`);
+        if (u.includes('artsandculture.google.com')) {
+          // 작품 정보 표(제목·연도·소장처 등)
+          const facts = [...html.matchAll(/<li[^>]*><span[^>]*>([^<]{2,40}):\s*<\/span>([^<]{1,200})/g)].map((m) => `${m[1]}: ${m[2]}`);
+          if (facts.length) console.log('  facts ' + facts.slice(0, 14).join(' | '));
+          continue;
+        }
         const found = new Set();
         for (const m of html.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi)) {
           const c = m[0].match(/content=["']([^"']+)/i); if (c) found.add('og  ' + new URL(c[1], u).href);

@@ -1,12 +1,8 @@
-og:https://artsandculture.google.com/asset/3gF011oIXv3kcQ
-og:https://artsandculture.google.com/asset/BgFNq2kbIcTbFg
+og:https://artsandculture.google.com/asset/DwGsXk0l3l7fkw
+og:https://artsandculture.google.com/asset/HwHWsv1o7adJ3A
+og:https://artsandculture.google.com/asset/HAFbsVPXhzyLMg
+og:https://artsandculture.google.com/asset/album-of-genre-paintings/eAFn6DicWIqnNQ
 og:https://www.clevelandart.org/art/2017.6
-og:https://en.wikipedia.org/wiki/The_Horse_in_Motion
-Toulouse-Lautrec Moulin Rouge La Goulue Google Art Project
-Klimt Google Art Project
-Malevich Google Art Project
-Muybridge Google Art Project
-William Morris Google Art Project
-Casa Batllo Google Art Project
-Mondrian Google Art Project
-Gyeomjae Jeong Seon Google Art Project
+og:https://www.casabatllo.es/en/
+og:https://artsandculture.google.com/asset/3gF011oIXv3kcQ
+Casa Batllo Facade
