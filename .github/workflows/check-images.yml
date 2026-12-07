@@ -36,3 +36,19 @@ jobs:
           name: candidates
           path: candidates/
           retention-days: 3
+
+  browser:
+    # 배포된 사이트를 실제 크롬으로 열어 작품 이미지가 화면에 뜨는지 확인해요
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - run: npm i --no-save --ignore-scripts playwright@1.49.1 && npx playwright install --with-deps chromium
+      - name: Wait for Vercel to deploy this commit
+        if: github.event_name == 'push'
+        run: sleep 150
+      - run: node scripts/check-browser.mjs
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
