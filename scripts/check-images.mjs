@@ -11,6 +11,14 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const UA = { 'User-Agent': 'weekdayart-image-check/1.0 (static art site)' };
 const dir = join(root, 'src/content/posts');
 let bad = 0;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+async function api(url) {
+  for (let i = 0; i < 4; i++) {
+    const t = await (await fetch(url, { headers: UA })).text();
+    try { return JSON.parse(t); } catch { await sleep(5000 * (i + 1)); }
+  }
+  return {};
+}
 
 async function probe(url) {
   try {
@@ -36,15 +44,28 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
   }
 }
 
+// 바깥 링크도 열리는지 봐요. 봇을 막는 사이트가 있어서 실패로 치지는 않고 경고만 해요.
+console.log('\n=== 링크');
+for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
+  const m = readFileSync(join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---/);
+  for (const l of parse(m[1]).links || []) {
+    let st = 0;
+    try { st = (await fetch(l.url, { headers: UA, redirect: 'follow' })).status; } catch {}
+    console.log(`${st >= 200 && st < 400 ? 'OK  ' : 'WARN'} ${f} ${st} ${l.url}`);
+  }
+}
+
 const qfile = join(root, '.github/image-query.txt');
 if (existsSync(qfile)) {
-  const api = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
+  const base = 'https://commons.wikimedia.org/w/api.php?format=json&origin=*&';
   for (const q of readFileSync(qfile, 'utf8').split('\n').map((s) => s.trim()).filter(Boolean)) {
     console.log(`\n=== Commons 검색: ${q}`);
-    const s = await (await fetch(api + `action=query&list=search&srnamespace=6&srlimit=8&srsearch=${encodeURIComponent(q)}`, { headers: UA })).json();
+    await sleep(1500);
+    const s = await api(base + `action=query&list=search&srnamespace=6&srlimit=6&srsearch=${encodeURIComponent(q)}`);
     const titles = (s.query?.search || []).map((x) => x.title);
     if (!titles.length) { console.log('  (결과 없음)'); continue; }
-    const info = await (await fetch(api + `action=query&prop=imageinfo&iiprop=url|size|extmetadata&titles=${encodeURIComponent(titles.join('|'))}`, { headers: UA })).json();
+    await sleep(1500);
+    const info = await api(base + `action=query&prop=imageinfo&iiprop=url|size|extmetadata&titles=${encodeURIComponent(titles.join('|'))}`);
     for (const p of Object.values(info.query?.pages || {})) {
       const ii = p.imageinfo?.[0];
       if (!ii) continue;
