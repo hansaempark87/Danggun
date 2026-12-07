@@ -1,14 +1,13 @@
-Hunters in the Snow Google Art Project
-Seurat Grande Jatte Google Art Project
-Hilma af Klint Google Art Project
-Muybridge The Horse in Motion 1878
-Stieglitz The Steerage
-Casa Batllo facade
-Chaekgeori screen
-Strawberry Thief William Morris
-Boccioni The City Rises Google Art Project
-Alphonse Mucha Job poster
-Kandinsky Composition Google Art Project
-Moon jar Joseon white porcelain
-Kim Hong-do Google Art Project
-Rodin Thinker Google Art Project
+og:https://artsandculture.google.com/asset/WgFmzFNNN74nUg
+og:https://artsandculture.google.com/asset/twGyqq52R-lYpA
+og:https://artsandculture.google.com/asset/DwGsXk0l3l7fkw
+og:https://artsandculture.google.com/asset/gAGlllq_JU7ILQ
+og:https://www.loc.gov/pictures/item/97502309/
+og:https://collection.cooperhewitt.org/objects/18386443/
+og:https://www.casabatllo.es/en/
+og:https://www.musee-rodin.fr/en/musee/collections/oeuvres/thinker
+og:https://imslp.org/wiki/La_mer_(Debussy,_Claude)
+og:https://www.museum.go.kr/site/main/relic/treasure/view?relicId=941
+Great Wave off Kanagawa Google Art Project
+The Thinker Rodin Google Cultural Institute
+Ssireum Danwon Google Arts
