@@ -6,6 +6,9 @@ name: daily-mail
 on:
   schedule:
     - cron: '45 22 * * 0-4' # UTC 일~목 22:45 = KST 월~금 07:45 (GitHub 대기열 지연을 감안해 조금 일찍)
+  push:
+    # 테스트용: 이 파일에 날짜(YYYY-MM-DD)를 적어 커밋하면 그 날짜 글을 바로 보내요
+    paths: ['.github/mail-test.txt']
   workflow_dispatch:
     inputs:
       date:
@@ -26,7 +29,9 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - name: Send today's chat text
-        run: node scripts/send-mail.mjs $DATE
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = push ]; then DATE=$(tr -d '[:space:]' < .github/mail-test.txt); fi
+          node scripts/send-mail.mjs $DATE
         env:
           GMAIL_USER: ${{ secrets.GMAIL_USER }}
           GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
