@@ -83,7 +83,9 @@ if (existsSync(qfile)) {
       try {
         const res = await fetch(u, { headers: { ...UA, 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' } });
         const html = await res.text();
-        console.log(`  status ${res.status}`);
+        const t = (html.match(/<meta[^>]+property=["']og:title["'][^>]*content=["']([^"']+)/i) || html.match(/<title>([^<]+)/i) || [])[1] || '';
+        console.log(`  status ${res.status} | final ${res.url} | title ${t.slice(0, 120)}`);
+        if (u.includes('artsandculture.google.com')) continue;
         const found = new Set();
         for (const m of html.matchAll(/<meta[^>]+(?:property|name)=["'](?:og:image|twitter:image)["'][^>]*>/gi)) {
           const c = m[0].match(/content=["']([^"']+)/i); if (c) found.add('og  ' + new URL(c[1], u).href);
@@ -121,7 +123,7 @@ if (existsSync(qfile)) {
       const ii = p.imageinfo?.[0];
       if (!ii) continue;
       const md = ii.extmetadata || {};
-      const strip = (v) => String(v?.value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 120);
+      const strip = (v) => String(v?.value ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').slice(0, 220);
       console.log(`  ${p.title}\n    ${ii.width}x${ii.height} | ${strip(md.LicenseShortName)} | ${strip(md.Artist)} | ${strip(md.Credit)}\n    ${ii.url}`);
     }
   }
