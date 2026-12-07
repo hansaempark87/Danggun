@@ -10,8 +10,8 @@ import { formatChat } from '../src/lib/chat-format.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const date = process.argv[2] || new Date(Date.now() + 9 * 3600 * 1000).toISOString().slice(0, 10);
-const site = (process.env.SITE_URL || 'https://hansaempark87.github.io').replace(/\/$/, '');
-const base = (process.env.BASE_PATH ?? '/Danggun').replace(/\/$/, '');
+const site = (process.env.SITE_URL || 'https://danggun-tawny.vercel.app').replace(/\/$/, '');
+const base = (process.env.BASE_PATH ?? '').replace(/\/$/, '');
 const siteUrl = site + base;
 const subject = `[당근]대구평일미술관 메시지_${date.replaceAll('-', '.')}`;
 

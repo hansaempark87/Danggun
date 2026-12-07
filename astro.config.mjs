@@ -2,11 +2,15 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
-// 지금은 GitHub Pages 주소(https://hansaempark87.github.io/Danggun/)로 운영해요.
-// 도메인을 산 뒤에는 빌드 환경 변수 SITE_URL=https://weekdayart.co.kr, BASE_PATH=/ 로 바꾸면 끝.
+// 사이트 주소
+// - Vercel에서 빌드하면 Vercel이 알려 주는 프로덕션 주소를 자동으로 써요 (도메인을 연결하면 그 도메인).
+// - 직접 정하고 싶으면 빌드 환경 변수 SITE_URL / BASE_PATH 로 덮어써요.
+const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const site = process.env.SITE_URL || (vercelUrl ? `https://${vercelUrl}` : 'https://danggun-tawny.vercel.app');
+
 export default defineConfig({
-  site: process.env.SITE_URL || 'https://hansaempark87.github.io',
-  base: process.env.BASE_PATH || '/Danggun',
+  site,
+  base: process.env.BASE_PATH || '/',
   trailingSlash: 'ignore',
   integrations: [
     sitemap({

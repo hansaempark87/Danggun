@@ -27,30 +27,21 @@ npm run build      # dist/ 에 정적 사이트 생성 (오늘 날짜까지의 �
 
 대구 전시 목록은 `src/data/exhibitions.ts`에 추가해요.
 
-## 배포 (GitHub Pages)
+## 배포 (Vercel)
 
-지금 주소: **https://hansaempark87.github.io/Danggun/**
+지금 주소: **https://danggun-tawny.vercel.app/**
 
-`.github/workflows/daily-publish.yml`이 알아서 해요.
-- 글이나 코드를 올리면 → 빌드해서 `gh-pages` 브랜치에 올려요
-- 평일 06:00(KST)마다 → 다시 빌드해서 그날 글을 공개해요
-
-사이트가 안 열리면 저장소 **Settings → Pages**에서
-**Source: Deploy from a branch**, **Branch: `gh-pages` / `(root)`** 로 한 번만 지정해 주세요.
-
-도메인을 연결하기 전까지는 검색엔진에 노출되지 않아요 (`noindex`).
+- 저장소에 커밋이 올라오면 Vercel이 자동으로 다시 빌드해요. 주소는 Vercel 프로젝트의 프로덕션 주소를 자동으로 써요.
+- 평일 06:00(KST)에 `.github/workflows/daily-publish.yml`이 `src/data/publish-stamp.json`을 커밋해요 → Vercel이 다시 빌드하면서 그날 글이 열려요.
+- 예전 GitHub Pages 주소(`…github.io/Danggun/…`)는 새 주소로 자동 이동해요.
+- 도메인을 연결하기 전까지는 검색엔진에 노출되지 않아요 (`noindex`).
 
 ### 도메인(weekdayart.co.kr)을 산 뒤
 
-1. 도메인 업체 DNS에 GitHub Pages 주소를 연결 (A 레코드 4개 + `www` CNAME → `hansaempark87.github.io`)
-2. 저장소 **Settings → Secrets and variables → Actions → Variables**에 추가
-   - `SITE_URL` = `https://weekdayart.co.kr`
-   - `BASE_PATH` = `/`
-   - `CUSTOM_DOMAIN` = `weekdayart.co.kr`
-3. Actions에서 publish 워크플로를 다시 실행 → 검색 노출이 켜져요
+1. Vercel 프로젝트 → Settings → Domains 에 `weekdayart.co.kr` 추가, 안내대로 DNS 설정
+2. 다시 배포하면 사이트 주소가 자동으로 도메인으로 바뀌고 검색 노출이 켜져요
+3. 메일 발송 스크립트용으로 GitHub 저장소 Variables 에 `SITE_URL` = `https://weekdayart.co.kr`
 4. 구글 서치 콘솔 · 네이버 서치어드바이저 등록 → 애드센스 신청
-
-(선택) 예약된 글까지 미리 보고 싶으면 Variables에 `SHOW_FUTURE` = `1`
 
 ## 구조
 
