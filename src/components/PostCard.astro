@@ -13,7 +13,7 @@ const { post, index = 0, no } = Astro.props;
     <div class="meta">
       <p class="label">
         {no !== undefined && <span class="no">No. {String(no).padStart(3, '0')}</span>}
-        {formatDate(post.data.date)} · {post.data.genre}
+        <span class="dg">{formatDate(post.data.date)} · {post.data.genre}</span>
       </p>
       <h3>{post.data.title}</h3>
       {post.data.artist && <p class="artist">{post.data.artist}{post.data.year ? `, ${post.data.year}` : ''}</p>}
@@ -23,7 +23,8 @@ const { post, index = 0, no } = Astro.props;
 
 <style>
   .meta { padding-top: 16px; }
-  .no { color: var(--ink); margin-right: 10px; }
+  .no { color: var(--ink); margin-right: 10px; white-space: nowrap; }
+  .dg { white-space: nowrap; }
   h3 { margin: 6px 0 2px; font-size: 20px; line-height: 1.35; letter-spacing: -0.035em; font-weight: 700; }
   .artist { margin: 0; color: var(--muted); font-size: 14px; }
   @media (hover: hover) { a:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; } }
@@ -32,7 +33,10 @@ const { post, index = 0, no } = Astro.props;
 
 <style is:global>
   .card { position: relative; }
-  .card.is-seen .meta .label::after {
-    content: '● 봤어요'; color: var(--accent); margin-left: 10px; letter-spacing: .06em;
+  .card > a { position: relative; display: block; }
+  .card.is-seen > a::after {
+    content: '봤어요'; position: absolute; top: 10px; right: 10px; z-index: 2;
+    font-size: 11px; font-weight: 700; letter-spacing: .04em; color: var(--accent);
+    background: var(--wall); border: 1.5px solid var(--accent); border-radius: 999px; padding: 2px 8px; transform: rotate(-6deg);
   }
 </style>

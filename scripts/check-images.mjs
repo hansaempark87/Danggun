@@ -32,6 +32,16 @@ async function probe(url) {
   }
 }
 
+// 굵게(**)가 문장부호에 붙어 있으면 화면에 ** 가 그대로 보여요. 예: **‘시인’**이라고 → ‘**시인**’이라고
+for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
+  readFileSync(join(dir, f), 'utf8').split('\n').forEach((line, i) => {
+    if (/\*\*[‘“'"(「『《〈\[]|[’”'")」』》〉\]]\*\*[가-힣A-Za-z0-9]/.test(line)) {
+      bad++;
+      console.log(`BAD ${f}:${i + 1} 굵게 표시가 깨져요 → 따옴표·괄호 안쪽으로 ** 를 옮기세요\n    ${line.trim().slice(0, 120)}`);
+    }
+  });
+}
+
 for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
   const m = readFileSync(join(dir, f), 'utf8').match(/^---\n([\s\S]*?)\n---/);
   const data = parse(m[1]);
