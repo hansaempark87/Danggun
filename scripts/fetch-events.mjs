@@ -64,6 +64,9 @@ const items = (xml) => [...xml.matchAll(/<item>([\s\S]*?)<\/item>/g)].map((m) =>
 const ymd = (s) => (s && /^\d{8}$/.test(s) ? `${s.slice(0, 4)}-${s.slice(4, 6)}-${s.slice(6, 8)}` : s);
 const https = (u) => (u ? u.replace(/^http:\/\//, 'https://') : '');
 
+// '서울시'·'전북특별자치도' 같은 표기를 짧은 이름으로 맞춰요.
+const AREA = { 서울시: '서울', 서울특별시: '서울', 전북특별자치도: '전북', 전라북도: '전북', 강원특별자치도: '강원', 제주특별자치도: '제주', 세종특별자치시: '세종' };
+const normArea = (a) => AREA[a] || a.replace(/(광역시|특별시|특별자치시)$/, '');
 function toEvent(x) {
   return {
     seq: field(x, 'seq'),
@@ -72,7 +75,7 @@ function toEvent(x) {
     end: ymd(field(x, 'endDate')),
     place: field(x, 'place'),
     realm: field(x, 'realmName') || '기타',
-    area: field(x, 'area'),
+    area: normArea(field(x, 'area')),
     sigungu: field(x, 'sigungu'),
     thumb: https(field(x, 'thumbnail')),
   };
@@ -86,7 +89,7 @@ async function list(op, extra, maxPages) {
     out.push(...got);
     const total = Number(field(xml, 'totalCount') || 0);
     console.log(`${op} ${JSON.stringify(extra)} p${page}: ${got.length}건 (전체 ${total})`);
-    if (got.length < 100 || out.length >= total) break;
+    if (got.length === 0 || page * 100 >= total) break;
   }
   return out;
 }
@@ -106,12 +109,17 @@ async function detail(e) {
 }
 
 const isShowOrExhibit = (e) => !/교육|체험|강연|축제|행사/.test(e.realm);
-const uniq = (arr) => [...new Map(arr.map((e) => [e.seq, e])).values()];
+// 같은 행사가 제목만 조금 달리 두 번 올라오는 경우가 있어요(예: 《FAT PET》 / - FAT PET). 장소·기간·제목 앞부분으로 한 번 더 걸러요.
+const titleKey = (t) => t.replace(/\[[^\]]*\]/g, '').replace(/[^0-9A-Za-z가-힣]/g, '').toLowerCase().slice(0, 12);
+const uniq = (arr) => {
+  const bySeq = [...new Map(arr.map((e) => [e.seq, e])).values()];
+  return [...new Map(bySeq.map((e) => [`${e.place}|${e.start}|${e.end}|${titleKey(e.title)}`, e])).values()];
+};
 const today = ymd(FROM);
 const alive = (e) => !e.end || e.end >= today;
 
 const daeguRaw = uniq(await list('area2', { sido: MAIN }, 5)).filter(alive).filter(isShowOrExhibit);
-const allRaw = uniq(await list('period2', { serviceTp: 'A' }, 10)).filter(alive).filter(isShowOrExhibit);
+const allRaw = uniq(await list('period2', { serviceTp: 'A' }, 12)).filter(alive).filter(isShowOrExhibit);
 
 // 다른 지역: 전시 위주로, 지역·장르가 고루 섞이게 골라요.
 const others = allRaw.filter((e) => !e.area.startsWith(MAIN));
