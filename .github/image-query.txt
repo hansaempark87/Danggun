@@ -1,4 +1,2 @@
-og:https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11
-og:https://www.khs.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11
-og:https://en.wikipedia.org/wiki/Geumgang_jeondo
-og:https://ko.wikipedia.org/wiki/정선_필_금강전도
+txt:금강산|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11
+txt:지정일|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11

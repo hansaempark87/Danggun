@@ -97,6 +97,18 @@ if (existsSync(qfile)) {
       } catch (e) { console.log(`\n=== 내려받기 실패 ${u} ${e}`); }
       continue;
     }
+    // txt:키워드|URL  → 공개 페이지 본문에서 키워드 뒤 글(사실 확인용, 최대 2500자)
+    if (q.startsWith('txt:')) {
+      const [kw, u] = q.slice(4).split('|');
+      console.log(`\n=== 본문: ${u} (${kw})`);
+      try {
+        const res = await fetch(u, { headers: { ...UA, 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' } });
+        const text = (await res.text()).replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, ' ').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ');
+        const i = Math.max(0, text.indexOf(kw));
+        console.log(`  status ${res.status}\n  ${text.slice(i, i + 2500)}`);
+      } catch (e) { console.log('  실패 ' + e); }
+      continue;
+    }
     // og:URL  → 그 페이지의 대표 이미지(og:image)와 큰 이미지 후보
     if (q.startsWith('og:')) {
       const u = q.slice(3);
