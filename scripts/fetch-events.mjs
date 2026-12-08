@@ -4,7 +4,10 @@
 // 키가 없으면 아무것도 바꾸지 않고 끝나요.
 import { writeFileSync, readFileSync, existsSync } from 'node:fs';
 
-const KEY = (process.env.CULTURE_API_KEY || '').trim();
+let KEY = (process.env.CULTURE_API_KEY || '').trim();
+// 'Encoding' 키(%2B 등이 들어 있는 것)를 넣었어도 동작하게 한 번 풀어 둬요.
+if (/%[0-9A-Fa-f]{2}/.test(KEY)) { try { KEY = decodeURIComponent(KEY); } catch { /* 그대로 */ } }
+console.log(`키 길이 ${KEY.length}, 형식 ${/^[A-Za-z0-9+/=]+$/.test(KEY) ? '정상' : '특수문자 포함'}`);
 const OUT = 'src/data/events.json';
 const BASE = 'https://apis.data.go.kr/B553457/cultureinfo';
 const MAIN = '대구';
