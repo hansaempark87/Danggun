@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import { VENUES } from '../data/venues';
 import EVENTS from '../data/events.json';
 import { todayKST } from '../lib/posts';
+import { PICKS } from '../data/picks';
 
 type Ev = {
   seq: string; title: string; start: string; end: string; place: string; realm: string;
@@ -21,17 +22,35 @@ const updated = EVENTS.updatedAt
   : '';
 const naverMap = (e: Ev) => `https://map.naver.com/p/search/${encodeURIComponent(e.place)}`;
 const hasData = daegu.length + others.length > 0;
+const picks = PICKS.filter((p) => p.end >= today);
 ---
-<Base title="전시·공연" description="대구를 중심으로, 지금 볼 수 있는 전시와 공연을 모았어요.">
+<Base title="전시·공연" description="이번 주 추천 전시와 지금 대구에서 볼 수 있는 전시·공연.">
   <section class="wrap head">
     <p class="label" data-reveal><span class="dot"></span>Exhibitions &amp; Stages</p>
     <h1 class="display" data-reveal style="--i:1">지금, 대구에서<br />볼 수 있는 것들</h1>
-    <p class="lede" data-reveal style="--i:2">
-      한국문화정보원의 공공 문화정보를 매일 아침 받아 와요. 대구가 먼저, 다른 지역은 아래에 있어요.
-      방문 전에는 각 기관의 공식 안내에서 휴관일과 예약 여부를 꼭 확인해 주세요.
-    </p>
-    {updated && <p class="meta label" data-reveal style="--i:3">{updated} 갱신 · 앞으로 60일</p>}
+    <p class="lede" data-reveal style="--i:2">이번 주 추천 전시부터 대구의 전시·공연, 다른 지역 소식까지 모았어요.</p>
+    {updated && <p class="meta label" data-reveal style="--i:3">{updated} 업데이트</p>}
   </section>
+
+  {picks.length > 0 && (
+    <section class="wrap picks" aria-labelledby="picks-h">
+      <h2 id="picks-h" class="label"><span class="dot"></span>이번 주 추천 전시</h2>
+      <ol>
+        {picks.map((p, i) => (
+          <li data-reveal style={`--i:${i}`}>
+            <a href={p.url} target="_blank" rel="noopener">
+              <span class="pno">0{i + 1}</span>
+              <span class="pvenue">{p.venue}</span>
+              <span class="ptitle">{p.title}</span>
+              <span class="pwhy">{p.why}</span>
+              <span class="pmeta">{fmt(p.start)} — {fmt(p.end)}{p.info ? ` · ${p.info}` : ''}</span>
+              <span class="pgo">자세히 보기 ↗</span>
+            </a>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
 
   {hasData ? (
     <section class="wrap board" data-ev-board>
@@ -72,11 +91,10 @@ const hasData = daegu.length + others.length > 0;
         </ol>
       ))}
       <p class="empty" data-ev-empty hidden>조건에 맞는 항목이 없어요.</p>
-      <p class="src">자료: {EVENTS.source}</p>
     </section>
   ) : (
     <section class="wrap">
-      <p class="empty">전시·공연 정보를 연결하고 있어요. 곧 대구와 전국 소식이 여기에 올라와요.</p>
+      <p class="empty">전시·공연 소식을 준비하고 있어요.</p>
     </section>
   )}
 
@@ -139,6 +157,19 @@ const hasData = daegu.length + others.length > 0;
   .head h1 { margin: 16px 0 24px; }
   .head .lede { max-width: 40em; }
   .meta { margin-top: 16px; }
+  .picks { margin-bottom: clamp(48px, 7vw, 96px); }
+  .picks ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); }
+  .picks li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .picks li:last-child { border-right: 0; }
+  .picks a { display: flex; flex-direction: column; gap: 8px; padding: 24px 22px 26px; height: 100%; transition: background .4s var(--ease), color .4s var(--ease); }
+  @media (hover: hover) { .picks a:hover { background: var(--ink); color: var(--wall); } .picks a:hover .pwhy, .picks a:hover .pmeta { color: #c9c6be; } }
+  .pno { font-size: 12px; font-weight: 800; color: var(--accent); letter-spacing: .1em; }
+  .pvenue { font-size: 13px; font-weight: 600; }
+  .ptitle { font-size: 21px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.3; }
+  .pwhy { font-size: 14px; color: var(--ink-2); line-height: 1.65; }
+  .pmeta { font-size: 12px; color: var(--muted); margin-top: auto; padding-top: 6px; }
+  .pgo { font-size: 13px; font-weight: 700; }
+  @media (max-width: 900px) { .picks ol { grid-template-columns: 1fr; } .picks li { border-right: 0; } }
   .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--ink); }
   .tabs button { font-size: 20px; font-weight: 700; letter-spacing: -0.04em; padding: 10px 0; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
   .tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--accent); }
