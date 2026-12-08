@@ -1,2 +1,2 @@
-txt:금강산|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11
-txt:지정일|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaKdcd=11&ccbaAsno=02170000&ccbaCtcd=11
+txt:is a|https://en.wikipedia.org/wiki/Geumgang_jeondo
+txt:금강전도|https://www.heraldk.com/article/2026091422002462236
