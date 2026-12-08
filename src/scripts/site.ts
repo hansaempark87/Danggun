@@ -1,5 +1,4 @@
-import * as trial from './stamp-trial';
-import { trialOn } from './stamp-trial';
+import * as store from './stamp-store';
 /* 대구 평일 미술관 — 인터랙션 모음
  * 페이지 이동(View Transitions) 때마다 initSite()가 다시 호출되므로
  * 각 요소에는 data-bound 표시를 해서 한 번만 연결합니다. */
@@ -348,22 +347,19 @@ function initQuiz() {
   });
 }
 
-/* ── 봤어요 도장 (브라우저에만 저장) ── */
-const SEEN_KEY = 'weekdayart:seen';
-let trialSynced = false;
+/* ── 봤어요 도장 (직접 눌러 찍기, 기록은 stamp-store 가 세 곳에 보관) ── */
+let storesSynced = false;
 function readSeen(): Record<string, number> {
-  if (trialOn()) return trial.readSeen();
-  try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}'); } catch { return {}; }
+  return store.readSeen();
 }
 function writeSeen(v: Record<string, number>) {
-  if (trialOn()) return trial.writeSeen(v);
-  try { localStorage.setItem(SEEN_KEY, JSON.stringify(v)); } catch { /* 저장 불가 시 무시 */ }
+  store.writeSeen(v);
 }
 
 function initSeen() {
-  if ((trialOn() || /#s=/.test(location.hash)) && !trialSynced) {
-    trialSynced = true;
-    trial.syncStores().then(() => initSeen());
+  if (!storesSynced) {
+    storesSynced = true;
+    store.syncStores().then(() => initSeen(), () => initSeen());
     return;
   }
   const seen = readSeen();
@@ -388,7 +384,6 @@ function initSeen() {
       render();
     });
     render();
-    if (trialOn()) trial.upgradeSeenBox(box, render);
   });
 
   document.querySelectorAll<HTMLElement>('[data-post-id]').forEach((card) => {
