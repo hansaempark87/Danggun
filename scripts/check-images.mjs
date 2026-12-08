@@ -22,6 +22,17 @@ async function api(url) {
 }
 
 async function probe(url) {
+  // Commons는 요청이 몰리면 잠깐 429를 줘요. 기다렸다가 다시 시도해요.
+  let r;
+  for (let i = 0; i < 4; i++) {
+    r = await probeOnce(url);
+    if (r.status !== 429 && r.status < 500) return r;
+    await sleep(15000 * (i + 1));
+  }
+  return r;
+}
+
+async function probeOnce(url) {
   try {
     const res = await fetch(url, { headers: UA, redirect: 'follow' });
     const type = res.headers.get('content-type') || '';
