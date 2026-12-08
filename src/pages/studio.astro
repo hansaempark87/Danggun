@@ -3,6 +3,7 @@
 // 메뉴·사이트맵에 없고 검색엔진에도 노출되지 않아요 (주소를 아는 사람만 볼 수 있음, 비밀번호는 아님).
 import Base from '../layouts/Base.astro';
 import CopyForChat from '../components/CopyForChat.astro';
+import StampTrial from '../components/StampTrial.astro';
 import { url } from '../lib/url';
 import { getCollection } from 'astro:content';
 import { chatText, formatDate, todayKST, ymd } from '../lib/posts';
@@ -20,6 +21,8 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
     <p class="label"><span class="dot"></span>Studio · 모임장 전용</p>
     <h1 class="h2">당근 채팅방에 올릴 글</h1>
     <p class="note">이 페이지는 메뉴에 없고 검색에도 나오지 않아요. 주소를 모임원에게 공유하지 마세요.</p>
+
+    <StampTrial posts={all.map((p) => ({ id: p.id, genre: p.data.genre, title: p.data.title }))} />
 
     {upcoming.length === 0 && <p class="note">예약된 글이 없어요.</p>}
     {upcoming.map((p) => (

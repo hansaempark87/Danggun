@@ -1,0 +1,109 @@
+---
+// 모임장 스튜디오 전용: 새 도장 시범판.
+interface Props { posts: { id: string; genre: string; title: string }[] }
+const { posts } = Astro.props;
+---
+<section class="trial" data-stamp-trial data-posts={JSON.stringify(posts)}>
+  <p class="label"><span class="dot"></span>시범 · 새 도장</p>
+  <h2>새 도장, 이렇게 바꿔 보려고 해요</h2>
+  <ul class="how">
+    <li><b>버튼 안 눌러도 돼요</b> — 작품 페이지를 끝까지 보거나 20초 머물면 도장이 저절로 찍혀요.</li>
+    <li><b>브라우저를 닫아도 남아요</b> — 세 군데에 나눠 저장해서 하나가 지워져도 복구돼요.</li>
+    <li><b>내 도장첩 주소</b> — 기록이 담긴 주소를 카톡 '나와의 채팅'에 두면 폰을 바꿔도 이어져요. 가입·로그인은 없어요.</li>
+    <li><b>이번 주 5칸 · 연속 기록</b> — 채팅방에 붙여 넣을 자랑 문구를 한 번에 복사해요.</li>
+  </ul>
+
+  <div class="switch">
+    <button type="button" class="toggle" data-trial-toggle aria-pressed="false">이 브라우저에서 시범 켜기</button>
+    <span class="hint" data-trial-state>지금은 꺼져 있어요. 켜도 모임원 화면은 바뀌지 않아요.</span>
+  </div>
+
+  <div class="book" data-trial-book hidden>
+    <p class="label">이번 주</p>
+    <ol class="week" data-trial-week></ol>
+    <p class="stats" data-trial-stats></p>
+    <div class="actions">
+      <button type="button" class="btn" data-trial-brag>채팅방 자랑 문구 복사</button>
+      <button type="button" class="btn" data-trial-link>내 도장첩 주소 복사</button>
+    </div>
+    <p class="preview" data-trial-preview></p>
+    <p class="hint">해 보기: 오늘의 작품 페이지를 끝까지 내려 보세요. 아래쪽에 '도장 쾅!' 알림이 떠요.</p>
+  </div>
+</section>
+
+<script>
+  import { trialOn, setTrial, readSeen, weekIds, streak, bragText, myBookUrl, syncStores } from '../scripts/stamp-trial';
+
+  const DAYS = ['월', '화', '수', '목', '금'];
+  async function copy(text: string, btn: HTMLButtonElement) {
+    try { await navigator.clipboard.writeText(text); } catch {
+      const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+    }
+    const old = btn.textContent; btn.textContent = '복사했어요 ✓'; setTimeout(() => (btn.textContent = old), 1800);
+  }
+
+  function init() {
+    const box = document.querySelector<HTMLElement>('[data-stamp-trial]');
+    if (!box || box.dataset.ready) return;
+    box.dataset.ready = '1';
+    const posts: { id: string; genre: string; title: string }[] = JSON.parse(box.dataset.posts || '[]');
+    const byId = new Map(posts.map((p) => [p.id, p]));
+    const toggle = box.querySelector<HTMLButtonElement>('[data-trial-toggle]')!;
+    const state = box.querySelector<HTMLElement>('[data-trial-state]')!;
+    const book = box.querySelector<HTMLElement>('[data-trial-book]')!;
+
+    const render = () => {
+      const on = trialOn();
+      toggle.setAttribute('aria-pressed', String(on));
+      toggle.textContent = on ? '시범 끄기' : '이 브라우저에서 시범 켜기';
+      state.textContent = on ? '이 브라우저에서 새 도장이 켜져 있어요. 모임원 화면은 그대로예요.' : '지금은 꺼져 있어요. 켜도 모임원 화면은 바뀌지 않아요.';
+      book.hidden = !on;
+      if (!on) return;
+      const seen = readSeen();
+      const week = weekIds();
+      box.querySelector('[data-trial-week]')!.innerHTML = week.map((id, i) => {
+        const p = byId.get(id);
+        const href = p ? `/works/${id}/` : '';
+        const inner = `<span class="d">${DAYS[i]}</span><span class="c">${seen[id] ? '쾅' : ''}</span><span class="g">${p ? p.genre : '—'}</span>`;
+        return `<li class="${seen[id] ? 'on' : ''}">${href ? `<a href="${href}" title="${p!.title.replace(/"/g, '&quot;')}">${inner}</a>` : inner}</li>`;
+      }).join('');
+      const got = week.filter((id) => seen[id]).length;
+      const s = streak(seen);
+      box.querySelector('[data-trial-stats]')!.textContent =
+        `이번 주 ${got}/5${got === 5 ? ' · 개근 🎉' : ''} · 연속 ${s}일 · 지금까지 ${Object.keys(seen).length}점`;
+      box.querySelector('[data-trial-preview]')!.textContent = bragText(seen);
+    };
+
+    toggle.addEventListener('click', async () => {
+      setTrial(!trialOn());
+      if (trialOn()) await syncStores();
+      render();
+    });
+    box.querySelector<HTMLButtonElement>('[data-trial-brag]')!.addEventListener('click', (e) => copy(bragText(readSeen()), e.currentTarget as HTMLButtonElement));
+    box.querySelector<HTMLButtonElement>('[data-trial-link]')!.addEventListener('click', (e) => copy(myBookUrl(), e.currentTarget as HTMLButtonElement));
+    render();
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .trial { border: 2px dashed var(--accent); padding: 24px; margin: 8px 0 40px; }
+  h2 { font-size: 20px; letter-spacing: -0.03em; margin: 6px 0 12px; }
+  .how { margin: 0 0 18px; padding-left: 18px; font-size: 14px; color: var(--ink-2); line-height: 1.7; }
+  .switch { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+  .toggle, .btn { border: 1px solid var(--ink); border-radius: 999px; padding: 10px 18px; font-size: 14px; font-weight: 600; min-height: 44px; }
+  .toggle[aria-pressed='true'] { background: var(--ink); color: var(--wall); }
+  .hint { color: var(--muted); font-size: 13px; }
+  .book { margin-top: 22px; border-top: 1px solid var(--line); padding-top: 16px; }
+  .week { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; padding: 0; margin: 8px 0 12px; }
+  .week :global(li) { text-align: center; }
+  .week :global(a), .week :global(li > span) { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .week :global(.d) { font-size: 12px; color: var(--muted); }
+  .week :global(.c) { width: 48px; height: 48px; border-radius: 50%; border: 1.5px dashed var(--muted); display: grid; place-items: center; font-size: 13px; font-weight: 800; color: var(--accent); }
+  .week :global(li.on .c) { border: 2px solid var(--accent); transform: rotate(-12deg); }
+  .week :global(.g) { font-size: 11px; color: var(--ink-2); }
+  .stats { font-weight: 700; margin: 0 0 12px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preview { background: var(--line); padding: 10px 12px; font-size: 13px; margin: 12px 0 8px; word-break: keep-all; }
+</style>

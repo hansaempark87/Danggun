@@ -5,7 +5,7 @@ const path = stripBase(Astro.url.pathname);
 const nav = [
   { href: url('/'), label: '오늘의 작품', match: (p: string) => p === '/' || p.startsWith('/works') },
   { href: url('/archive/'), label: '아카이브', match: (p: string) => p.startsWith('/archive') },
-  { href: url('/exhibitions/'), label: '대구 전시', match: (p: string) => p.startsWith('/exhibitions') },
+  { href: url('/exhibitions/'), label: '전시·공연', match: (p: string) => p.startsWith('/exhibitions') },
   { href: url('/about/'), label: '소개', match: (p: string) => p.startsWith('/about') },
 ];
 ---

@@ -1,36 +1,84 @@
 ---
 import Base from '../layouts/Base.astro';
 import { VENUES } from '../data/venues';
-import { EXHIBITIONS } from '../data/exhibitions';
+import EVENTS from '../data/events.json';
 import { todayKST } from '../lib/posts';
+
+type Ev = {
+  seq: string; title: string; start: string; end: string; place: string; realm: string;
+  area: string; sigungu: string; thumb?: string; url?: string; price?: string; addr?: string;
+};
 const today = todayKST();
-const current = EXHIBITIONS.filter((e) => e.end >= today).sort((a, b) => a.end.localeCompare(b.end));
-const fmt = (s: string) => s.replaceAll('-', '.');
+const alive = (e: Ev) => !e.end || e.end >= today;
+const daegu = (EVENTS.daegu as Ev[]).filter(alive);
+const others = (EVENTS.others as Ev[]).filter(alive);
+const kind = (e: Ev) => (/전시|미술/.test(e.realm) ? '전시' : '공연');
+const fmt = (s: string) => (s ? s.slice(2).replaceAll('-', '.') : '');
+const daysLeft = (e: Ev) => Math.round((Date.parse(e.end) - Date.parse(today)) / 86400000);
+const areas = [...new Set(others.map((e) => e.area).filter(Boolean))].sort();
+const updated = EVENTS.updatedAt
+  ? new Date(Date.parse(EVENTS.updatedAt) + 9 * 3600e3).toISOString().slice(0, 10).replaceAll('-', '.')
+  : '';
+const naverMap = (e: Ev) => `https://map.naver.com/p/search/${encodeURIComponent(e.place)}`;
+const hasData = daegu.length + others.length > 0;
 ---
-<Base title="대구 전시" description="지금 대구에서 볼 수 있는 전시와 평일에 가기 좋은 미술관을 모았어요.">
+<Base title="전시·공연" description="대구를 중심으로, 지금 볼 수 있는 전시와 공연을 모았어요.">
   <section class="wrap head">
-    <p class="label" data-reveal><span class="dot"></span>Exhibitions in Daegu</p>
-    <h1 class="display" data-reveal style="--i:1">지금, 대구에서<br />볼 수 있는 전시</h1>
-    <p class="lede" data-reveal style="--i:2">대구에서 열리는 전시를 모아 두었어요. 방문 전에는 꼭 각 기관의 공식 안내에서 휴관일과 예약 여부를 확인해 주세요.</p>
+    <p class="label" data-reveal><span class="dot"></span>Exhibitions &amp; Stages</p>
+    <h1 class="display" data-reveal style="--i:1">지금, 대구에서<br />볼 수 있는 것들</h1>
+    <p class="lede" data-reveal style="--i:2">
+      한국문화정보원의 공공 문화정보를 매일 아침 받아 와요. 대구가 먼저, 다른 지역은 아래에 있어요.
+      방문 전에는 각 기관의 공식 안내에서 휴관일과 예약 여부를 꼭 확인해 주세요.
+    </p>
+    {updated && <p class="meta label" data-reveal style="--i:3">{updated} 갱신 · 앞으로 60일</p>}
   </section>
 
-  <section class="wrap list">
-    {current.length > 0 ? (
-      <ol>
-        {current.map((e, i) => (
-          <li data-reveal style={`--i:${i % 6}`}>
-            <a href={e.url} target="_blank" rel="noopener">
-              <span class="date">{fmt(e.start)} — {fmt(e.end)}</span>
-              <span class="title">{e.title}</span>
-              <span class="venue">{e.venue}{e.free ? ' · 무료' : ''} ↗</span>
-            </a>
-          </li>
-        ))}
-      </ol>
-    ) : (
-      <p class="empty" data-reveal>이번 주 전시 목록을 정리하고 있어요. 화요일 브리핑을 기다려 주세요.</p>
-    )}
-  </section>
+  {hasData ? (
+    <section class="wrap board" data-ev-board>
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" aria-selected="true" data-ev-tab="daegu">대구 <b>{daegu.length}</b></button>
+        <button type="button" role="tab" aria-selected="false" data-ev-tab="others">다른 지역 <b>{others.length}</b></button>
+      </div>
+      <div class="chips" data-ev-kinds>
+        {['전체', '전시', '공연'].map((k, i) => <button type="button" class:list={['chip', { on: i === 0 }]} data-ev-kind={k}>{k}</button>)}
+      </div>
+      <div class="chips areas" data-ev-areas hidden>
+        <button type="button" class="chip on" data-ev-area="">전국</button>
+        {areas.map((a) => <button type="button" class="chip" data-ev-area={a}>{a}</button>)}
+      </div>
+
+      {[{ key: 'daegu', list: daegu }, { key: 'others', list: others }].map(({ key, list }) => (
+        <ol class="evs" data-ev-list={key} hidden={key !== 'daegu'}>
+          {list.map((e) => (
+            <li class="ev" data-kind={kind(e)} data-area={e.area}>
+              {e.thumb ? <img src={e.thumb} alt="" loading="lazy" referrerpolicy="no-referrer" /> : <span class="ph">{kind(e)}</span>}
+              <div class="body">
+                <p class="tag">
+                  <span class:list={['k', { show: kind(e) === '공연' }]}>{e.realm}</span>
+                  {key === 'others' && <span>{e.area}</span>}
+                  {daysLeft(e) <= 7 && <span class="soon">{daysLeft(e) <= 0 ? '오늘 끝' : `D-${daysLeft(e)}`}</span>}
+                </p>
+                <h3>{e.title}</h3>
+                <p class="when">{fmt(e.start)}{e.end && e.end !== e.start ? ` — ${fmt(e.end)}` : ''}</p>
+                <p class="where">{e.place}{e.sigungu ? ` · ${e.sigungu}` : ''}</p>
+                {e.price && <p class="price">{e.price}</p>}
+                <p class="links">
+                  {e.url && <a href={e.url} target="_blank" rel="noopener">공식 안내 ↗</a>}
+                  {e.place && <a href={naverMap(e)} target="_blank" rel="noopener">지도 ↗</a>}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      ))}
+      <p class="empty" data-ev-empty hidden>조건에 맞는 항목이 없어요.</p>
+      <p class="src">자료: {EVENTS.source}</p>
+    </section>
+  ) : (
+    <section class="wrap">
+      <p class="empty">전시·공연 정보를 연결하고 있어요. 곧 대구와 전국 소식이 여기에 올라와요.</p>
+    </section>
+  )}
 
   <section class="wrap venues">
     <h2 class="h2" data-reveal>평일에 가기 좋은 대구의 전시 공간</h2>
@@ -47,25 +95,84 @@ const fmt = (s: string) => s.replaceAll('-', '.');
   </section>
 </Base>
 
+<script>
+  function initBoard() {
+    const board = document.querySelector<HTMLElement>('[data-ev-board]');
+    if (!board || board.dataset.ready) return;
+    board.dataset.ready = '1';
+    let tab = 'daegu', k = '전체', area = '';
+    const areasBox = board.querySelector<HTMLElement>('[data-ev-areas]')!;
+    const empty = board.querySelector<HTMLElement>('[data-ev-empty]')!;
+    const apply = () => {
+      let shown = 0;
+      board.querySelectorAll<HTMLElement>('[data-ev-list]').forEach((ol) => {
+        const on = ol.dataset.evList === tab;
+        ol.hidden = !on;
+        ol.querySelectorAll<HTMLElement>('.ev').forEach((li) => {
+          const ok = on && (k === '전체' || li.dataset.kind === k) && (!area || tab !== 'others' || li.dataset.area === area);
+          li.hidden = !ok;
+          if (ok) shown++;
+        });
+      });
+      areasBox.hidden = tab !== 'others';
+      empty.hidden = shown > 0;
+    };
+    const pick = (sel: string, attr: string, btn: HTMLElement) => {
+      board.querySelectorAll<HTMLElement>(sel).forEach((b) => b.classList.toggle('on', b === btn));
+      return btn.getAttribute(attr) ?? '';
+    };
+    board.querySelectorAll<HTMLElement>('[data-ev-tab]').forEach((b) => b.addEventListener('click', () => {
+      tab = b.dataset.evTab!;
+      board.querySelectorAll('[data-ev-tab]').forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      apply();
+    }));
+    board.querySelectorAll<HTMLElement>('[data-ev-kind]').forEach((b) => b.addEventListener('click', () => { k = pick('[data-ev-kind]', 'data-ev-kind', b); apply(); }));
+    board.querySelectorAll<HTMLElement>('[data-ev-area]').forEach((b) => b.addEventListener('click', () => { area = pick('[data-ev-area]', 'data-ev-area', b); apply(); }));
+    apply();
+  }
+  initBoard();
+  document.addEventListener('astro:page-load', initBoard);
+</script>
+
 <style>
-  .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 56px; }
+  .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 40px; }
   .head h1 { margin: 16px 0 24px; }
   .head .lede { max-width: 40em; }
-  .list ol { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--ink); }
-  .list a { display: grid; grid-template-columns: 220px 1fr auto; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--line); align-items: baseline; transition: padding .5s var(--ease); }
-  @media (hover: hover) { .list a:hover { padding-left: 14px; } }
-  .date { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .title { font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
-  .venue { font-size: 14px; color: var(--ink-2); }
+  .meta { margin-top: 16px; }
+  .tabs { display: flex; gap: 28px; border-bottom: 1px solid var(--ink); }
+  .tabs button { font-size: 20px; font-weight: 700; letter-spacing: -0.04em; padding: 10px 0; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; }
+  .tabs button[aria-selected='true'] { color: var(--ink); border-color: var(--accent); }
+  .tabs b { font-size: 13px; font-weight: 600; margin-left: 4px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 0; }
+  .chips[hidden] { display: none; }
+  .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; min-height: 36px; }
+  .chip.on { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .evs { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; }
+  .evs[hidden], .ev[hidden] { display: none; }
+  .ev { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 20px 0; border-top: 1px solid var(--line); }
+  .ev img, .ph { width: 96px; height: 128px; object-fit: cover; background: var(--line); }
+  .ph { display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+  .body { min-width: 0; }
+  .tag { display: flex; gap: 8px; flex-wrap: wrap; margin: 0; font-size: 12px; color: var(--muted); }
+  .k { color: var(--accent); font-weight: 700; }
+  .k.show { color: var(--ink-2); }
+  .soon { color: #fff; background: var(--accent); padding: 0 6px; border-radius: 4px; font-weight: 700; }
+  h3 { font-size: 18px; letter-spacing: -0.04em; line-height: 1.35; margin: 6px 0; }
+  .when, .where, .price { margin: 2px 0; font-size: 14px; color: var(--ink-2); }
+  .when { font-variant-numeric: tabular-nums; }
+  .price { color: var(--muted); font-size: 13px; }
+  .links { display: flex; gap: 14px; margin: 10px 0 0; font-size: 13px; font-weight: 600; }
+  .links a { border-bottom: 1px solid var(--ink); }
   .empty { border-top: 1px solid var(--ink); padding: 32px 0; color: var(--ink-2); margin: 0; }
+  .src { color: var(--muted); font-size: 12px; margin-top: 24px; }
   .venues { padding-top: clamp(64px, 9vw, 130px); }
   .venues h2 { margin-bottom: 32px; }
   .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
-  .venue-card { display: flex; flex-direction: column; gap: 8px; padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 220px; transition: background .4s var(--ease), color .4s var(--ease); }
+  .venue-card { display: flex; flex-direction: column; gap: 8px; padding: 28px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-height: 200px; transition: background .4s var(--ease), color .4s var(--ease); }
   @media (hover: hover) { .venue-card:hover { background: var(--ink); color: var(--wall); } .venue-card:hover .note { color: #c9c6be; } }
   .name { font-size: 22px; font-weight: 700; letter-spacing: -0.04em; }
   .note { color: var(--ink-2); font-size: 14px; }
   .map { margin-top: auto; font-size: 13px; font-weight: 600; }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .list a { grid-template-columns: 1fr; gap: 4px; } }
+  @media (max-width: 900px) { .grid { grid-template-columns: 1fr 1fr; } .evs { grid-template-columns: 1fr; } }
   @media (max-width: 560px) { .grid { grid-template-columns: 1fr; } .venue-card { min-height: 0; padding: 22px; } .map { margin-top: 8px; } }
 </style>

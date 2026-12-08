@@ -1,0 +1,40 @@
+# 매일 아침 공공데이터포털 문화정보 API에서 대구·전국 전시·공연을 받아
+# src/data/events.json 을 갱신해요. 바뀌면 커밋 → Vercel이 다시 빌드해요.
+# 필요: 저장소 Secrets 의 CULTURE_API_KEY (공공데이터포털 일반 인증키, Decoding)
+name: fetch-events
+
+on:
+  schedule:
+    - cron: '40 20 * * *' # UTC 20:40 = KST 05:40 매일
+  push:
+    branches: [claude/nifty-lovelace-s4p89h]
+    paths: ['scripts/fetch-events.mjs', '.github/workflows/fetch-events.yml', '.github/events-run.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-events
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Fetch exhibitions and performances
+        run: node scripts/fetch-events.mjs
+        env:
+          CULTURE_API_KEY: ${{ secrets.CULTURE_API_KEY }}
+      - name: Commit if changed
+        run: |
+          git add src/data/events.json
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          git config user.name "weekdayart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update exhibitions and performances $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; sleep $((i*5)); done
