@@ -1,53 +1,11 @@
 {
-  "updatedAt": "2026-12-09T05:01:35.393Z",
+  "updatedAt": "2026-12-09T22:35:24.653Z",
   "source": "한국문화정보원 문화정보 (공공데이터포털)",
   "range": {
-    "from": "2026-12-09",
-    "to": "2027-02-07"
+    "from": "2026-12-10",
+    "to": "2027-02-08"
   },
   "daegu": [
-    {
-      "seq": "409361",
-      "title": "대구스트링스심포니오케스트라 송년음악회",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "대구콘서트하우스",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "중구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611242117887709.png",
-      "url": "https://www.ticketlink.co.kr/product/67238",
-      "price": "전석 20,000원",
-      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
-    },
-    {
-      "seq": "407508",
-      "title": "[대구] 강정우 첼로 리사이틀",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "수성아트피아 소극장",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "수성구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110921214383457.jpg",
-      "url": "https://ssartpia.kr/contents/01_concert/page.html?mid=026028&mode=view&no=5580&v_mid=026027234&program_id=koweb_apply",
-      "price": "전석 10,000원",
-      "addr": "대구광역시 수성구 무학로 180 수성아트피아"
-    },
-    {
-      "seq": "411400",
-      "title": "KNUES 정기연주회: How we express ourselves",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "수성아트피아",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "수성구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321171948041.jpg",
-      "url": "https://www.ticketlink.co.kr/product/67402",
-      "price": "전석무료",
-      "addr": "대구광역시 수성구 무학로 180 수성아트피아"
-    },
     {
       "seq": "362073",
       "title": "'Invisible Actors'",
@@ -61,6 +19,20 @@
       "url": "https://www.gallerypalzo.com",
       "price": "무료",
       "addr": "대구광역시 수성구 용학로 145-3 대구 수성구 용학로 145-3"
+    },
+    {
+      "seq": "407946",
+      "title": "제223회 대구시립국악단 정기연주회, 송년음악회: 노을의 향",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "대구문화예술회관 팔공홀",
+      "realm": "음악/콘서트",
+      "area": "대구",
+      "sigungu": "달서구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111221171195060.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26016257",
+      "price": "전석 10,000원",
+      "addr": "대구광역시 달서구 공원순환로 201 대구문화예술회관"
     },
     {
       "seq": "409979",
@@ -91,20 +63,6 @@
       "addr": "대구광역시 수성구 무학로 180 수성아트피아"
     },
     {
-      "seq": "407946",
-      "title": "제223회 대구시립국악단 정기연주회, 송년음악회: 노을의 향",
-      "start": "2026-12-10",
-      "end": "2026-12-10",
-      "place": "대구문화예술회관 팔공홀",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "달서구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111221171195060.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26016257",
-      "price": "전석 10,000원",
-      "addr": "대구광역시 달서구 공원순환로 201 대구문화예술회관"
-    },
-    {
       "seq": "410993",
       "title": "제2회 인터메조 앙상블 정기연주회: 바이올린으로 그리는 음악여행 Ⅰ. 18세기 유럽의 바로크 음악",
       "start": "2026-12-10",
@@ -119,18 +77,32 @@
       "addr": "대구광역시 서구 달서천로 374 비원뮤직홀"
     },
     {
-      "seq": "410543",
-      "title": "이기철 조각전 《FAT PET》",
+      "seq": "409623",
+      "title": "이기철 조각전 - FAT PET",
       "start": "2026-11-25",
       "end": "2026-12-11",
       "place": "갤러리소헌&소헌컨템포러리",
       "realm": "전시",
       "area": "대구",
       "sigungu": "중구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/show_2026120221183125359.jpg",
+      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/e83c503b85d041928c220a411068be34.jpg",
       "url": "https://www.gallerysoheon.com",
       "price": "무료",
       "addr": "대구광역시 중구 동덕로 18 갤러리소헌"
+    },
+    {
+      "seq": "411032",
+      "title": "[대구] 김경미 이도휘 피아노듀오 리사이틀: Paris meets New York",
+      "start": "2026-12-11",
+      "end": "2026-12-11",
+      "place": "대구콘서트하우스",
+      "realm": "음악/콘서트",
+      "area": "대구",
+      "sigungu": "중구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321271358470.jpg",
+      "url": "https://www.ticketlink.co.kr/product/66482",
+      "price": "전석 20,000원",
+      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
     },
     {
       "seq": "409776",
@@ -189,20 +161,6 @@
       "addr": "대구광역시 수성구 무학로 180 수성아트피아"
     },
     {
-      "seq": "409645",
-      "title": "[대구] 제5회 타악연희집단 오락 정기연주회: 달구벌 토백이",
-      "start": "2026-12-12",
-      "end": "2026-12-12",
-      "place": "대덕문화전당",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "남구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611262117841660.jpg",
-      "url": "https://www.ticketlink.co.kr/product/67307",
-      "price": "전석 10,000원",
-      "addr": "대구광역시 남구 앞산순환로 478 대덕문화전당 드림홀"
-    },
-    {
       "seq": "408138",
       "title": "제134회 대구시립소년소녀합창단 정기연주회: Happy Ending",
       "start": "2026-12-12",
@@ -231,6 +189,20 @@
       "addr": "대구광역시 달서구 용산로 181 대구학생문화센터"
     },
     {
+      "seq": "409645",
+      "title": "[대구] 제5회 타악연희집단 오락 정기연주회: 달구벌 토백이",
+      "start": "2026-12-12",
+      "end": "2026-12-12",
+      "place": "대덕문화전당",
+      "realm": "음악/콘서트",
+      "area": "대구",
+      "sigungu": "남구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611262117841660.jpg",
+      "url": "https://www.ticketlink.co.kr/product/67307",
+      "price": "전석 10,000원",
+      "addr": "대구광역시 남구 앞산순환로 478 대덕문화전당 드림홀"
+    },
+    {
       "seq": "407250",
       "title": "[대구] 라이어 1탄",
       "start": "2026-11-25",
@@ -245,18 +217,18 @@
       "addr": "대구광역시 중구 봉산문화길 77 봉산문화회관"
     },
     {
-      "seq": "411126",
-      "title": "제14회 펠리체심포니오케스트라 정기연주회",
-      "start": "2026-12-13",
+      "seq": "412820",
+      "title": "[대구] 공무도하가",
+      "start": "2026-12-11",
       "end": "2026-12-13",
-      "place": "대구콘서트하우스",
-      "realm": "음악/콘서트",
+      "place": "아트벙커",
+      "realm": "연극",
       "area": "대구",
-      "sigungu": "중구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321201104342.png",
-      "url": "https://www.ticketlink.co.kr/product/67190",
-      "price": "전석무료",
-      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
+      "sigungu": "남구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120921184226963.jpg",
+      "url": "https://www.ticketlink.co.kr/product/67407",
+      "price": "전석 10,000원",
+      "addr": "대구광역시 남구 현충로 262 아트벙커"
     },
     {
       "seq": "408280",
@@ -271,6 +243,20 @@
       "url": "https://www.ticketlink.co.kr/product/66285",
       "price": "전석무료",
       "addr": "대구광역시 달서구 공원순환로 201 대구문화예술회관"
+    },
+    {
+      "seq": "411126",
+      "title": "제14회 펠리체심포니오케스트라 정기연주회",
+      "start": "2026-12-13",
+      "end": "2026-12-13",
+      "place": "대구콘서트하우스",
+      "realm": "음악/콘서트",
+      "area": "대구",
+      "sigungu": "중구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321201104342.png",
+      "url": "https://www.ticketlink.co.kr/product/67190",
+      "price": "전석무료",
+      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
     },
     {
       "seq": "412223",
@@ -399,6 +385,20 @@
       "addr": "대구광역시 남구 앞산순환로 478 대덕문화전당 드림홀"
     },
     {
+      "seq": "408238",
+      "title": "[대구] 돌아와요 미자씨",
+      "start": "2026-12-11",
+      "end": "2026-12-27",
+      "place": "봉산문화회관 스페이스라온",
+      "realm": "연극",
+      "area": "대구",
+      "sigungu": "중구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111321195615447.jpg",
+      "url": "https://booking.naver.com/booking/12/bizes/1770336",
+      "price": "전석 30,000원",
+      "addr": "대구광역시 중구 봉산문화길 77 봉산문화회관"
+    },
+    {
       "seq": "409624",
       "title": "INFINITE COORDINATE - 무한 좌표",
       "start": "2026-12-15",
@@ -513,48 +513,6 @@
   ],
   "others": [
     {
-      "seq": "412227",
-      "title": "제20회 강원장애인 및 장애학생 미술작품 공모展",
-      "start": "2026-12-04",
-      "end": "2026-12-09",
-      "place": "봄내극장 춘천미술관",
-      "realm": "전시",
-      "area": "강원",
-      "sigungu": "춘천시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_202612042118292928.jpg",
-      "url": "https://ccart.or.kr/bbs/board.php?bo_table=collect_current&wr_id=334",
-      "price": "[홈페이지 내용 참고]",
-      "addr": "강원특별자치도 춘천시 서부대성로 71 춘천 봄내극장"
-    },
-    {
-      "seq": "410928",
-      "title": "[춘천] 거진, 야호!",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "춘천인형극장 춘천인형극장",
-      "realm": "연극",
-      "area": "강원",
-      "sigungu": "춘천시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321213746672.jpg",
-      "url": "https://playticket.co.kr/nav/detail.html?idx=4790",
-      "price": "전석무료",
-      "addr": "강원특별자치도 춘천시 영서로 3017 춘천인형극장"
-    },
-    {
-      "seq": "412231",
-      "title": "윤향 김분호 개인전",
-      "start": "2026-12-04",
-      "end": "2026-12-09",
-      "place": "봄내극장 춘천미술관",
-      "realm": "전시",
-      "area": "강원",
-      "sigungu": "춘천시",
-      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/918e9eb327f841088f39b43e086add9c.jpg",
-      "url": "https://ccart.or.kr/bbs/board.php?bo_table=collect_current&wr_id=333",
-      "price": "무료",
-      "addr": "강원특별자치도 춘천시 서부대성로 71 춘천 봄내극장"
-    },
-    {
       "seq": "411355",
       "title": "[원주] 원주시립교향악단 제208회 정기연주회",
       "start": "2026-12-10",
@@ -569,31 +527,73 @@
       "addr": "강원특별자치도 원주시 시청로 1 원주백운아트홀"
     },
     {
-      "seq": "410705",
-      "title": "BAC 브런치: 피아니스트 박상욱과 함께하는 브런치콘서트 Ⅵ",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "부천아트센터 소공연장",
+      "seq": "408266",
+      "title": "[춘천] 자살예방, 유족지원 마음잇기 콘서트: 김창완 밴드가 들려주는 너의 의미",
+      "start": "2026-12-11",
+      "end": "2026-12-11",
+      "place": "강원대학교 백령아트센터",
       "realm": "음악/콘서트",
-      "area": "경기",
-      "sigungu": "부천시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321285919828.jpg",
-      "url": "https://www.bac.or.kr/product/performance/253550?q=ZGI5MTZiNDE4ZTU5NDFhYWI1ZWE3MGFhNTMwMjU2MTA%3d",
-      "price": "전석 15,000원",
-      "addr": "경기도 부천시 소향로 165 부천아트센터"
+      "area": "강원",
+      "sigungu": "춘천시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111321202207454.png",
+      "url": "https://www.ticketlink.co.kr/product/66743",
+      "price": "전석무료",
+      "addr": "강원특별자치도 춘천시 강원대학길 1 백령아트센터"
     },
     {
-      "seq": "410980",
-      "title": "[성남] 코원필하모닉오케스트라 정기연주회: 브루크너 4번",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "성남아트센터 콘서트홀",
+      "seq": "406132",
+      "title": "MG삼척중앙새마을금고 우리동네 MG갤러리 《Finding Myself》 신필균 개인전",
+      "start": "2026-11-18",
+      "end": "2026-12-15",
+      "place": "MG삼척중앙새마을금고 우리동네 MG갤러리",
+      "realm": "전시",
+      "area": "강원",
+      "sigungu": "삼척시",
+      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/bb6ed7ddb4e04038bc8bbff666ad0436.jpg",
+      "url": "https://mggallery.kr/",
+      "price": "무료",
+      "addr": "강원특별자치도 삼척시 진주로 28-41 강원 삼척시 진주로 28-41 2층"
+    },
+    {
+      "seq": "409271",
+      "title": "[춘천예술촌] 4기 입주작가 김수영 《구름이 지나고 남은 말》",
+      "start": "2026-11-27",
+      "end": "2026-12-16",
+      "place": "춘천문화재단",
+      "realm": "전시",
+      "area": "강원",
+      "sigungu": "춘천시",
+      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/c9da6fda67c142c89cc5e1f72c4d9773.jpg",
+      "url": "https://cccf.or.kr/home/community/news?pageIndex=1&searchCondition=TITLE&articleSeq=13747",
+      "price": "무료",
+      "addr": "강원특별자치도 춘천시 효자상길5번길 13 춘천문화재단"
+    },
+    {
+      "seq": "410818",
+      "title": "의정부시립합창단 제37회 정기연주회: 겨울의 노래, 희망의 하모니",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "의정부예술의전당 대극장",
+      "realm": "음악/콘서트",
+      "area": "경기",
+      "sigungu": "의정부시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321211218143.gif",
+      "url": "https://www.uac.or.kr/newuac/performance/performance_01D.php?PFM_CODE=202611121423368",
+      "price": "전석무료",
+      "addr": "경기도 의정부시 의정로 1 의정부예술의전당"
+    },
+    {
+      "seq": "411222",
+      "title": "성남시립국악단 송년음악회, 기획연주회 조선팝 에볼루션 3",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "성남아트센터 오페라하우스",
       "realm": "음악/콘서트",
       "area": "경기",
       "sigungu": "성남시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321292372849.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26014181",
-      "price": "R석 50,000원, S석 30,000원, A석 20,000원, B석 10,000원",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321215898055.jpg",
+      "url": "https://nol.yanolja.com/ticket/products/26016606",
+      "price": "VIP석 10,000원",
       "addr": "경기도 성남시 분당구 성남대로 808 성남아트센터"
     },
     {
@@ -639,32 +639,32 @@
       "addr": "경기도 수원시 권선구 수인로 154 국립농업박물관"
     },
     {
-      "seq": "411223",
-      "title": "[창녕] 창녕문화예술회관 송년음악회: 3DIVA CONCERT",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "창녕문화예술회관 대공연장",
-      "realm": "뮤지컬/오페라",
-      "area": "경남",
-      "sigungu": "창녕군",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321215983499.jpg",
-      "url": "https://ticket2.cng.go.kr:455/rsvc/rsv_pm.html?&b_id=cng&p_idx=890",
-      "price": "1층석 30,000원, 2층석 20,000원",
-      "addr": "경상남도 창녕군 창녕읍 우포2로 1189-25 창녕문화예술회관"
-    },
-    {
-      "seq": "407536",
-      "title": "[진주] 크리스마스 칸타타",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "경상남도문화예술회관 대공연장",
+      "seq": "411182",
+      "title": "[창원] 파리나무십자가 소년합창단",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "진해아트홀",
       "realm": "음악/콘서트",
       "area": "경남",
-      "sigungu": "진주시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110921192710700.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26015835",
-      "price": "VIP석 100,000원, R석 80,000원, S석 60,000원",
-      "addr": "경상남도 진주시 강남로 215 경남문화예술회관"
+      "sigungu": "창원시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321273234042.jpg",
+      "url": "https://ticket.yes24.com/Perf/60650",
+      "price": "1층석 80,000원, 2층석 60,000원",
+      "addr": ""
+    },
+    {
+      "seq": "408333",
+      "title": "[김해] 리베란테 X 오은철 X KNCO: THE HARMONY",
+      "start": "2026-12-11",
+      "end": "2026-12-11",
+      "place": "김해서부문화센터 하늬홀",
+      "realm": "음악/콘서트",
+      "area": "경남",
+      "sigungu": "김해시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111321215256294.jpg",
+      "url": "https://ticket.yes24.com/Perf/60786",
+      "price": "R석 70,000원, S석 50,000원",
+      "addr": "경상남도 김해시 율하2로 210 김해서부문화센터"
     },
     {
       "seq": "409465",
@@ -681,32 +681,32 @@
       "addr": "경상남도 창원시 의창구 용지로 296 경남도립미술관"
     },
     {
-      "seq": "407473",
-      "title": "제7회 안동문화예술교육축제, 안동시민오케스트라 정기연주회: 오케스트라, 세계를 만나다",
+      "seq": "409461",
+      "title": "[의성] 사의찬미",
       "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "안동문화예술의전당 웅부홀",
-      "realm": "음악/콘서트",
+      "end": "2026-12-10",
+      "place": "의성문화회관",
+      "realm": "뮤지컬/오페라",
       "area": "경북",
-      "sigungu": "안동시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110921205527826.jpg",
-      "url": "https://www.ticketlink.co.kr/product/66658",
-      "price": "전석무료",
-      "addr": "경상북도 안동시 축제장길 66 안동문화예술의전당"
+      "sigungu": "의성군",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026112521171617050.jpg",
+      "url": "https://www.ticketlink.co.kr/product/67178",
+      "price": "전석 50,000원",
+      "addr": "경상북도 의성군 의성읍 충효로 88 의성문화회관"
     },
     {
-      "seq": "410668",
-      "title": "경상북도 도립국악단 제173회 정기연주회",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "경북고령대가야문화누리 (구. 대가야국악당) 대공연장(우륵홀)",
+      "seq": "410695",
+      "title": "경주시립신라고취대 제10회 정기공연: 경주人",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "경주예술의전당 대공연장(화랑홀)",
       "realm": "음악/콘서트",
       "area": "경북",
-      "sigungu": "고령군",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321212448178.jpg",
-      "url": "https://www.ticketlink.co.kr/product/67106",
+      "sigungu": "경주시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321264610661.jpg",
+      "url": "https://www.ticketlink.co.kr/product/66542",
       "price": "전석 5,000원",
-      "addr": "경상북도 고령군 대가야읍 왕릉로 30 대가야문화누리"
+      "addr": "경상북도 경주시 알천북로 1 경주예술의전당"
     },
     {
       "seq": "360633",
@@ -737,20 +737,6 @@
       "addr": "경상북도 포항시 북구 환호공원길 10 포항시립미술관"
     },
     {
-      "seq": "411083",
-      "title": "[전남 광주] 한국소리, 기악,춤으로 잇는 : 톡투유 연련 [戀戀)]",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "광주북구문화센터",
-      "realm": "음악/콘서트",
-      "area": "광주",
-      "sigungu": "북구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_202612032123600962.png",
-      "url": "https://ticket.yes24.com/Perf/61083",
-      "price": "전석 30,000원",
-      "addr": "전남광주통합특별시 북구 하서로 299 광주북구문화센터"
-    },
-    {
       "seq": "411570",
       "title": "[장흥] 아비뎐",
       "start": "2026-12-10",
@@ -763,6 +749,20 @@
       "url": "https://www.ticketlink.co.kr/product/66682",
       "price": "전석 10,000원",
       "addr": "전남광주통합특별시 장흥군 장흥읍 읍성로 96 장흥문화예술회관"
+    },
+    {
+      "seq": "409648",
+      "title": "[고흥] 호두까기 인형",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "고흥문화회관 김연수실",
+      "realm": "무용/발레",
+      "area": "광주",
+      "sigungu": "고흥군",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611262117633283.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26016731",
+      "price": "전석 10,000원",
+      "addr": "전남광주통합특별시 고흥군 고흥읍 고흥로 1892-67 고흥문화회관"
     },
     {
       "seq": "412300",
@@ -849,20 +849,6 @@
       "addr": "대전광역시 서구 둔산대로 155 대전시립미술관"
     },
     {
-      "seq": "411860",
-      "title": "[부산] 알버트 카노 스미트 피아노 리사이틀",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "부산콘서트홀",
-      "realm": "음악/콘서트",
-      "area": "부산",
-      "sigungu": "부산진구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321311278994.gif",
-      "url": "https://classicbusan.busan.go.kr/product/performance/253318",
-      "price": "R석 30,000원, S석 20,000원",
-      "addr": "부산광역시 부산진구 동평로 250 (연지동) 부산콘서트홀"
-    },
-    {
       "seq": "411010",
       "title": "[부산] 디토 오케스트라: 아리랑 랩소디",
       "start": "2026-12-09",
@@ -875,6 +861,20 @@
       "url": "https://www.dureraum.org/bcc/ccontents/view.do?rbsIdx=40&contentsCode=20261110001",
       "price": "전석 20,000원",
       "addr": "부산광역시 해운대구 수영강변대로 120 영화의전당"
+    },
+    {
+      "seq": "411393",
+      "title": "오페라 갈라콘서트 (겨울) : 마술피리",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "부산콘서트홀",
+      "realm": "음악/콘서트",
+      "area": "부산",
+      "sigungu": "부산진구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321171714440.png",
+      "url": "https://classicbusan.busan.go.kr/product/performance/253365",
+      "price": "전석 1,000원",
+      "addr": "부산광역시 부산진구 동평로 250 (연지동) 부산콘서트홀"
     },
     {
       "seq": "409028",
@@ -905,74 +905,74 @@
       "addr": "부산광역시 부산진구 성지로 90 2층"
     },
     {
-      "seq": "394816",
-      "title": "2026 방과후 공연놀이터(장르체험권)",
-      "start": "2026-09-16",
-      "end": "2026-12-09",
-      "place": "노원어린이극장(구.노원어울림극장)",
-      "realm": "기타",
-      "area": "서울",
-      "sigungu": "노원구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/08/rdf_202608242117659991.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26012170",
-      "price": "전석 7,000원",
-      "addr": "서울특별시 노원구 노해로 502 B1 노원어린이극장"
-    },
-    {
-      "seq": "407028",
-      "title": "개자원 무덤 芥子園 墓叢",
-      "start": "2026-10-10",
-      "end": "2026-12-09",
-      "place": "갤러리 조선",
-      "realm": "전시",
-      "area": "서울",
-      "sigungu": "종로구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/show_2026110621253022397.jpg",
-      "url": "https://www.gallerychosun.com/",
-      "price": "무료",
-      "addr": "서울특별시 종로구 북촌로5길 64 갤러리 조선"
-    },
-    {
-      "seq": "412671",
-      "title": "제7회 미라클보이스앙상블 정기연주회",
-      "start": "2026-12-08",
-      "end": "2026-12-09",
-      "place": "광림아트센터 장천홀",
-      "realm": "음악/콘서트",
+      "seq": "411142",
+      "title": "전북 춤의 부활: 舞樂 Ⅲ",
+      "start": "2026-12-09",
+      "end": "2026-12-10",
+      "place": "한국문화의집 KOUS",
+      "realm": "무용/발레",
       "area": "서울",
       "sigungu": "강남구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120821174895494.jpg",
-      "url": "https://ticket.yes24.com/Perf/61282",
-      "price": "R석 100,000원, S석 70,000원, A석 50,000원, B석 30,000원",
-      "addr": "서울특별시 강남구 논현로163길 33 광림사회봉사관 7층 광림 아트센터"
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321215302348.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26016549",
+      "price": "VIP석 100,000원, R석 70,000원, S석 30,000원",
+      "addr": "서울특별시 강남구 테헤란로92길 12-9 코우스"
     },
     {
-      "seq": "409016",
-      "title": "언폴드엑스 2026 《리얼리티 체크(Reality Check)》",
-      "start": "2026-11-26",
-      "end": "2026-12-09",
-      "place": "문화역 서울 284",
+      "seq": "409325",
+      "title": "클린스포츠: 도핑의 어둠과 공정의 빛",
+      "start": "2026-11-11",
+      "end": "2026-12-10",
+      "place": "국립중앙도서관",
       "realm": "전시",
       "area": "서울",
-      "sigungu": "중구",
-      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/c3e02015fa5a489fa77b752ba76e5940.png",
-      "url": "https://www.seoul284.org/program/view/category/319/state/5/menu/328?idx=379",
+      "sigungu": "서초구",
+      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/06d00af9eb864c3f9f60b83dd1c141af.png",
+      "url": "https://blog.naver.com/dibrary1004/224480449983",
       "price": "무료",
-      "addr": "서울특별시 중구 통일로 1 문화역서울284"
+      "addr": "서울특별시 서초구 반포대로 201 국립중앙도서관"
     },
     {
-      "seq": "407303",
-      "title": "[서울] 별이 쏟아 지는 물창아래서",
-      "start": "2026-12-08",
-      "end": "2026-12-09",
-      "place": "성수아트홀(성수문화복지회관)",
-      "realm": "연극",
+      "seq": "410340",
+      "title": "강남문화재단 제1025회 목요예술무대, 아홉 번째 파장, 이아름솔＆김환희",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "강남씨어터",
+      "realm": "뮤지컬/오페라",
       "area": "서울",
-      "sigungu": "성동구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110821173199856.png",
-      "url": "https://www.ticketlink.co.kr/product/66514",
-      "price": "전석 30,000원",
-      "addr": "서울특별시 성동구 뚝섬로1길 43 성수아트홀"
+      "sigungu": "강남구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121172346591.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26016959",
+      "price": "전석 20,000원",
+      "addr": "서울특별시 강남구 역삼로7길 16 3층 역삼1문화센터 3층"
+    },
+    {
+      "seq": "409029",
+      "title": "사라지며 서서히 피어나는",
+      "start": "2026-11-19",
+      "end": "2026-12-10",
+      "place": "히든엠갤러리",
+      "realm": "전시",
+      "area": "서울",
+      "sigungu": "강남구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/show_2026112021172082282.jpg",
+      "url": "https://www.hiddenmgallery.com",
+      "price": "무료",
+      "addr": "서울특별시 강남구 논현로86길 16 서울 강남구 논현로86길 16"
+    },
+    {
+      "seq": "408113",
+      "title": "전혜원 피아노 독주회",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "세종문화회관 세종체임버홀",
+      "realm": "음악/콘서트",
+      "area": "서울",
+      "sigungu": "종로구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111321171253837.png",
+      "url": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37876&menuNo=200320",
+      "price": "전석 20,000원",
+      "addr": "서울특별시 종로구 세종대로 175 세종문화회관"
     },
     {
       "seq": "410330",
@@ -1017,18 +1017,18 @@
       "addr": ""
     },
     {
-      "seq": "411219",
-      "title": "[울산] 소원춤터",
+      "seq": "411258",
+      "title": "[울산] 라보엠",
       "start": "2026-12-11",
       "end": "2026-12-11",
-      "place": "울산문화예술회관 소공연장",
-      "realm": "무용/발레",
+      "place": "울산중구문화의전당 함월홀(2층)",
+      "realm": "음악/콘서트",
       "area": "울산",
-      "sigungu": "남구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321215728220.jpg",
-      "url": "https://www.ulsan.go.kr/ucac/art/page.do?mnu_code=mnu001002&per_ing=0&site_code=art&res_cate=ResCateCD_001&pageNo=1&cmd=2&per_sn=555",
-      "price": "전석 5,000원",
-      "addr": ""
+      "sigungu": "중구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321274604515.jpg",
+      "url": "https://artscenter.junggu.ulsan.kr/01_Menu/01_view.do?prcValue=P0001929&searchCat1=PFMANC",
+      "price": "R석 30,000원, S석 20,000원",
+      "addr": "울산광역시 중구 종가로 405 (성안동, 중구문화의전당)"
     },
     {
       "seq": "406486",
@@ -1115,18 +1115,18 @@
       "addr": "인천광역시 제물포구 제물량로218번길 3 인천아트플랫폼"
     },
     {
-      "seq": "407505",
-      "title": "[전주] 화약(花約): 암행어사 실종사건",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "전주한벽문화관 한벽공연장",
-      "realm": "뮤지컬/오페라",
+      "seq": "408127",
+      "title": "군산시립예술단 합동연주회: 헨델 오라토리오, 메시아",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "군산예술의전당 대공연장",
+      "realm": "음악/콘서트",
       "area": "전북",
-      "sigungu": "전주시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110921191544028.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26015769",
-      "price": "전석 30,000원",
-      "addr": "전북특별자치도 전주시 완산구 전주천동로 20 전주한벽문화관"
+      "sigungu": "군산시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026111321184546839.jpg",
+      "url": "https://www.ticketlink.co.kr/product/66755",
+      "price": "전석 5,000원",
+      "addr": "전북특별자치도 군산시 백토로 203 군산예술의전당"
     },
     {
       "seq": "412196",
@@ -1171,6 +1171,20 @@
       "addr": "전북특별자치도 정읍시 중앙1길 76 4층"
     },
     {
+      "seq": "411017",
+      "title": "[제주] 서울발레시어터, 호두까기 인형",
+      "start": "2026-12-11",
+      "end": "2026-12-12",
+      "place": "제주아트센터 대극장",
+      "realm": "무용/발레",
+      "area": "제주",
+      "sigungu": "제주시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_202612032123103096.jpg",
+      "url": "https://www.jejusi.go.kr/acenter/show/perf/view.do?showId=1728",
+      "price": "R석 30,000원, S석 20,000원, A석 10,000원",
+      "addr": "제주특별자치도 제주시 오남로 231 제주아트센터"
+    },
+    {
       "seq": "411542",
       "title": "[제주] 제주체임버오케스트라 제60회 정기연주회",
       "start": "2026-12-12",
@@ -1183,20 +1197,6 @@
       "url": "https://www.eticketjeju.co.kr/concert/detail.do?ceSeq=235517",
       "price": "전석무료",
       "addr": "제주특별자치도 제주시 동광로 69 제주특별자치도 문예회관"
-    },
-    {
-      "seq": "409973",
-      "title": "[제주] 신기환 도슨트와 함께하는 미술관 음악여행 vol.2, 낭만과 현대의 열정",
-      "start": "2026-12-17",
-      "end": "2026-12-17",
-      "place": "제주아트센터 대극장",
-      "realm": "음악/콘서트",
-      "area": "제주",
-      "sigungu": "제주시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026112921181817902.jpg",
-      "url": "https://www.jejusi.go.kr/acenter/show/perf/view.do?showId=1731",
-      "price": "전석무료",
-      "addr": "제주특별자치도 제주시 오남로 231 제주아트센터"
     },
     {
       "seq": "409535",
@@ -1227,20 +1227,6 @@
       "addr": "제주특별자치도 제주시 명림로 430 제주4.3평화공원 제주4.3평화기념관"
     },
     {
-      "seq": "410926",
-      "title": "[천안] 앙상블 모타브 &lsquo;공명&rsquo;",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "천안박물관 천안박물관 공연장",
-      "realm": "음악/콘서트",
-      "area": "충남",
-      "sigungu": "천안시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321213560269.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26016623",
-      "price": "전석 20,000원",
-      "addr": "충청남도 천안시 동남구 천안대로 429-13 천안박물관"
-    },
-    {
       "seq": "408223",
       "title": "[천안] 최미경 피아노 독주회",
       "start": "2026-12-10",
@@ -1253,6 +1239,20 @@
       "url": "https://nol.yanolja.com/ticket/products/26015845",
       "price": "전석 10,000원",
       "addr": "충청남도 천안시 동남구 성남면 종합휴양지로 185 천안예술의전당"
+    },
+    {
+      "seq": "408336",
+      "title": "[공주] 김소현&times;손준호: 뮤지컬 갈라 콘서트",
+      "start": "2026-12-11",
+      "end": "2026-12-11",
+      "place": "공주문예회관 대공연장",
+      "realm": "뮤지컬/오페라",
+      "area": "충남",
+      "sigungu": "공주시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611132122234771.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26015506",
+      "price": "R석 50,000원, S석 30,000원, A석 20,000원, B석 10,000원",
+      "addr": "충청남도 공주시 고마나루길 5 공주문예회관"
     },
     {
       "seq": "401647",
@@ -1281,34 +1281,6 @@
       "url": "https://www.gongjucf.or.kr/gongjucf/nrr/performance/read?performanceNo=10043&type=&page=&dateType=1&menuLevel=2&menuNo=201&performanceManagementNo=3&searchCategory",
       "price": "무료",
       "addr": "충청남도 공주시 봉황로 134 공주문화예술촌"
-    },
-    {
-      "seq": "410176",
-      "title": "변상환 개인전: 소문난 잔치집",
-      "start": "2026-11-26",
-      "end": "2026-12-09",
-      "place": "청주시립도서관 청주미술창작스튜디오",
-      "realm": "전시",
-      "area": "충북",
-      "sigungu": "청주시",
-      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/ce5ab47f180348f1b419546a1eb7101b.png",
-      "url": "https://cmoa.cheongju.go.kr/cjas/speclExbiView.do?key=105&exbiNo=872&pageUnit=10&searchCnd=all&searchKrwd=&pageIndex=1&kindExhi=",
-      "price": "무료",
-      "addr": "충청북도 청주시 상당구 용암로 55 청주시립도서관"
-    },
-    {
-      "seq": "410175",
-      "title": "김명득 - 자기조건화: 오늘을 지우는 사람",
-      "start": "2026-11-26",
-      "end": "2026-12-09",
-      "place": "청주시립도서관 청주미술창작스튜디오",
-      "realm": "전시",
-      "area": "충북",
-      "sigungu": "청주시",
-      "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/92fa664ae15147b4a98268622ca1788c.png",
-      "url": "https://cmoa.cheongju.go.kr/cjas/speclExbiView.do?key=105&exbiNo=871&pageUnit=10&searchCnd=all&searchKrwd=&pageIndex=1&kindExhi=",
-      "price": "무료",
-      "addr": "충청북도 청주시 상당구 용암로 55 청주시립도서관"
     },
     {
       "seq": "411775",
@@ -1351,6 +1323,34 @@
       "url": "https://www.cbfc.or.kr/home/sub.php?menukey=6444&mod=view&no=2515957",
       "price": "무료",
       "addr": "충청북도 청주시 상당구 사북로 164 지하 1층 우민아트센터"
+    },
+    {
+      "seq": "246265",
+      "title": "개방 수장고 개편",
+      "start": "2020-12-03",
+      "end": "2026-12-31",
+      "place": "국립현대미술관 청주관",
+      "realm": "전시",
+      "area": "충북",
+      "sigungu": "청주시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/23/05/show_202305231185612403.jpg",
+      "url": "https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202012030001338",
+      "price": "무료",
+      "addr": "충청북도 청주시 청원구 상당로 314 국립현대미술관 청주관"
+    },
+    {
+      "seq": "336194",
+      "title": "특별수장고: 국립현대미술관 드로잉·일본 현대 판화 소장품",
+      "start": "2025-07-22",
+      "end": "2026-12-31",
+      "place": "국립현대미술관 청주관",
+      "realm": "전시",
+      "area": "충북",
+      "sigungu": "청주시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/25/07/rdf_2025072421292200942.jpg",
+      "url": "https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202507100001975",
+      "price": "무료",
+      "addr": "충청북도 청주시 청원구 상당로 314 국립현대미술관 청주관"
     }
   ]
 }
