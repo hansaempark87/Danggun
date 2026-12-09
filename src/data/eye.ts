@@ -49,7 +49,7 @@ const A = {
   rousseau: { file: 'La Bohémienne endormie.jpg', title: '잠자는 집시', artist: '앙리 루소', year: '1897' },
   klimt: { file: 'The Kiss - Gustav Klimt - Google Cultural Institute.jpg', title: '키스', artist: '구스타프 클림트', year: '1907–1908' },
   sunflowers: { file: 'Vincent van Gogh - Sunflowers (1888, National Gallery London).jpg', title: '해바라기', artist: '빈센트 반 고흐', year: '1888' },
-  starry: { file: 'Vincent van Gogh - Starry Night - Google Art Project.jpg', title: '별이 빛나는 밤', artist: '빈센트 반 고흐', year: '1889' },
+  starry: { file: 'Vincent van Gogh - Starry Night - Google Art Project.jpg', title: '론강의 별이 빛나는 밤', artist: '빈센트 반 고흐', year: '1888' },
   renoir: { file: 'Auguste Renoir - Dance at Le Moulin de la Galette - Google Art Project.jpg', title: '물랭 드 라 갈레트의 무도회', artist: '오귀스트 르누아르', year: '1876' },
   turner: { file: "J.M.W. Turner – Snow Storm - Steam-Boat off a Harbour's Mouth.jpg", title: '눈보라 — 항구 어귀의 증기선', artist: 'J. M. W. 터너', year: '1842' },
   kandinsky: { file: 'Wassily Kandinsky Composition VIII.jpg', title: '구성 VIII', artist: '바실리 칸딘스키', year: '1923' },
@@ -154,7 +154,7 @@ export const QUESTIONS: Q[] = [
     q: '어느 그림의 전체가 더 궁금해요?',
     sub: '그림의 한 부분만 크게 보여 드려요',
     opts: [
-      { art: A.starry, crop: { x: 42, y: 30, z: 4 }, p: ['F', 'H'] },
+      { art: A.starry, crop: { x: 30, y: 35, z: 3.5 }, p: ['F', 'H'] },
       { art: A.games, crop: { x: 55, y: 62, z: 4 }, p: ['R', 'P'] },
     ],
   },
@@ -163,8 +163,8 @@ export const QUESTIONS: Q[] = [
     q: '이번에는요?',
     sub: '이번에도 그림의 한 부분이에요',
     opts: [
-      { art: A.turner, crop: { x: 30, y: 25, z: 3 }, p: ['F', 'P'] },
-      { art: A.bosch, crop: { x: 85, y: 40, z: 5 }, p: ['R', 'I'] },
+      { art: A.turner, crop: { x: 52, y: 42, z: 2.4 }, p: ['F', 'P'] },
+      { art: A.bosch, crop: { x: 88, y: 40, z: 5 }, p: ['R', 'I'] },
     ],
   },
   {
