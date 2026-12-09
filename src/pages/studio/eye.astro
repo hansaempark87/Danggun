@@ -287,7 +287,7 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
     function framed(art: Art, crop: Opt['crop']) {
       const f = el('span', 'frame' + (crop ? ' is-crop' : ''));
       const im = image(art.src, crop ? '그림의 한 부분' : `${art.title}, ${art.artist}`);
-      if (crop) { im.style.setProperty('--z', String(crop.z)); im.style.transformOrigin = `${crop.x}% ${crop.y}%`; }
+      if (crop) { im.style.setProperty('--z', String(crop.z)); im.style.transformOrigin = `${crop.x}% ${crop.y}%`; im.style.objectPosition = `${crop.x}% ${crop.y}%`; }
       im.onload = () => f.classList.add('loaded');
       if (im.complete && im.naturalWidth) f.classList.add('loaded');
       f.appendChild(im);

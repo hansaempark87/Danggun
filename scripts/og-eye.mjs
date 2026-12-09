@@ -82,7 +82,7 @@ const cropHtml = () => {
     .f { width: 300px; height: 300px; overflow: hidden; } .f img { width: 100%; height: 100%; object-fit: cover; }
     .w { width: 300px; height: 300px; } .w img { width: 100%; height: 100%; object-fit: contain; }
   </style></head><body>
-  ${items.map((o) => `<div class="f"><img src="${esc(img(o.art.file, 1600))}" style="transform:scale(${o.crop.z});transform-origin:${o.crop.x}% ${o.crop.y}%"></div>`).join('')}
+  ${items.map((o) => `<div class="f"><img src="${esc(img(o.art.file, 1600))}" style="transform:scale(${o.crop.z});transform-origin:${o.crop.x}% ${o.crop.y}%;object-position:${o.crop.x}% ${o.crop.y}%"></div>`).join('')}
   ${items.map((o) => `<div class="w"><img src="${esc(img(o.art.file, 960))}"></div>`).join('')}
   </body></html>`;
 };
