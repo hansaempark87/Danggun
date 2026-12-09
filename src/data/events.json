@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-08T22:34:58.191Z",
+  "updatedAt": "2026-12-09T05:01:35.393Z",
   "source": "한국문화정보원 문화정보 (공공데이터포털)",
   "range": {
     "from": "2026-12-09",
@@ -681,6 +681,20 @@
       "addr": "경상남도 창원시 의창구 용지로 296 경남도립미술관"
     },
     {
+      "seq": "407473",
+      "title": "제7회 안동문화예술교육축제, 안동시민오케스트라 정기연주회: 오케스트라, 세계를 만나다",
+      "start": "2026-12-09",
+      "end": "2026-12-09",
+      "place": "안동문화예술의전당 웅부홀",
+      "realm": "음악/콘서트",
+      "area": "경북",
+      "sigungu": "안동시",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_2026110921205527826.jpg",
+      "url": "https://www.ticketlink.co.kr/product/66658",
+      "price": "전석무료",
+      "addr": "경상북도 안동시 축제장길 66 안동문화예술의전당"
+    },
+    {
       "seq": "410668",
       "title": "경상북도 도립국악단 제173회 정기연주회",
       "start": "2026-12-09",
@@ -693,20 +707,6 @@
       "url": "https://www.ticketlink.co.kr/product/67106",
       "price": "전석 5,000원",
       "addr": "경상북도 고령군 대가야읍 왕릉로 30 대가야문화누리"
-    },
-    {
-      "seq": "411493",
-      "title": "[영천] 클래식으로 읽는 명작소설, 어린왕자",
-      "start": "2026-12-09",
-      "end": "2026-12-09",
-      "place": "영천시민회관 스타홀",
-      "realm": "음악/콘서트",
-      "area": "경북",
-      "sigungu": "영천시",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321222235339.png",
-      "url": "https://ycac.yc.go.kr:448/play/play_03_view.html?p_team=&pfmIng=1&p_idx=1419",
-      "price": "전석무료",
-      "addr": "경상북도 영천시 시청로 17 영천시민회관"
     },
     {
       "seq": "360633",
@@ -751,18 +751,18 @@
       "addr": "전남광주통합특별시 북구 하서로 299 광주북구문화센터"
     },
     {
-      "seq": "409648",
-      "title": "[고흥] 호두까기 인형",
+      "seq": "411570",
+      "title": "[장흥] 아비뎐",
       "start": "2026-12-10",
       "end": "2026-12-10",
-      "place": "고흥문화회관 김연수실",
-      "realm": "무용/발레",
+      "place": "장흥문화예술회관 대공연장",
+      "realm": "음악/콘서트",
       "area": "광주",
-      "sigungu": "고흥군",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611262117633283.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26016731",
+      "sigungu": "장흥군",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321222993713.jpg",
+      "url": "https://www.ticketlink.co.kr/product/66682",
       "price": "전석 10,000원",
-      "addr": "전남광주통합특별시 고흥군 고흥읍 고흥로 1892-67 고흥문화회관"
+      "addr": "전남광주통합특별시 장흥군 장흥읍 읍성로 96 장흥문화예술회관"
     },
     {
       "seq": "412300",
@@ -1059,6 +1059,20 @@
       "addr": "울산광역시 동구 성끝길 103 슬도아트"
     },
     {
+      "seq": "408324",
+      "title": "제199회 인천시립합창단 정기연주회",
+      "start": "2026-12-10",
+      "end": "2026-12-10",
+      "place": "아트센터 인천 콘서트홀",
+      "realm": "음악/콘서트",
+      "area": "인천",
+      "sigungu": "연수구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/11/rdf_202611132118475368.png",
+      "url": "https://www.enticket.com:469/pfm/sub01_view.html?pfmIng=1&p_idx=4498",
+      "price": "R석 30,000원, S석 20,000원",
+      "addr": "인천광역시 연수구 아트센터대로 222 아트센터 인천"
+    },
+    {
       "seq": "411612",
       "title": "[인천] 제24회 이웃사랑 열린음악회",
       "start": "2026-12-10",
@@ -1071,20 +1085,6 @@
       "url": "https://www.enticket.com:469/pfm/sub01_view.html?pfmIng=1&p_idx=4441",
       "price": "VIP석 40,000원, 일반석 30,000원",
       "addr": "인천광역시 남동구 예술로 149 구월동 1408"
-    },
-    {
-      "seq": "411714",
-      "title": "[인천] 서천꽃밭 이야기",
-      "start": "2026-12-10",
-      "end": "2026-12-10",
-      "place": "청라복합문화센터 블루노바홀 공연장",
-      "realm": "음악/콘서트",
-      "area": "인천",
-      "sigungu": "서해구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321284614783.jpg",
-      "url": "https://www.enticket.com:469/pfm/sub01_view.html?p_idx=4448",
-      "price": "전석 10,000원",
-      "addr": "인천광역시 서해구 청라대로 26 청라복합문화센터"
     },
     {
       "seq": "402537",
