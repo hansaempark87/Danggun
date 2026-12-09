@@ -21,6 +21,12 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
     <h1 class="h2">당근 채팅방에 올릴 글</h1>
     <p class="note">이 페이지는 메뉴에 없고 검색에도 나오지 않아요. 주소를 모임원에게 공유하지 마세요.</p>
 
+    <a class="trial-link" href={url('/studio/mind/')}>
+      <span class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</span>
+      <b>마음을 읽는 큐레이터</b>
+      <span>고르기 전에 내 선택을 예측하는 그림 대결 20판 →</span>
+    </a>
+
     <a class="trial-link" href={url('/studio/eye/')}>
       <span class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</span>
       <b>나와 맞는 화가 찾기</b>

@@ -1,0 +1,45 @@
+---
+// 친구가 보낸 도전장. 채팅방 미리보기(og:image)에 친구의 적중 수가 떠요.
+import Base from '../../../../layouts/Base.astro';
+import { url } from '../../../../lib/url';
+import { SITE } from '../../../../data/site';
+import { ROUNDS } from '../../../../data/mind';
+
+export function getStaticPaths() {
+  return Array.from({ length: ROUNDS + 1 }, (_, n) => ({ params: { n: String(n) } }));
+}
+const n = Number(Astro.params.n);
+const verdict = n >= 16 ? '투명한 사람' : n >= 13 ? '잘 읽히는 사람' : n >= 10 ? '반쯤 읽히는 사람' : '읽히지 않는 사람';
+---
+<Base
+  title={`친구는 큐레이터에게 20번 중 ${n}번 들켰어요`}
+  description="그림 두 점 중 하나를 고를 때마다 큐레이터가 당신의 선택을 미리 예측해요. 당신은 몇 번 들킬까요?"
+  image={`${SITE.url}/og/mind/${n}.jpg`}
+  noindex
+>
+  <section class="dare">
+    <p class="label"><span class="dot"></span>친구가 보낸 도전장</p>
+    <p class="big"><b>{n}</b><span>/ 20</span></p>
+    <p class="t">친구는 큐레이터에게 마음을 <b>{n}번</b> 들켰어요.</p>
+    <p class="v">「{verdict}」</p>
+    <ol class="dots">{Array.from({ length: ROUNDS }, (_, i) => <li class:list={{ on: i < n }}></li>)}</ol>
+    <p class="ask">당신은 몇 번 들킬까요?<br />그림 두 점 중 끌리는 쪽을 고르면, 큐레이터가 미리 봉인해 둔 예측을 열어 봐요.</p>
+    <a class="cta" href={url('/studio/mind/')}>나도 도전하기</a>
+    <p class="fine">20라운드 · 3분</p>
+  </section>
+</Base>
+
+<style>
+  .dare { max-width: 560px; margin: 0 auto; padding: clamp(40px, 8vw, 80px) 24px 80px; text-align: center; }
+  .big { margin: 18px 0 4px; display: flex; justify-content: center; align-items: baseline; gap: 10px; }
+  .big b { font-size: clamp(110px, 30vw, 160px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; color: var(--accent); }
+  .big span { font-size: 26px; font-weight: 700; }
+  .t { font-size: 19px; margin: 0 0 6px; word-break: keep-all; }
+  .v { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 18px; }
+  .dots { list-style: none; display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; padding: 0; margin: 0 auto 30px; max-width: 360px; }
+  .dots li { height: 6px; border-radius: 3px; background: var(--line); }
+  .dots li.on { background: var(--accent); }
+  .ask { color: var(--ink-2); line-height: 1.7; margin: 0 0 24px; word-break: keep-all; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; width: 100%; max-width: 380px; border-radius: 999px; background: var(--ink); color: var(--wall); font-weight: 700; font-size: 16px; }
+  .fine { font-size: 12px; color: var(--muted); margin: 12px 0 0; }
+</style>

@@ -3,7 +3,7 @@ name: og-eye
 
 on:
   push:
-    paths: ['src/data/eye.ts', 'scripts/og-eye.mjs', '.github/workflows/og-eye.yml']
+    paths: ['src/data/eye.ts', 'src/data/mind.ts', 'scripts/og-eye.mjs', '.github/workflows/og-eye.yml']
   workflow_dispatch:
 
 permissions:
@@ -24,7 +24,7 @@ jobs:
       - name: Commit if changed
         if: always()
         run: |
-          git add public/og/eye
+          git add public/og/eye public/og/mind
           git diff --cached --quiet && { echo "변경 없음"; exit 0; }
           git config user.name "weekdayart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
