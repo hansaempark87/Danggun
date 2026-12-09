@@ -16,7 +16,7 @@ jobs:
           while read -r u; do
             [ -z "$u" ] && continue; n=$((n+1))
             curl -sL -A "weekdayart-peek/1.0 (static art site)" "$u" -o /tmp/p$n
-            convert "/tmp/p$n[0]" -resize '1000x1000>' -quality 80 .github/preview/$n.jpg || echo "fail $u"
+            cp /tmp/p$n .github/preview/$n.jpg; file .github/preview/$n.jpg
           done < .github/peek.txt
           ls -la .github/preview
           git config user.name github-actions && git config user.email github-actions@github.com
