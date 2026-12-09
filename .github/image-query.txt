@@ -1,0 +1,7 @@
+Gyesan Cathedral Daegu
+계산동 성당
+Our Lady of Lourdes Cathedral Daegu
+Gyesan-dong Catholic Church
+txt:계산동|https://encykorea.aks.ac.kr/Article/E0014060
+txt:Lourdes|https://en.wikipedia.org/wiki/Our_Lady_of_Lourdes_Cathedral,_Daegu
+txt:계산|https://ko.wikipedia.org/wiki/대구_계산동_성당
