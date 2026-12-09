@@ -1,7 +1,7 @@
 ---
-// 모임장 시범: 「내 마음이 머무는 그림」 그림 취향 테스트.
+// 모임장 시범: 「내 마음이 머무는 그림」 — 미술관을 한 바퀴 도는 16문항 그림 타입 테스트.
 import Base from '../../layouts/Base.astro';
-import { PAIRS, EYES, EYE_ORDER, img } from '../../data/eye';
+import { AXES, CHAPTERS, QUESTIONS, TYPES, TYPE_ORDER, MATE, SURPRISE, img } from '../../data/eye';
 import { PICKS } from '../../data/picks';
 import { getCollection } from 'astro:content';
 import { todayKST, ymd } from '../../lib/posts';
@@ -9,100 +9,161 @@ import { url } from '../../lib/url';
 import { SITE } from '../../data/site';
 
 const today = todayKST();
-const posts = new Map(
-  (await getCollection('posts', (p) => !p.data.draft && ymd(p.data.date) <= today)).map((p) => [p.id, p]),
-);
+const posts = await getCollection('posts', (p) => !p.data.draft && ymd(p.data.date) <= today);
+const byId = new Map(posts.map((p) => [p.id, p]));
+const latest = [...posts].sort((a, b) => b.id.localeCompare(a.id));
 const picks = PICKS.filter((p) => p.end >= today);
+const postCard = (p: (typeof posts)[number]) => ({
+  href: url(`/works/${p.id}/`), title: p.data.title, artist: p.data.artist ?? '', genre: p.data.genre,
+  thumb: p.data.image ? p.data.image.src.replace(/width=\d+/, 'width=330') : '',
+});
+
+const artOut = (a: { file: string; title: string; artist: string; year: string }) => ({ src: img(a.file, 960), thumb: img(a.file, 330), title: a.title, artist: a.artist, year: a.year });
 
 const data = {
-  pairs: PAIRS.map((p) => ({
-    q: p.q,
-    opts: [p.a, p.b].map((a) => ({ src: img(a.file, 960), thumb: img(a.file, 330), title: a.title, artist: a.artist, year: a.year, main: a.main, sub: a.sub ?? null })),
+  axes: AXES,
+  chapters: CHAPTERS,
+  qs: QUESTIONS.map((q) => ({
+    kind: q.kind, q: q.q, sub: q.sub ?? '', reveal: q.reveal ?? '',
+    hero: q.hero ? artOut(q.hero) : null,
+    opts: q.opts.map((o) => ({
+      t: o.t ?? '', p: o.p, colors: o.colors ?? null,
+      art: o.art ? { ...artOut(o.art), ...(o.crop ? { src: img(o.art.file, 1600) } : {}) } : null,
+      crop: o.crop ?? null,
+    })),
   })),
-  eyes: Object.fromEntries(
-    EYE_ORDER.map((id) => {
-      const e = EYES[id];
-      const pick = picks.find((p) => p.eyes?.includes(id)) ?? picks[0];
-      return [id, {
-        name: e.name, line: e.line, body: e.body, friend: e.friend, other: e.other,
-        like: { src: img(e.like.art.file, 960), title: e.like.art.title, artist: e.like.art.artist, year: e.like.art.year, note: e.like.note },
-        posts: e.posts.map((pid) => posts.get(pid)).filter(Boolean).slice(0, 3).map((p) => ({
-          href: url(`/works/${p!.id}/`), title: p!.data.title, artist: p!.data.artist ?? '', genre: p!.data.genre,
-          thumb: p!.data.image ? p!.data.image.src.replace(/width=\d+/, 'width=330') : '',
-        })),
-        pick: pick ? { title: pick.title, venue: pick.venue, end: pick.end.replaceAll('-', '.'), url: pick.url } : null,
-      }];
-    }),
-  ),
-  order: EYE_ORDER,
-  share: `${SITE.url}/studio/eye/`,
+  types: Object.fromEntries(TYPE_ORDER.map((code) => {
+    const t = TYPES[code];
+    let pick = picks[0];
+    let best = -1;
+    for (const p of picks) {
+      const s = (p.tags ?? []).filter((k) => code.includes(k)).length;
+      if (s > best) { best = s; pick = p; }
+    }
+    const own = t.posts.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
+    const list = (own.length ? own : latest).slice(0, 3).map(postCard);
+    return [code, {
+      name: t.name, line: t.line, body: t.body, tags: t.tags, artist: t.artist, why: t.why,
+      art: artOut(t.art), note: t.note, also: t.also, tip: t.tip, color: t.color,
+      mate: MATE(code), surprise: SURPRISE(code),
+      posts: list, postsOwn: own.length > 0,
+      pick: pick ? { title: pick.title, venue: pick.venue, end: pick.end.replaceAll('-', '.'), url: pick.url } : null,
+      share: `${SITE.url}/studio/eye/t/${code.toLowerCase()}/`,
+    }];
+  })),
 };
-const intro = img(PAIRS[3].a.file, 960);
+const N = QUESTIONS.length;
+const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.file, 640));
 ---
-<Base title="내 마음이 머무는 그림" noindex>
+<Base
+  title="내 마음이 머무는 그림"
+  description="미술관을 한 바퀴 돌며 16가지 질문에 답하면, 나의 그림 타입과 어울리는 화가를 알려 드려요."
+  image={`${SITE.url}/og/eye/index.jpg`}
+  noindex
+>
   <div class="eye" data-eye>
     <script type="application/json" data-eye-data set:html={JSON.stringify(data)} />
 
     <!-- 시작 -->
     <section class="scene intro is-on" data-scene="intro">
       <p class="trial label"><span class="dot"></span>모임장 시범 · 아직 모임원에게는 보이지 않아요</p>
-      <figure class="intro-art"><img src={intro} alt="" referrerpolicy="no-referrer" /></figure>
+      <div class="fan" aria-hidden="true">
+        {fan.map((s, i) => <figure style={`--i:${i}`}><img src={s} alt="" referrerpolicy="no-referrer" /></figure>)}
+      </div>
       <h1 class="display">내 마음이<br />머무는 그림</h1>
-      <p class="lede">두 그림 중 끌리는 쪽을 골라 주세요.<br />정답은 없어요. 첫눈에 마음이 가는 쪽이면 돼요.</p>
-      <p class="meta label">그림 8쌍 · 2분</p>
-      <button type="button" class="cta" data-eye-start>시작하기</button>
+      <p class="lede">미술관을 한 바퀴 돌며 16가지 질문에 답해 주세요.<br />나의 그림 타입과 어울리는 화가를 알려 드려요.</p>
+      <ul class="meta">
+        <li><b>16</b><span>질문</span></li>
+        <li><b>4분</b><span>걸려요</span></li>
+        <li><b>16</b><span>그림 타입</span></li>
+      </ul>
+      <button type="button" class="cta" data-eye-start>관람 시작하기</button>
       <p class="again" data-eye-last hidden></p>
     </section>
 
-    <!-- 고르기 -->
-    <section class="scene pick" data-scene="pick" aria-live="polite">
-      <div class="top">
-        <button type="button" class="back" data-eye-back aria-label="이전 질문으로">←</button>
-        <ol class="dots" data-eye-dots aria-hidden="true">{PAIRS.map(() => <li />)}</ol>
-        <span class="count label" data-eye-count></span>
-      </div>
-      <h2 class="q" data-eye-q></h2>
-      <div class="pair" data-eye-pair>
-        {[0, 1].map((i) => (
-          <button type="button" class="opt" data-eye-opt={i}>
-            <span class="frame"><img alt="" referrerpolicy="no-referrer" data-eye-img /></span>
-            <span class="cap"><b data-eye-title></b><span data-eye-by></span></span>
-          </button>
-        ))}
-      </div>
-      <p class="hint label">그림을 눌러 골라요</p>
+    <!-- 장 안내 -->
+    <section class="scene chapter" data-scene="chapter">
+      <button type="button" class="chapter-in" data-eye-chapter>
+        <span class="ch-n label" data-ch-n></span>
+        <span class="ch-name" data-ch-name></span>
+        <span class="ch-intro" data-ch-intro></span>
+        <span class="ch-go label">눌러서 들어가기</span>
+        <span class="ch-bar"><i></i></span>
+      </button>
     </section>
 
-    <!-- 작은 전시 + 결과 -->
-    <section class="scene result" data-scene="result">
-      <div class="show">
-        <p class="label"><span class="dot"></span>나만의 작은 전시</p>
-        <p class="show-t">당신이 고른 그림 8점이에요</p>
-        <ol class="wall" data-eye-wall></ol>
+    <!-- 질문 -->
+    <section class="scene ask" data-scene="ask">
+      <div class="top">
+        <button type="button" class="back" data-eye-back aria-label="이전 질문으로">←</button>
+        <ol class="prog" data-eye-prog aria-hidden="true">
+          {CHAPTERS.map(() => <li><i></i></li>)}
+        </ol>
+        <span class="count label" data-eye-count></span>
       </div>
+      <p class="where label" data-eye-where></p>
+      <h2 class="q" data-eye-q></h2>
+      <p class="sub" data-eye-sub></p>
+      <div class="stage" data-eye-stage aria-live="polite"></div>
+    </section>
 
-      <div class="res" data-eye-res>
-        <p class="label">나의 시선</p>
-        <h2 class="name" data-r-name></h2>
-        <p class="line" data-r-line></p>
-        <p class="body" data-r-body></p>
+    <!-- 정리 중 -->
+    <section class="scene wait" data-scene="wait">
+      <p class="label"><span class="dot"></span>출구</p>
+      <p class="wait-t">오늘의 관람을 정리하고 있어요</p>
+      <ol class="strip" data-eye-strip></ol>
+    </section>
 
-        <div class="bars" data-r-bars></div>
-
-        <figure class="like">
-          <span class="frame"><img alt="" referrerpolicy="no-referrer" data-r-like-img /></span>
-          <figcaption>
-            <span class="label">나와 닮은 그림</span>
-            <b data-r-like-title></b>
-            <span class="by" data-r-like-by></span>
-            <span class="note" data-r-like-note></span>
-          </figcaption>
+    <!-- 결과 -->
+    <section class="scene result" data-scene="result">
+      <div class="peekbar"><span>다른 타입 엿보는 중</span><button type="button" data-r-mine>내 결과로 돌아가기 →</button></div>
+      <header class="r-hero">
+        <p class="label">나의 그림 타입</p>
+        <h2 class="r-name" data-r-name></h2>
+        <p class="r-line" data-r-line></p>
+        <ul class="r-code" data-r-code></ul>
+        <figure class="r-art">
+          <span class="r-frame"><img alt="" referrerpolicy="no-referrer" data-r-art /></span>
+          <figcaption data-r-art-cap></figcaption>
         </figure>
+      </header>
 
-        <div class="block" data-r-posts-wrap>
-          <p class="label">우리 미술관에서 이어 보기</p>
-          <ul class="posts" data-r-posts></ul>
-        </div>
+      <div class="r-body">
+        <section class="r-sec">
+          <h3 class="label">나는 이런 사람</h3>
+          <p class="r-text" data-r-body></p>
+        </section>
+
+        <section class="r-sec axes-sec">
+          <h3 class="label">나의 관람 성향</h3>
+          <div class="axes" data-r-axes></div>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label">나와 어울리는 화가</h3>
+          <p class="r-artist" data-r-artist></p>
+          <p class="r-text" data-r-why></p>
+          <p class="r-note" data-r-note></p>
+          <div class="also" data-r-also></div>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label">내가 좋아하는 그림</h3>
+          <ul class="tags" data-r-tags></ul>
+        </section>
+
+        <section class="r-sec tip">
+          <h3 class="label">나를 위한 관람 팁</h3>
+          <p data-r-tip></p>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label">같이 가면</h3>
+          <div class="rel">
+            <button type="button" data-r-mate><span class="label">잘 맞는 관람 메이트</span><b></b><em></em></button>
+            <button type="button" data-r-surprise><span class="label">의외로 잘 통하는 사이</span><b></b><em></em></button>
+          </div>
+        </section>
 
         <a class="pick-card" data-r-pick target="_blank" rel="noopener" hidden>
           <span class="label">지금 대구에서 만나요</span>
@@ -110,405 +171,713 @@ const intro = img(PAIRS[3].a.file, 960);
           <span data-r-pick-meta></span>
         </a>
 
-        <div class="pairs">
-          <div><span class="label">잘 맞는 시선</span><b data-r-friend></b></div>
-          <div><span class="label">나와 다른 시선</span><b data-r-other></b></div>
-        </div>
+        <section class="r-sec" data-r-posts-wrap>
+          <h3 class="label" data-r-posts-label>우리 미술관에서 이어 보기</h3>
+          <ul class="posts" data-r-posts></ul>
+        </section>
 
-        <div class="actions">
-          <button type="button" class="cta" data-r-save>결과 카드 저장</button>
-          <button type="button" class="ghost" data-r-copy>채팅방 문구 복사</button>
-          <button type="button" class="text" data-r-retry>처음부터 다시</button>
-        </div>
+        <section class="share">
+          <p class="share-t">친구는 어떤 그림 타입일까요?</p>
+          <p class="share-s">결과를 보내면 친구도 바로 해 볼 수 있어요.</p>
+          <button type="button" class="cta" data-r-share>채팅방에 결과 보내기</button>
+          <button type="button" class="text" data-r-retry>처음부터 다시 하기</button>
+          <button type="button" class="text" data-r-all>16가지 타입 모두 보기</button>
+        </section>
         <p class="fine">재미로 보는 테스트예요. 결과는 이 기기에만 저장돼요.</p>
       </div>
     </section>
+
+    <!-- 16가지 타입 -->
+    <section class="scene all" data-scene="all">
+      <button type="button" class="back-txt" data-all-back>← 내 결과로</button>
+      <h2 class="all-t">16가지 그림 타입</h2>
+      <ul class="all-list" data-all-list></ul>
+    </section>
+
+    <!-- 공유 -->
+    <dialog class="sheet" data-sheet>
+      <div class="sheet-in">
+        <button type="button" class="sheet-x" data-sheet-x aria-label="닫기">×</button>
+        <p class="label">결과 보내기</p>
+        <div class="sheet-card"><img alt="결과 카드" data-sheet-img /><span class="sheet-load" data-sheet-load>카드를 만드는 중…</span></div>
+        <div class="sheet-btns">
+          <button type="button" class="cta" data-sheet-copy>① 문구와 링크 복사</button>
+          <button type="button" class="ghost" data-sheet-save>② 결과 카드 이미지 저장</button>
+          <button type="button" class="ghost" data-sheet-native hidden>다른 앱으로 바로 보내기</button>
+        </div>
+        <p class="sheet-hint">채팅방에 붙여 넣으면 링크 아래에 내 결과 카드가 미리보기로 떠요. 이미지도 함께 올리면 더 눈에 띄어요.</p>
+        <p class="toast" data-toast role="status"></p>
+      </div>
+    </dialog>
   </div>
 </Base>
 
 <script>
-  type Opt = { src: string; thumb: string; title: string; artist: string; year: string; main: string; sub: string | null };
-  type EyeD = {
-    name: string; line: string; body: string; friend: string; other: string;
-    like: { src: string; title: string; artist: string; year: string; note: string };
-    posts: { href: string; title: string; artist: string; genre: string; thumb: string }[];
-    pick: { title: string; venue: string; end: string; url: string } | null;
+  type Art = { src: string; thumb: string; title: string; artist: string; year: string };
+  type Opt = { t: string; p: string[]; colors: string[] | null; art: Art | null; crop: { x: number; y: number; z: number } | null };
+  type Q = { kind: string; q: string; sub: string; reveal: string; hero: Art | null; opts: Opt[] };
+  type Axis = { id: string; name: string; a: { k: string; name: string; desc: string }; b: { k: string; name: string; desc: string } };
+  type T = {
+    name: string; line: string; body: string; tags: string[]; artist: string; why: string; art: Art; note: string;
+    also: { name: string; why: string }[]; tip: string; color: string; mate: string; surprise: string;
+    posts: { href: string; title: string; artist: string; genre: string; thumb: string }[]; postsOwn: boolean;
+    pick: { title: string; venue: string; end: string; url: string } | null; share: string;
   };
-  type Data = { pairs: { q: string; opts: Opt[] }[]; eyes: Record<string, EyeD>; order: string[]; share: string };
+  type Data = { axes: Axis[]; chapters: { n: number; name: string; intro: string }[]; qs: Q[]; types: Record<string, T> };
+  type Saved = { code: string; counts: Record<string, number>; answers: number[]; at?: number };
 
-  const KEY = 'weekdayart:eye';
+  const KEY = 'weekdayart:eye2';
+  const PER = 4; // 장마다 질문 수
 
   function init() {
     const root = document.querySelector<HTMLElement>('[data-eye]');
     if (!root || root.dataset.ready) return;
     root.dataset.ready = '1';
     const D: Data = JSON.parse(root.querySelector('[data-eye-data]')!.textContent || '{}');
-    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s as any)! as T;
+    const $ = <E extends HTMLElement = HTMLElement>(s: string) => root.querySelector<E>(s)!;
     const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
-    const N = D.pairs.length;
+    const N = D.qs.length;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? Math.min(ms, 250) : ms));
     let step = 0;
-    let picks: number[] = [];
+    let answers: number[] = [];
     let busy = false;
+    let current: Saved | null = null;
 
-    // 그림 미리 받아 두기
-    const cache = new Map<string, HTMLImageElement>();
-    const preload = (src: string) => {
-      if (cache.has(src)) return;
-      const im = new Image(); im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.src = src; cache.set(src, im);
+    // 스크립트로 만든 요소에도 이 페이지 스타일이 닿게 해요(Astro 스코프 속성 복사)
+    const cid = [...root.attributes].find((a) => a.name.startsWith('data-astro-cid-'))?.name;
+    const el = (tag: string, cls = '', text = '') => {
+      const e = document.createElement(tag);
+      if (cid) e.setAttribute(cid, '');
+      if (cls) e.className = cls;
+      if (text) e.textContent = text;
+      return e;
     };
-    const preloadStep = (i: number) => D.pairs[i]?.opts.forEach((o) => preload(o.src));
+    const image = (src: string, alt = '') => {
+      const im = new Image(); im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.alt = alt; im.src = src;
+      if (cid) im.setAttribute(cid, '');
+      return im;
+    };
+    const cache = new Set<string>();
+    const preload = (i: number) => {
+      const q = D.qs[i]; if (!q) return;
+      [q.hero?.src, ...q.opts.map((o) => o.art?.src)].forEach((s) => { if (s && !cache.has(s)) { cache.add(s); image(s); } });
+    };
 
     const show = (name: string) => {
       $$('[data-scene]').forEach((s) => s.classList.toggle('is-on', s.dataset.scene === name));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
 
-    function renderStep() {
-      const p = D.pairs[step];
-      $('[data-eye-q]').textContent = p.q;
+    // ── 장 안내
+    let chapterTimer = 0;
+    function chapter(n: number) {
+      const c = D.chapters[n];
+      $('[data-ch-n]').textContent = `${c.n}장`;
+      $('[data-ch-name]').textContent = c.name;
+      $('[data-ch-intro]').textContent = c.intro;
+      show('chapter');
+      clearTimeout(chapterTimer);
+      chapterTimer = window.setTimeout(enterQ, reduce ? 600 : 2600);
+    }
+    function enterQ() { clearTimeout(chapterTimer); renderQ(); show('ask'); }
+    $('[data-eye-chapter]').addEventListener('click', enterQ);
+
+    // ── 질문
+    function framed(art: Art, crop: Opt['crop']) {
+      const f = el('span', 'frame' + (crop ? ' is-crop' : ''));
+      const im = image(art.src, crop ? '그림의 한 부분' : `${art.title}, ${art.artist}`);
+      if (crop) { im.style.setProperty('--z', String(crop.z)); im.style.transformOrigin = `${crop.x}% ${crop.y}%`; }
+      im.onload = () => f.classList.add('loaded');
+      if (im.complete && im.naturalWidth) f.classList.add('loaded');
+      f.appendChild(im);
+      return f;
+    }
+    function caption(art: Art) {
+      const c = el('span', 'cap');
+      c.append(el('b', '', art.title), el('span', '', `${art.artist}, ${art.year}`));
+      return c;
+    }
+
+    function renderQ() {
+      const q = D.qs[step];
+      const ch = Math.floor(step / PER);
       $('[data-eye-count]').textContent = `${step + 1} / ${N}`;
-      $$('[data-eye-dots] li').forEach((li, i) => { li.classList.toggle('done', i < step); li.classList.toggle('now', i === step); });
-      $<HTMLButtonElement>('[data-eye-back]').style.visibility = step > 0 ? 'visible' : 'hidden';
-      const pair = $('[data-eye-pair]');
-      pair.classList.remove('chosen');
-      pair.classList.add('enter');
-      requestAnimationFrame(() => requestAnimationFrame(() => pair.classList.remove('enter')));
-      $$('[data-eye-opt]').forEach((btn, i) => {
-        const o = p.opts[i];
-        btn.classList.remove('picked', 'loaded');
-        const im = btn.querySelector<HTMLImageElement>('[data-eye-img]')!;
-        im.onload = () => btn.classList.add('loaded');
-        im.src = o.src;
-        if (im.complete && im.naturalWidth) btn.classList.add('loaded');
-        im.alt = `${o.title}, ${o.artist}`;
-        btn.querySelector('[data-eye-title]')!.textContent = o.title;
-        btn.querySelector('[data-eye-by]')!.textContent = `${o.artist}, ${o.year}`;
+      $('[data-eye-where]').textContent = `${ch + 1}장 · ${D.chapters[ch].name}`;
+      $$('[data-eye-prog] li').forEach((li, i) => {
+        const done = Math.max(0, Math.min(PER, step - i * PER));
+        li.style.setProperty('--p', String(done / PER));
+        li.classList.toggle('now', i === ch);
       });
-      preloadStep(step + 1);
+      $<HTMLButtonElement>('[data-eye-back]').style.visibility = step > 0 ? 'visible' : 'hidden';
+      $('[data-eye-q]').textContent = q.q;
+      $('[data-eye-sub]').textContent = q.sub;
+      const stage = $('[data-eye-stage]');
+      stage.innerHTML = '';
+      stage.className = `stage k-${q.kind} n-${q.opts.length}`;
+
+      if (q.kind === 'titled' && q.hero) {
+        const fig = el('figure', 'hero');
+        fig.appendChild(framed(q.hero, null));
+        const rv = el('figcaption', 'reveal', q.reveal);
+        fig.appendChild(rv);
+        stage.appendChild(fig);
+      }
+      const list = el('div', 'opts');
+      q.opts.forEach((o, i) => {
+        const b = el('button', 'opt') as HTMLButtonElement;
+        b.type = 'button';
+        if (o.art) {
+          b.appendChild(framed(o.art, o.crop));
+          b.appendChild(caption(o.art));
+        } else if (o.colors) {
+          const sw = el('span', 'swatch');
+          o.colors.forEach((c) => { const s = el('i'); s.style.background = c; sw.appendChild(s); });
+          b.append(sw, el('span', 'otext', o.t));
+        } else {
+          b.append(el('span', 'onum', String.fromCharCode(65 + i)), el('span', 'otext', o.t));
+        }
+        if (answers[step] === i) b.classList.add('was');
+        b.addEventListener('click', () => choose(i));
+        list.appendChild(b);
+      });
+      stage.appendChild(list);
+      stage.classList.add('enter');
+      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('enter')));
+      preload(step + 1);
       busy = false;
     }
 
-    function choose(i: number) {
+    async function choose(i: number) {
       if (busy) return;
       busy = true;
-      picks[step] = i;
-      const pair = $('[data-eye-pair]');
-      pair.classList.add('chosen');
-      $$('[data-eye-opt]')[i].classList.add('picked');
+      answers[step] = i;
+      answers = answers.slice(0, step + 1);
+      const q = D.qs[step];
+      const stage = $('[data-eye-stage]');
+      stage.classList.add('chosen');
+      $$('[data-eye-stage] .opt').forEach((b, j) => b.classList.toggle('picked', j === i));
       navigator.vibrate?.(8);
-      setTimeout(() => {
-        step++;
-        if (step < N) renderStep(); else finish();
-      }, 950);
+      const hold = q.kind === 'crop' ? 1700 : q.kind === 'titled' ? 1500 : q.kind === 'art' ? 1000 : 520;
+      await wait(hold);
+      step++;
+      if (step >= N) return finish();
+      if (step % PER === 0) chapter(step / PER);
+      else renderQ();
     }
 
-    function score(ps: number[]) {
-      const s: Record<string, number> = Object.fromEntries(D.order.map((k) => [k, 0]));
-      let last = D.order[0];
-      ps.forEach((c, i) => {
-        const o = D.pairs[i].opts[c];
-        s[o.main] += 2; if (o.sub) s[o.sub] += 1;
-        last = o.main;
+    $('[data-eye-back]').addEventListener('click', () => {
+      if (busy || step === 0) return;
+      step--; renderQ();
+    });
+
+    // ── 점수
+    function score(ans: number[]): Saved {
+      const counts: Record<string, number> = {};
+      const last: Record<string, string> = {};
+      D.axes.forEach((a) => { counts[a.a.k] = 0; counts[a.b.k] = 0; });
+      ans.forEach((c, i) => D.qs[i].opts[c].p.forEach((k) => {
+        counts[k]++;
+        const ax = D.axes.find((a) => a.a.k === k || a.b.k === k)!;
+        last[ax.id] = k;
+      }));
+      const code = D.axes.map((a) => counts[a.a.k] > counts[a.b.k] ? a.a.k : counts[a.b.k] > counts[a.a.k] ? a.b.k : (last[a.id] ?? a.a.k)).join('');
+      return { code, counts, answers: ans };
+    }
+
+    async function finish() {
+      const r = score(answers);
+      try { localStorage.setItem(KEY, JSON.stringify({ ...r, at: Date.now() })); } catch { /* */ }
+      // 오늘 본 그림들
+      const strip = $('[data-eye-strip]');
+      strip.innerHTML = '';
+      answers.forEach((c, i) => {
+        const a = D.qs[i].opts[c].art;
+        if (!a) return;
+        const li = el('li');
+        li.style.setProperty('--d', `${strip.children.length * 110}ms`);
+        li.appendChild(image(a.thumb, a.title));
+        strip.appendChild(li);
       });
-      const max = Math.max(...Object.values(s));
-      const top = D.order.filter((k) => s[k] === max);
-      return { scores: s, eye: top.includes(last) ? last : top[0] };
-    }
-
-    function finish(saved?: { eye: string; scores: Record<string, number>; picks: number[] }) {
-      const r = saved ?? { ...score(picks), picks };
-      if (!saved) {
-        try { localStorage.setItem(KEY, JSON.stringify({ ...r, at: Date.now() })); } catch { /* */ }
-      }
-      renderResult(r.eye, r.scores, r.picks);
+      show('wait');
+      await wait(2200);
+      renderResult(r);
       show('result');
     }
 
-    function renderResult(id: string, scores: Record<string, number>, ps: number[]) {
-      const e = D.eyes[id];
-      // 작은 전시
-      const wall = $('[data-eye-wall]');
-      wall.innerHTML = '';
-      ps.forEach((c, i) => {
-        const o = D.pairs[i].opts[c];
-        const li = document.createElement('li');
-        li.style.setProperty('--d', `${i * 90}ms`);
-        li.innerHTML = `<img alt="" referrerpolicy="no-referrer">`;
-        const im = li.querySelector('img')!; im.src = o.thumb; im.alt = o.title;
-        wall.appendChild(li);
-      });
-      const res = $('[data-eye-res]');
-      res.classList.remove('is-on');
-      setTimeout(() => res.classList.add('is-on'), 1100);
+    // ── 결과
+    function renderResult(r: Saved) {
+      current = r;
+      const t = D.types[r.code];
+      root.style.setProperty('--tc', t.color);
+      $('[data-r-name]').textContent = t.name;
+      $('[data-r-line]').textContent = t.line;
+      const code = $('[data-r-code]'); code.innerHTML = '';
+      D.axes.forEach((a, i) => code.appendChild(el('li', '', (r.code[i] === a.a.k ? a.a : a.b).name)));
+      const ai = $<HTMLImageElement>('[data-r-art]'); ai.src = t.art.src; ai.alt = `${t.art.title}, ${t.art.artist}`;
+      $('[data-r-art-cap]').textContent = `${t.art.artist} 「${t.art.title}」, ${t.art.year}`;
+      $('[data-r-body]').textContent = t.body;
 
-      $('[data-r-name]').textContent = e.name;
-      $('[data-r-line]').textContent = e.line;
-      $('[data-r-body]').textContent = e.body;
-      const total = Object.values(scores).reduce((a, b) => a + b, 0) || 1;
-      $('[data-r-bars]').innerHTML = D.order.map((k) => {
-        const pct = Math.round((scores[k] / total) * 100);
-        return `<div class="bar${k === id ? ' me' : ''}"><span>${D.eyes[k].name.replace(' 눈', '')}</span><i style="--w:${pct}%"></i><em>${pct}%</em></div>`;
-      }).join('');
-      const likeImg = $<HTMLImageElement>('[data-r-like-img]');
-      likeImg.src = e.like.src; likeImg.alt = e.like.title;
-      $('[data-r-like-title]').textContent = e.like.title;
-      $('[data-r-like-by]').textContent = `${e.like.artist}, ${e.like.year}`;
-      $('[data-r-like-note]').textContent = e.like.note;
-
-      const ul = $('[data-r-posts]');
-      ul.innerHTML = '';
-      e.posts.forEach((p) => {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = p.href;
-        a.innerHTML = `<span class="pt">${p.thumb ? '<img alt="" referrerpolicy="no-referrer">' : ''}</span><span class="pi"><span class="pg"></span><b></b><span class="pa"></span></span><span class="go">→</span>`;
-        if (p.thumb) a.querySelector('img')!.src = p.thumb;
-        a.querySelector('.pg')!.textContent = p.genre;
-        a.querySelector('b')!.textContent = p.title;
-        a.querySelector('.pa')!.textContent = p.artist;
-        li.appendChild(a); ul.appendChild(li);
+      const axes = $('[data-r-axes]'); axes.innerHTML = '';
+      D.axes.forEach((a) => {
+        const x = r.counts[a.a.k], y = r.counts[a.b.k];
+        const pa = x + y ? Math.round((x / (x + y)) * 100) : 50;
+        const mine = r.code.includes(a.a.k) ? 'a' : 'b';
+        const row = el('div', `ax mine-${mine}`);
+        row.style.setProperty('--pa', `${pa}%`);
+        const top = el('div', 'ax-top');
+        top.append(el('span', 'ax-a', `${a.a.name} ${pa}`), el('span', 'ax-n', a.name), el('span', 'ax-b', `${100 - pa} ${a.b.name}`));
+        const bar = el('div', 'ax-bar'); bar.appendChild(el('i'));
+        const desc = el('p', 'ax-d', mine === 'a' ? a.a.desc : a.b.desc);
+        row.append(top, bar, desc);
+        axes.appendChild(row);
       });
-      $('[data-r-posts-wrap]').hidden = e.posts.length === 0;
+
+      $('[data-r-artist]').textContent = t.artist;
+      $('[data-r-why]').textContent = t.why;
+      $('[data-r-note]').textContent = `대표작 「${t.art.title}」 — ${t.note}`;
+      const also = $('[data-r-also]'); also.innerHTML = '';
+      also.appendChild(el('p', 'label', '이 화가도 좋아할 거예요'));
+      t.also.forEach((a) => { const d = el('div', 'also-i'); d.append(el('b', '', a.name), el('span', '', a.why)); also.appendChild(d); });
+
+      const tags = $('[data-r-tags]'); tags.innerHTML = '';
+      t.tags.forEach((g) => tags.appendChild(el('li', '', g)));
+      $('[data-r-tip]').textContent = t.tip;
+
+      const rel = (sel: string, c: string, why: string) => {
+        const b = $(sel); const o = D.types[c];
+        b.querySelector('b')!.textContent = o.name;
+        b.querySelector('em')!.textContent = why;
+        b.dataset.code = c;
+      };
+      rel('[data-r-mate]', t.mate, '좋아하는 그림은 비슷하고 관람 속도는 달라 서로 채워 줘요');
+      rel('[data-r-surprise]', t.surprise, '같은 그림을 다른 눈으로 봐서 이야기가 끝이 없어요');
 
       const pc = $<HTMLAnchorElement>('[data-r-pick]');
-      if (e.pick) {
-        pc.hidden = false; pc.href = e.pick.url;
-        $('[data-r-pick-title]').textContent = e.pick.title;
-        $('[data-r-pick-meta]').textContent = `${e.pick.venue} · ${e.pick.end}까지 ↗`;
+      if (t.pick) {
+        pc.hidden = false; pc.href = t.pick.url;
+        $('[data-r-pick-title]').textContent = t.pick.title;
+        $('[data-r-pick-meta]').textContent = `${t.pick.venue} · ${t.pick.end}까지 ↗`;
       } else pc.hidden = true;
 
-      $('[data-r-friend]').textContent = D.eyes[e.friend].name;
-      $('[data-r-other]').textContent = D.eyes[e.other].name;
-      root.dataset.result = id;
-      root.dataset.picks = ps.join('');
+      $('[data-r-posts-label]').textContent = t.postsOwn ? '우리 미술관에서 이어 보기' : '이번 주 우리 미술관';
+      const ul = $('[data-r-posts]'); ul.innerHTML = '';
+      t.posts.forEach((p) => {
+        const a = el('a') as HTMLAnchorElement; a.href = p.href;
+        const th = el('span', 'pt'); if (p.thumb) th.appendChild(image(p.thumb));
+        const info = el('span', 'pi'); info.append(el('span', 'pg', p.genre), el('b', '', p.title), el('span', 'pa', p.artist));
+        a.append(th, info, el('span', 'go', '→'));
+        const li = el('li'); li.appendChild(a); ul.appendChild(li);
+      });
+      $('[data-r-posts-wrap]').hidden = t.posts.length === 0;
+      root.dataset.result = r.code;
     }
 
-    // 공유 문구
+    const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null; } catch { return null; } };
+    function openType(c: string) {
+      const saved = load();
+      if (!saved) return;
+      root.classList.toggle('peeking', c !== saved.code);
+      renderResult(c === saved.code ? saved : { ...saved, code: c });
+      show('result');
+    }
+    $$('[data-r-mate], [data-r-surprise]').forEach((b) => b.addEventListener('click', () => openType(b.dataset.code!)));
+    $('[data-r-mine]').addEventListener('click', () => { const s = load(); if (s) openType(s.code); });
+
+    // ── 16가지 타입
+    function renderAll() {
+      const ul = $('[data-all-list]'); ul.innerHTML = '';
+      const mine = load()?.code;
+      Object.entries(D.types).forEach(([c, t]) => {
+        const b = el('button', 'ty' + (c === mine ? ' me' : '')) as HTMLButtonElement;
+        b.type = 'button';
+        b.style.setProperty('--c', t.color);
+        const th = el('span', 'ty-img'); th.appendChild(image(t.art.thumb, ''));
+        const tx = el('span', 'ty-t'); tx.append(el('b', '', t.name), el('span', '', t.artist));
+        if (c === mine) tx.appendChild(el('em', '', '나의 타입'));
+        b.append(th, tx);
+        b.addEventListener('click', () => openType(c));
+        const li = el('li'); li.appendChild(b); ul.appendChild(li);
+      });
+    }
+    $('[data-r-all]').addEventListener('click', () => { renderAll(); show('all'); });
+    $('[data-all-back]').addEventListener('click', () => { const s = load(); if (s) openType(s.code); });
+
+    // ── 공유
+    const shareUrl = () => D.types[root.dataset.result!].share;
     const shareText = () => {
-      const e = D.eyes[root.dataset.result!];
-      return `🖼 내 마음이 머무는 그림\n\n나의 시선은 「${e.name}」\n${e.line}\n나와 닮은 그림: ${e.like.title} — ${e.like.artist}\n\n나도 해 보기 👉 ${D.share}`;
+      const t = D.types[root.dataset.result!];
+      return `🖼 내 마음이 머무는 그림\n\n나의 그림 타입은 「${t.name}」\n${t.line}\n어울리는 화가: ${t.artist}\n\n당신은 어떤 그림에 마음이 머무나요?\n해 보고 결과 알려 주세요 👉 ${shareUrl()}`;
     };
 
-    async function copy(text: string, btn: HTMLButtonElement) {
-      try { await navigator.clipboard.writeText(text); } catch {
-        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-      }
-      const t = btn.textContent; btn.textContent = '복사했어요 ✓'; setTimeout(() => (btn.textContent = t), 1800);
-    }
-
-    // 결과 카드 (1080×1350)
-    async function drawCard(withImages: boolean): Promise<Blob> {
-      const id = root.dataset.result!;
-      const e = D.eyes[id];
-      const ps = (root.dataset.picks || '').split('').map(Number);
+    async function drawCard(withImage: boolean): Promise<Blob> {
+      const t = D.types[root.dataset.result!];
+      const code = root.dataset.result!;
       const W = 1080, H = 1350;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const g = c.getContext('2d')!;
       const font = getComputedStyle(document.body).fontFamily;
       g.fillStyle = '#f3f2ee'; g.fillRect(0, 0, W, H);
-      g.fillStyle = '#d8321e'; g.beginPath(); g.arc(96, 110, 9, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#8a8882'; g.font = `600 26px ${font}`; g.fillText('대구 평일 미술관 · 내 마음이 머무는 그림', 120, 119);
-      // 그림 8점
-      const cell = 196, gap = 16, x0 = (W - (cell * 4 + gap * 3)) / 2, y0 = 190;
-      const load = (src: string) => new Promise<HTMLImageElement | null>((res) => {
-        const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
-        im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
-      });
-      for (let i = 0; i < 8; i++) {
-        const x = x0 + (i % 4) * (cell + gap), y = y0 + Math.floor(i / 4) * (cell + gap);
-        g.fillStyle = '#e4e1d9'; g.fillRect(x, y, cell, cell);
-        if (withImages && ps[i] !== undefined) {
-          const im = await load(D.pairs[i].opts[ps[i]].thumb);
-          if (im) {
-            const s = Math.max(cell / im.width, cell / im.height);
-            const w = im.width * s, h = im.height * s;
-            g.save(); g.beginPath(); g.rect(x, y, cell, cell); g.clip();
-            g.drawImage(im, x + (cell - w) / 2, y + (cell - h) / 2, w, h); g.restore();
-          }
+      // 그림 띠
+      const bandH = 640;
+      g.fillStyle = t.color; g.fillRect(0, 0, W, bandH);
+      if (withImage) {
+        const im = await new Promise<HTMLImageElement | null>((res) => {
+          const x = new Image(); x.crossOrigin = 'anonymous'; x.referrerPolicy = 'no-referrer';
+          x.onload = () => res(x); x.onerror = () => res(null); x.src = t.art.src;
+          setTimeout(() => res(null), 8000);
+        });
+        if (im) {
+          const s = Math.min((W - 200) / im.width, (bandH - 140) / im.height);
+          const w = im.width * s, h = im.height * s;
+          g.save(); g.shadowColor = 'rgba(0,0,0,.35)'; g.shadowBlur = 40; g.shadowOffsetY = 18;
+          g.drawImage(im, (W - w) / 2, (bandH - h) / 2 + 10, w, h); g.restore();
         }
       }
+      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 26px ${font}`;
+      g.fillText('대구 평일 미술관 · 내 마음이 머무는 그림', 72, 70);
       // 글
-      let y = y0 + cell * 2 + gap + 120;
-      g.fillStyle = '#8a8882'; g.font = `600 30px ${font}`; g.fillText('나의 시선', 96, y);
-      y += 92; g.fillStyle = '#111110'; g.font = `800 80px ${font}`; g.fillText(e.name, 96, y);
-      const wrap = (t: string, size: number, color: string, lh: number, weight = 500) => {
-        g.font = `${weight} ${size}px ${font}`; g.fillStyle = color;
-        let line = '';
-        for (const ch of t) {
-          if (g.measureText(line + ch).width > W - 192) { y += lh; g.fillText(line, 96, y); line = ch; } else line += ch;
-        }
-        if (line) { y += lh; g.fillText(line, 96, y); }
-      };
-      y += 20; wrap(e.line, 40, '#3b3a37', 58, 600);
-      y += 24; wrap(`나와 닮은 그림 · ${e.like.title} — ${e.like.artist}`, 30, '#8a8882', 44);
-      g.fillStyle = '#111110'; g.fillRect(96, H - 150, W - 192, 2);
-      g.font = `600 28px ${font}`; g.fillStyle = '#3b3a37';
-      g.fillText('나도 해 보기 · 대구 평일 미술관', 96, H - 96);
-      g.fillStyle = '#d8321e'; g.textAlign = 'right'; g.fillText('→', W - 96, H - 96);
+      let y = bandH + 96;
+      g.fillStyle = '#8a8882'; g.font = `600 30px ${font}`; g.fillText('나의 그림 타입', 72, y);
+      y += 100; g.fillStyle = '#111110'; g.font = `800 92px ${font}`; g.fillText(t.name, 68, y);
+      y += 66; g.fillStyle = '#3b3a37'; g.font = `600 38px ${font}`;
+      let line = '';
+      for (const ch of t.line) {
+        if (g.measureText(line + ch).width > W - 144) { g.fillText(line, 72, y); y += 54; line = ch; } else line += ch;
+      }
+      g.fillText(line, 72, y);
+      // 축 칩
+      y += 44; let x = 72;
+      g.font = `700 28px ${font}`;
+      D.axes.forEach((a, i) => {
+        const label = (code[i] === a.a.k ? a.a : a.b).name;
+        const w = g.measureText(label).width + 48;
+        g.strokeStyle = '#111110'; g.lineWidth = 2;
+        g.beginPath(); g.roundRect(x, y, w, 56, 28); g.stroke();
+        g.fillStyle = '#111110'; g.fillText(label, x + 24, y + 38);
+        x += w + 14;
+      });
+      y += 112;
+      g.fillStyle = '#8a8882'; g.font = `500 30px ${font}`;
+      g.fillText(`어울리는 화가 · ${t.artist} 「${t.art.title}」`, 72, y);
+      g.fillStyle = '#111110'; g.fillRect(72, H - 120, W - 144, 2);
+      g.font = `700 30px ${font}`; g.fillStyle = '#111110';
+      g.fillText('당신은 어떤 그림에 마음이 머무나요?', 72, H - 62);
+      g.fillStyle = '#d8321e'; g.textAlign = 'right'; g.fillText('해 보기 →', W - 72, H - 62);
       return new Promise((res, rej) => {
         try { c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'); } catch (err) { rej(err); }
       });
     }
 
-    async function saveCard(btn: HTMLButtonElement) {
-      const t = btn.textContent; btn.textContent = '만드는 중…'; btn.disabled = true;
-      let blob: Blob;
-      try { blob = await drawCard(true); } catch { blob = await drawCard(false); }
-      const file = new File([blob], `내-마음이-머무는-그림.png`, { type: 'image/png' });
-      try {
-        if (navigator.canShare?.({ files: [file] })) {
-          await navigator.share({ files: [file], text: shareText() });
-        } else {
-          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
-          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-        }
-        btn.textContent = '저장했어요 ✓';
-      } catch { btn.textContent = t; }
-      btn.disabled = false;
-      setTimeout(() => (btn.textContent = t), 2000);
+    const sheet = $<HTMLDialogElement>('[data-sheet]');
+    let cardBlob: Blob | null = null;
+    const toast = (m: string) => {
+      const t = $('[data-toast]'); t.textContent = m; t.classList.add('on');
+      setTimeout(() => t.classList.remove('on'), 2600);
+    };
+    const fileName = () => `내-그림-타입-${D.types[root.dataset.result!].name.replaceAll(' ', '-')}.png`;
+    async function openSheet() {
+      cardBlob = null;
+      const imgEl = $<HTMLImageElement>('[data-sheet-img]');
+      imgEl.removeAttribute('src');
+      $('[data-sheet-load]').hidden = false;
+      sheet.showModal();
+      try { cardBlob = await drawCard(true); } catch { cardBlob = await drawCard(false); }
+      imgEl.src = URL.createObjectURL(cardBlob);
+      $('[data-sheet-load]').hidden = true;
+      const f = new File([cardBlob], fileName(), { type: 'image/png' });
+      $('[data-sheet-native]').hidden = !(navigator.canShare?.({ files: [f] }) || navigator.share);
     }
+    async function copyText() {
+      const text = shareText();
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      toast('복사했어요. 채팅방에 붙여 넣어 주세요.');
+      $('[data-sheet-copy]').textContent = '① 복사했어요 ✓';
+    }
+    async function saveImage() {
+      if (!cardBlob) return;
+      const f = new File([cardBlob], fileName(), { type: 'image/png' });
+      // 휴대폰은 공유 창에서 「이미지 저장」을 고를 수 있어요
+      if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) {
+        try { await navigator.share({ files: [f] }); toast('사진첩에 저장하거나 채팅방에 바로 올릴 수 있어요.'); return; } catch { /* 취소 */ return; }
+      }
+      const a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = f.name; a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      toast('결과 카드를 저장했어요.');
+      $('[data-sheet-save]').textContent = '② 저장했어요 ✓';
+    }
+    async function nativeShare() {
+      const text = shareText();
+      try {
+        if (cardBlob) {
+          const f = new File([cardBlob], fileName(), { type: 'image/png' });
+          if (navigator.canShare?.({ files: [f] })) { await navigator.share({ files: [f], text }); return; }
+        }
+        await navigator.share({ text, url: shareUrl() });
+      } catch { /* 취소 */ }
+    }
+    $('[data-r-share]').addEventListener('click', openSheet);
+    $('[data-sheet-x]').addEventListener('click', () => sheet.close());
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) sheet.close(); });
+    sheet.addEventListener('close', () => {
+      $('[data-sheet-copy]').textContent = '① 문구와 링크 복사';
+      $('[data-sheet-save]').textContent = '② 결과 카드 이미지 저장';
+    });
+    $('[data-sheet-copy]').addEventListener('click', copyText);
+    $('[data-sheet-save]').addEventListener('click', saveImage);
+    $('[data-sheet-native]').addEventListener('click', nativeShare);
 
-    // 연결
-    $('[data-eye-start]').addEventListener('click', () => { step = 0; picks = []; renderStep(); show('pick'); });
-    $$('[data-eye-opt]').forEach((b, i) => b.addEventListener('click', () => choose(i)));
-    $('[data-eye-back]').addEventListener('click', () => { if (busy || step === 0) return; step--; renderStep(); });
-    $('[data-r-retry]').addEventListener('click', () => { step = 0; picks = []; renderStep(); show('pick'); });
-    $<HTMLButtonElement>('[data-r-copy]').addEventListener('click', (ev) => copy(shareText(), ev.currentTarget as HTMLButtonElement));
-    $<HTMLButtonElement>('[data-r-save]').addEventListener('click', (ev) => saveCard(ev.currentTarget as HTMLButtonElement));
+    // ── 시작
+    const start = () => { step = 0; answers = []; root.classList.remove('peeking'); chapter(0); };
+    $('[data-eye-start]').addEventListener('click', start);
+    $('[data-r-retry]').addEventListener('click', start);
 
-    // 지난 결과
     try {
-      const last = JSON.parse(localStorage.getItem(KEY) || 'null');
-      if (last?.eye && D.eyes[last.eye]) {
-        const el = $('[data-eye-last]');
-        el.hidden = false;
-        el.innerHTML = `지난번 나의 시선은 <b></b> · <button type="button">다시 보기</button>`;
-        el.querySelector('b')!.textContent = `「${D.eyes[last.eye].name}」`;
-        el.querySelector('button')!.addEventListener('click', () => finish(last));
+      const last = JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null;
+      if (last?.code && D.types[last.code]) {
+        const p = $('[data-eye-last]');
+        p.hidden = false;
+        p.append('지난번 나의 그림 타입은 ', el('b', '', `「${D.types[last.code].name}」`), ' · ');
+        const b = el('button', '', '결과 다시 보기') as HTMLButtonElement; b.type = 'button';
+        b.addEventListener('click', () => openType(last.code));
+        p.appendChild(b);
       }
     } catch { /* */ }
-    preloadStep(0);
+    preload(0);
   }
   init();
   document.addEventListener('astro:page-load', init);
 </script>
 
 <style>
-  .eye { --gutter: clamp(20px, 5vw, 48px); max-width: 960px; margin: 0 auto; padding: 0 var(--gutter) 80px; }
+  .eye { --gutter: clamp(20px, 5vw, 48px); --tc: var(--ink); max-width: 960px; margin: 0 auto; padding: 0 var(--gutter) 80px; }
   .scene { display: none; }
-  .scene.is-on { display: block; animation: fade .7s var(--ease); }
+  .scene.is-on { display: block; animation: fade .6s var(--ease); }
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  .label { word-break: keep-all; }
 
   /* 시작 */
-  .intro { text-align: center; padding-top: clamp(20px, 4vw, 48px); }
-  .trial { display: inline-flex; justify-content: center; margin: 0 0 24px; }
-  .intro-art { width: min(260px, 62vw); margin: 0 auto 28px; aspect-ratio: 4 / 4.5; background: #e4e1d9; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); animation: float 1.6s var(--ease) both; }
-  .intro-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  @keyframes float { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
-  .intro h1 { margin: 0 0 18px; }
-  .intro .lede { margin: 0 auto 14px; max-width: 26em; color: var(--ink-2); line-height: 1.7; }
-  .intro .meta { margin: 0 0 28px; }
-  .cta { background: var(--ink); color: var(--wall); border-radius: 999px; padding: 16px 34px; min-height: 52px; font-size: 16px; font-weight: 700; transition: transform .3s var(--ease), background .3s; }
+  .intro { text-align: center; padding-top: clamp(20px, 4vw, 44px); }
+  .trial { display: inline-flex; justify-content: center; margin: 0 0 28px; }
+  .fan { position: relative; height: clamp(200px, 40vw, 280px); margin: 0 auto 30px; max-width: 420px; }
+  .fan figure { position: absolute; left: 50%; top: 0; width: 46%; aspect-ratio: 4 / 5; margin: 0; background: #e4e1d9; overflow: hidden;
+    box-shadow: 0 24px 50px -24px rgba(0,0,0,.5);
+    animation: deal 1.1s var(--ease) both; animation-delay: calc(var(--i) * 120ms); }
+  .fan figure:nth-child(1) { transform: translateX(-108%) rotate(-7deg) translateY(8%); }
+  .fan figure:nth-child(2) { transform: translateX(-50%); z-index: 2; }
+  .fan figure:nth-child(3) { transform: translateX(8%) rotate(7deg) translateY(8%); }
+  .fan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes deal { from { opacity: 0; translate: 0 24px; } to { opacity: 1; translate: 0 0; } }
+  .intro h1 { margin: 0 0 16px; }
+  .intro .lede { margin: 0 auto 22px; max-width: 26em; color: var(--ink-2); line-height: 1.7; word-break: keep-all; }
+  .meta { list-style: none; display: flex; justify-content: center; gap: 0; margin: 0 auto 30px; padding: 0; max-width: 320px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .meta li { flex: 1; display: flex; flex-direction: column; gap: 2px; padding: 12px 0; }
+  .meta li + li { border-left: 1px solid var(--line); }
+  .meta b { font-size: 20px; letter-spacing: -0.03em; }
+  .meta span { font-size: 12px; color: var(--muted); }
+  .cta { background: var(--ink); color: var(--wall); border-radius: 999px; padding: 16px 34px; min-height: 54px; font-size: 16px; font-weight: 700; transition: transform .3s var(--ease), background .3s; }
   .cta:active { transform: scale(.97); }
   @media (hover: hover) { .cta:hover { background: var(--accent); } }
   .again { margin-top: 22px; font-size: 14px; color: var(--ink-2); }
   .again :global(button) { border-bottom: 1px solid var(--ink); font-weight: 600; }
 
-  /* 고르기 */
-  .pick { padding-top: 12px; }
-  .top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+  /* 장 안내 */
+  .chapter-in { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 62vh; text-align: center; }
+  .ch-n { color: var(--accent); }
+  .ch-name { font-size: clamp(34px, 8vw, 56px); font-weight: 800; letter-spacing: -0.05em; line-height: 1.15; }
+  .ch-intro { white-space: pre-line; color: var(--ink-2); line-height: 1.75; font-size: 16px; margin-top: 6px; }
+  .ch-go { margin-top: 26px; }
+  .ch-bar { width: 120px; height: 2px; background: var(--line); overflow: hidden; }
+  .ch-bar i { display: block; height: 100%; background: var(--ink); transform-origin: left; }
+  .chapter.is-on .ch-bar i { animation: fill 2.6s linear both; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  /* 질문 */
+  .ask { padding-top: 10px; }
+  .top { display: grid; grid-template-columns: 44px 1fr 52px; align-items: center; gap: 10px; }
   .back { width: 44px; height: 44px; font-size: 20px; color: var(--ink-2); }
-  .dots { list-style: none; display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; }
-  .dots li { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: all .4s var(--ease); }
-  .dots li.done { background: var(--ink); }
-  .dots li.now { background: var(--accent); width: 22px; border-radius: 99px; }
+  .prog { list-style: none; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; padding: 0; }
+  .prog li { height: 4px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .prog li i { display: block; height: 100%; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: left; transition: transform .5s var(--ease); }
+  .prog li.now i { background: var(--accent); }
   .count { text-align: right; }
-  .q { font-size: clamp(20px, 4.6vw, 28px); font-weight: 700; letter-spacing: -0.04em; text-align: center; margin: 18px 0 20px; line-height: 1.4; word-break: keep-all; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 3vw, 32px); transition: opacity .35s var(--ease), transform .45s var(--ease); }
-  .pair.enter { opacity: 0; transform: translateY(14px); }
-  .opt { display: flex; flex-direction: column; gap: 12px; text-align: center; transition: opacity .45s var(--ease), transform .45s var(--ease); -webkit-tap-highlight-color: transparent; }
-  .frame { position: relative; display: grid; place-items: center; height: clamp(240px, 52vh, 520px); background: #e9e6df; padding: clamp(10px, 2vw, 18px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); overflow: hidden; transition: box-shadow .4s var(--ease); }
-  .frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
-  .opt.loaded .frame::after { display: none; }
+  .where { text-align: center; margin: 22px 0 0; color: var(--accent); }
+  .q { white-space: pre-line; font-size: clamp(21px, 4.8vw, 30px); font-weight: 700; letter-spacing: -0.045em; text-align: center; margin: 10px 0 6px; line-height: 1.42; word-break: keep-all; }
+  .sub { text-align: center; font-size: 13px; color: var(--muted); margin: 0 0 18px; min-height: 1em; }
+  .stage { margin-top: 14px; transition: opacity .35s var(--ease), transform .45s var(--ease); }
+  .stage.enter { opacity: 0; transform: translateY(12px); }
+
+  .opts { display: grid; gap: 10px; max-width: 560px; margin: 0 auto; }
+  .opt { position: relative; display: flex; align-items: center; gap: 14px; width: 100%; text-align: left; -webkit-tap-highlight-color: transparent;
+    transition: opacity .4s var(--ease), transform .4s var(--ease), background .25s, color .25s, border-color .25s; }
+  /* 글 보기 */
+  .k-text .opt, .k-titled .opt { border: 1px solid var(--line); background: #faf9f6; padding: 16px 18px; min-height: 62px; border-radius: 14px; font-size: 16px; line-height: 1.45; word-break: keep-all; }
+  .onum { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); border: 1px solid var(--line); }
+  @media (hover: hover) { .k-text .opt:hover, .k-titled .opt:hover, .k-palette .opt:hover { border-color: var(--ink); } }
+  .opt.was { border-color: var(--ink); }
+  .chosen .opt.picked { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  .chosen .opt.picked .onum { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .chosen .opt:not(.picked) { opacity: .32; }
+
+  /* 그림 보기 */
+  .k-art .opts, .k-crop .opts { max-width: none; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2.4vw, 24px); }
+  .k-art .opt, .k-crop .opt { flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+  .frame { --fp: clamp(10px, 2vw, 16px); position: relative; display: block; height: clamp(220px, 46vh, 480px); background: #e9e6df; overflow: hidden; transition: box-shadow .35s var(--ease); }
+  .n-4 .frame { height: clamp(150px, 26vh, 300px); }
+  .frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.5) 50%, transparent 80%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; pointer-events: none; }
+  .frame.loaded::after { display: none; }
   @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
-  .frame img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 16px 34px -18px rgba(0,0,0,.55); opacity: 0; transition: opacity .6s var(--ease); }
-  .opt.loaded .frame img { opacity: 1; }
-  @media (hover: hover) { .opt:hover .frame { box-shadow: inset 0 0 0 2px var(--ink); } }
-  .cap { display: flex; flex-direction: column; gap: 2px; min-height: 42px; opacity: 0; transform: translateY(-4px); transition: all .45s var(--ease); font-size: 13px; color: var(--ink-2); }
-  .cap b { font-size: 15px; color: var(--ink); }
-  .pair.chosen .opt:not(.picked) { opacity: .28; transform: scale(.97); }
-  .pair.chosen .opt.picked { transform: translateY(-4px); }
-  .pair.chosen .opt.picked .frame { box-shadow: inset 0 0 0 3px var(--accent); }
-  .pair.chosen .cap { opacity: 1; transform: none; }
-  .hint { text-align: center; margin-top: 4px; }
+  .frame img { position: absolute; left: var(--fp); top: var(--fp); width: calc(100% - var(--fp) * 2); height: calc(100% - var(--fp) * 2); object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0,0,0,.3)); opacity: 0; transition: opacity .6s var(--ease); }
+  .frame.loaded img { opacity: 1; }
+  .frame::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; transition: box-shadow .3s var(--ease); }
+  @media (hover: hover) { .k-art .opt:hover .frame::before, .k-crop .opt:hover .frame::before { box-shadow: inset 0 0 0 2px var(--ink); } }
+  .chosen .opt.picked .frame::before { box-shadow: inset 0 0 0 4px var(--accent); }
+  .k-art .chosen .opt.picked, .k-crop .chosen .opt.picked { background: none; color: inherit; }
+  .k-art.chosen .opt.picked, .k-crop.chosen .opt.picked { background: none; color: inherit; }
+  .cap { display: flex; flex-direction: column; gap: 2px; min-height: 40px; font-size: 12.5px; color: var(--ink-2); opacity: 0; transform: translateY(-4px); transition: all .45s var(--ease); word-break: keep-all; }
+  .cap b { font-size: 14.5px; color: var(--ink); }
+  .chosen .cap { opacity: 1; transform: none; }
+  /* 그림 조각 */
+  .frame.is-crop { --fp: 0px; }
+  .frame.is-crop img { object-fit: cover; filter: none; transform: scale(var(--z)); transition: opacity .6s var(--ease), transform 1.3s var(--ease); }
+  .chosen .frame.is-crop img { transform: scale(1); }
+  /* 제목 붙이기 */
+  .hero { margin: 0 auto 16px; max-width: 560px; text-align: center; }
+  .hero .frame { height: clamp(200px, 34vh, 380px); }
+  .reveal { font-size: 13.5px; color: var(--accent); font-weight: 600; min-height: 1.6em; margin-top: 8px; opacity: 0; transition: opacity .5s var(--ease); word-break: keep-all; }
+  .chosen .reveal { opacity: 1; }
+  .k-titled .opt { min-height: 54px; padding: 13px 16px; }
+  /* 색 조합 */
+  .k-palette .opts { grid-template-columns: 1fr 1fr; max-width: 560px; }
+  .k-palette .opt { flex-direction: column; align-items: stretch; gap: 0; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: #faf9f6; }
+  .swatch { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; height: clamp(110px, 18vh, 160px); }
+  .swatch i { display: block; }
+  .k-palette .otext { padding: 12px 14px; font-size: 15px; font-weight: 600; }
+  .k-palette .chosen .opt.picked, .k-palette.chosen .opt.picked { outline: 3px solid var(--accent); outline-offset: -3px; }
+
   @media (max-width: 640px) {
-    .pair { grid-template-columns: 1fr; gap: 10px; }
-    .opt { flex-direction: row; align-items: center; text-align: left; gap: 12px; }
-    .frame { flex: 1; height: 30vh; min-height: 190px; }
-    .cap { position: absolute; left: 0; right: 0; bottom: 0; }
-    .opt { position: relative; }
-    .cap { background: linear-gradient(transparent, rgba(17,17,16,.78)); color: #e7e4dc; padding: 26px 14px 10px; text-align: left; }
-    .cap b { color: #fff; }
-    .hint { display: none; }
+    .k-art.n-2 .opts, .k-crop .opts { grid-template-columns: 1fr; }
+    .k-art.n-2 .frame { height: 28vh; min-height: 180px; }
+    .k-crop .frame { height: 26vh; min-height: 170px; }
+    .k-art.n-2 .cap, .k-crop .cap { position: absolute; left: 0; right: 0; bottom: 0; background: linear-gradient(transparent, rgba(17,17,16,.8)); color: #e7e4dc; padding: 26px 14px 10px; text-align: left; min-height: 0; }
+    .k-art.n-2 .cap b, .k-crop .cap b { color: #fff; }
+    .n-4 .frame { --fp: 8px; height: 23vh; min-height: 150px; }
+    .n-4 .cap { font-size: 11.5px; min-height: 34px; }
+    .n-4 .cap b { font-size: 13px; }
   }
 
-  /* 작은 전시 */
-  .show { text-align: center; padding-top: 16px; }
-  .show-t { font-size: 15px; color: var(--ink-2); margin: 8px 0 20px; }
-  .wall { list-style: none; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 520px; background: #e9e6df; }
-  .wall li { aspect-ratio: 1; background: #ddd9d0; overflow: hidden; opacity: 0; transform: translateY(10px) scale(.96); animation: hang .6s var(--ease) forwards; animation-delay: var(--d); box-shadow: 0 8px 16px -10px rgba(0,0,0,.5); }
-  .wall li :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  /* 정리 중 */
+  .wait { text-align: center; padding-top: 18vh; }
+  .wait-t { font-size: 20px; font-weight: 700; letter-spacing: -0.03em; margin: 10px 0 26px; }
+  .strip { list-style: none; display: flex; justify-content: center; gap: 8px; padding: 0; margin: 0; }
+  .strip li { width: 52px; height: 66px; background: #e4e1d9; overflow: hidden; opacity: 0; transform: translateY(10px); animation: hang .6s var(--ease) forwards; animation-delay: var(--d); box-shadow: 0 8px 16px -10px rgba(0,0,0,.5); }
+  .strip li :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
   @keyframes hang { to { opacity: 1; transform: none; } }
 
   /* 결과 */
-  .res { max-width: 640px; margin: 48px auto 0; opacity: 0; transform: translateY(16px); transition: all .9s var(--ease); }
-  .res.is-on { opacity: 1; transform: none; }
-  .name { font-size: clamp(30px, 7vw, 48px); font-weight: 800; letter-spacing: -0.05em; margin: 8px 0 10px; line-height: 1.2; word-break: keep-all; }
-  .line { font-size: 18px; font-weight: 600; color: var(--ink); margin: 0 0 12px; word-break: keep-all; }
-  .body { color: var(--ink-2); line-height: 1.75; margin: 0 0 28px; word-break: keep-all; }
-  .bars { display: grid; gap: 8px; margin: 0 0 36px; }
-  .bars :global(.bar) { display: grid; grid-template-columns: 11em 1fr 3em; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; color: var(--muted); }
-  .bars :global(.bar i) { height: 6px; background: var(--line); border-radius: 99px; position: relative; overflow: hidden; }
-  .bars :global(.bar i::after) { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--muted); border-radius: 99px; }
-  .bars :global(.bar.me) { color: var(--ink); font-weight: 700; }
-  .bars :global(.bar.me i::after) { background: var(--accent); }
-  .bars :global(.bar em) { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
-  .like { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; margin: 0 0 36px; }
-  .like .frame { height: 190px; padding: 10px; }
-  .like .frame img { opacity: 1; }
-  .like figcaption { display: flex; flex-direction: column; gap: 4px; }
-  .like b { font-size: 19px; letter-spacing: -0.03em; }
-  .like .by { font-size: 14px; color: var(--muted); }
-  .like .note { font-size: 14px; color: var(--ink-2); line-height: 1.65; margin-top: 6px; word-break: keep-all; }
-  .block { margin: 0 0 28px; }
-  .posts { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--ink); }
-  .posts :global(a) { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .result { max-width: 680px; margin: 0 auto; }
+  .r-hero { text-align: center; padding-top: 18px; }
+  .r-name { font-size: clamp(36px, 9vw, 60px); font-weight: 800; letter-spacing: -0.055em; margin: 10px 0 8px; line-height: 1.1; word-break: keep-all; }
+  .r-line { font-size: 17px; font-weight: 600; color: var(--ink-2); margin: 0 0 16px; word-break: keep-all; }
+  .r-code { list-style: none; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 24px; }
+  .r-code li { border: 1px solid var(--ink); border-radius: 99px; padding: 5px 13px; font-size: 13px; font-weight: 700; }
+  .r-art { margin: 0 calc(var(--gutter) * -1); background: var(--tc); padding: clamp(24px, 6vw, 48px) var(--gutter) 18px; }
+  .r-frame { position: relative; display: block; height: clamp(260px, 52vh, 460px); }
+  .r-frame img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 22px 24px rgba(0,0,0,.4)); }
+  .r-art figcaption { color: rgba(255,255,255,.85); font-size: 13px; margin-top: 14px; word-break: keep-all; }
+  .r-body { padding-top: 8px; }
+  .r-sec { padding: 28px 0; border-bottom: 1px solid var(--line); }
+  .r-sec h3 { margin: 0 0 12px; }
+  .r-text { font-size: 16px; line-height: 1.8; color: var(--ink); margin: 0; word-break: keep-all; }
+  .axes { display: grid; gap: 20px; }
+  .ax-top { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; align-items: baseline; font-size: 14px; color: var(--muted); }
+  .ax-a { font-weight: 600; } .ax-b { text-align: right; font-weight: 600; }
+  .ax-n { font-size: 11px; letter-spacing: .04em; }
+  .mine-a .ax-a, .mine-b .ax-b { color: var(--ink); font-weight: 800; }
+  .ax-bar { position: relative; height: 8px; background: var(--line); border-radius: 99px; margin: 8px 0 6px; overflow: hidden; }
+  .ax-bar i { position: absolute; top: 0; bottom: 0; border-radius: 99px; background: var(--tc); }
+  .mine-a .ax-bar i { left: 0; width: var(--pa); }
+  .mine-b .ax-bar i { right: 0; width: calc(100% - var(--pa)); }
+  .ax-d { margin: 0; font-size: 13px; color: var(--ink-2); }
+  .mine-b .ax-d { text-align: right; }
+  .r-artist { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 8px; }
+  .r-note { font-size: 14px; color: var(--ink-2); line-height: 1.7; margin: 12px 0 0; padding-left: 12px; border-left: 2px solid var(--tc); word-break: keep-all; }
+  .also { margin-top: 22px; display: grid; gap: 10px; }
+  .also .label { margin: 0; }
+  .also-i { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; background: #faf9f6; border: 1px solid var(--line); border-radius: 12px; }
+  .also-i b { font-size: 15px; }
+  .also-i span { font-size: 13px; color: var(--ink-2); word-break: keep-all; }
+  .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0; }
+  .tags li { background: var(--ink); color: var(--wall); border-radius: 99px; padding: 7px 14px; font-size: 14px; font-weight: 600; }
+  .tip p { margin: 0; font-size: 16px; line-height: 1.75; word-break: keep-all; }
+  .rel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .rel button { display: flex; flex-direction: column; gap: 4px; text-align: left; border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: #faf9f6; }
+  .rel b { font-size: 16px; word-break: keep-all; }
+  .rel em { font-style: normal; font-size: 12.5px; color: var(--ink-2); line-height: 1.55; word-break: keep-all; }
+  @media (hover: hover) { .rel button:hover { border-color: var(--ink); } }
+  .pick-card { display: flex; flex-direction: column; gap: 4px; background: var(--ink); color: var(--wall); padding: 20px 22px; margin: 28px 0 0; border-radius: 14px; }
+  .pick-card[hidden] { display: none; }
+  .pick-card .label { color: #a9a69e; }
+  .pick-card b { font-size: 18px; letter-spacing: -0.03em; word-break: keep-all; }
+  .pick-card span:last-child { font-size: 13px; color: #c9c6be; }
+  .posts { list-style: none; margin: 0; padding: 0; }
+  .posts :global(a) { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 10px 0; }
+  .posts :global(li + li a) { border-top: 1px solid var(--line); }
   .posts :global(.pt) { width: 56px; height: 56px; background: #e4e1d9; overflow: hidden; }
   .posts :global(.pt img) { width: 100%; height: 100%; object-fit: cover; }
   .posts :global(.pi) { display: flex; flex-direction: column; }
   .posts :global(.pg) { font-size: 12px; color: var(--muted); }
   .posts :global(.pa) { font-size: 13px; color: var(--ink-2); }
   .posts :global(.go) { color: var(--muted); }
-  .pick-card { display: flex; flex-direction: column; gap: 4px; background: var(--ink); color: var(--wall); padding: 20px 22px; margin: 0 0 28px; }
-  .pick-card[hidden] { display: none; }
-  .pick-card .label { color: #a9a69e; }
-  .pick-card b { font-size: 18px; letter-spacing: -0.03em; }
-  .pick-card span:last-child { font-size: 13px; color: #c9c6be; }
-  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 32px; }
-  .pairs div { border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
-  .pairs b { font-size: 15px; word-break: keep-all; }
-  .actions { display: flex; flex-direction: column; gap: 10px; }
-  .actions .cta { width: 100%; }
-  .ghost { border: 1px solid var(--ink); border-radius: 999px; min-height: 52px; font-weight: 700; font-size: 15px; }
+  .share { text-align: center; padding: 40px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .share-t { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; margin: 0; }
+  .share-s { font-size: 14px; color: var(--ink-2); margin: 0 0 12px; }
+  .share .cta { width: 100%; max-width: 420px; }
   .text { min-height: 44px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
-  .fine { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
-  @media (max-width: 640px) {
-    .like { grid-template-columns: 110px 1fr; }
-    .like .frame { height: 140px; }
-    .bars :global(.bar) { grid-template-columns: 9.6em 1fr 2.6em; }
-  }
+  .fine { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; }
+  .peekbar { display: none; }
+  .eye.peeking .peekbar { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 0 calc(var(--gutter) * -1); padding: 10px var(--gutter); background: var(--accent); color: #fff; font-size: 13px; font-weight: 600; }
+  .peekbar button { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; min-height: 32px; }
+  .eye.peeking .share, .eye.peeking .fine, .eye.peeking .axes-sec { display: none; }
+
+  /* 16가지 타입 */
+  .all { padding-top: 12px; }
+  .back-txt { font-size: 14px; color: var(--ink-2); min-height: 44px; }
+  .all-t { font-size: 28px; font-weight: 800; letter-spacing: -0.04em; margin: 8px 0 18px; }
+  .all-list { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; padding: 0; margin: 0; }
+  @media (min-width: 720px) { .all-list { grid-template-columns: repeat(4, 1fr); } }
+  .ty { display: flex; flex-direction: column; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #faf9f6; }
+  .ty.me { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+  .ty-img { display: block; height: 96px; background: var(--c); overflow: hidden; }
+  .ty-img :global(img) { width: 100%; height: 100%; object-fit: cover; opacity: .92; }
+  .ty-t { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px 12px; }
+  .ty-t b { font-size: 15px; letter-spacing: -0.03em; word-break: keep-all; }
+  .ty-t span { font-size: 12px; color: var(--muted); }
+  .ty-t em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent); }
+
+  /* 공유 시트 */
+  .sheet { border: 0; padding: 0; margin: auto auto 0; width: 100%; max-width: 520px; max-height: 92vh; background: var(--wall); border-radius: 20px 20px 0 0; }
+  @media (min-width: 640px) { .sheet { margin: auto; border-radius: 20px; } }
+  .sheet::backdrop { background: rgba(17,17,16,.55); }
+  .sheet[open] { animation: up .45s var(--ease); }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+  .sheet-in { position: relative; padding: 22px 20px 26px; display: flex; flex-direction: column; gap: 14px; }
+  .sheet-x { position: absolute; right: 10px; top: 8px; width: 44px; height: 44px; font-size: 26px; color: var(--muted); }
+  .sheet-card { position: relative; align-self: center; width: min(62%, 260px); aspect-ratio: 4 / 5; background: #e4e1d9; box-shadow: 0 18px 40px -20px rgba(0,0,0,.5); }
+  .sheet-card img { width: 100%; height: 100%; display: block; }
+  .sheet-load { position: absolute; inset: 0; display: grid; place-items: center; font-size: 13px; color: var(--muted); }
+  .sheet-load[hidden] { display: none; }
+  .sheet-btns { display: flex; flex-direction: column; gap: 8px; }
+  .ghost { border: 1px solid var(--ink); border-radius: 999px; min-height: 52px; font-weight: 700; font-size: 15px; }
+  .ghost[hidden] { display: none; }
+  .sheet-hint { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; text-align: center; word-break: keep-all; }
+  .toast { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 10px); background: var(--ink); color: var(--wall); font-size: 13px; padding: 10px 16px; border-radius: 99px; opacity: 0; pointer-events: none; transition: all .35s var(--ease); white-space: nowrap; }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
   @media (prefers-reduced-motion: reduce) {
-    .scene.is-on, .intro-art, .wall li { animation: none; opacity: 1; transform: none; }
-    .res { transition: none; }
+    .scene.is-on, .fan figure, .strip li, .sheet[open] { animation: none; opacity: 1; }
+    .frame.is-crop img { transition: opacity .3s; }
   }
 </style>

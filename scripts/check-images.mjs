@@ -56,7 +56,7 @@ for (const f of readdirSync(dir).filter((f) => f.endsWith('.md')).sort()) {
 // 그림 취향 테스트(src/data/eye.ts)의 그림도 열리는지 확인해요.
 {
   const src = readFileSync(join(root, 'src/data/eye.ts'), 'utf8');
-  const files = [...new Set([...src.matchAll(/file: '((?:[^'\\]|\\.)+)'/g)].map((m) => m[1].replace(/\\'/g, "'")))];
+  const files = [...new Set([...src.matchAll(/file: (?:'((?:[^'\\]|\\.)+)'|"([^"]+)")/g)].map((m) => (m[1] ?? m[2]).replace(/\\'/g, "'")))];
   for (const file of files) {
     const u = `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(file.replaceAll(' ', '_'))}?width=960`;
     const r = await probe(u);

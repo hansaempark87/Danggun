@@ -1,8 +1,0 @@
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Vincent_van_Gogh_-_Starry_Night_-_Google_Art_Project.jpg?width=1600
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Pieter_Bruegel_the_Elder_-_Children%E2%80%99s_Games_-_Google_Art_Project.jpg?width=1600
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/J.M.W._Turner_%E2%80%93_Snow_Storm_-_Steam-Boat_off_a_Harbour's_Mouth.jpg?width=1600
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Garden_delights.jpg?width=1600
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Caspar_David_Friedrich_-_Wanderer_above_the_sea_of_fog.jpg?width=960
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Vilhelm_Hammershoi_-_Interieur_mit_Rueckenansicht_einer_Frau_-_1903-1904_-_Randers_Kunstmuseum.jpg?width=960
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Danwon_Seodang.jpg?width=960
-dl:https://commons.wikimedia.org/wiki/Special:FilePath/Claude_Monet_-_Water_Lilies_-_Google_Art_Project_(462013).jpg?width=960
