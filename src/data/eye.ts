@@ -40,7 +40,7 @@ const FP = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
 export const img = (file: string, w = 960) => `${FP}${encodeURIComponent(file.replaceAll(' ', '_'))}?width=${w}`;
 
 // 자주 쓰는 그림
-export const A = {
+const A = {
   monet: { file: 'Claude Monet - Water Lilies - Google Art Project (462013).jpg', title: '수련', artist: '클로드 모네', year: '연작, 1897–1926' },
   jeongseonGeumgang: { file: 'Geumgangjeondo.jpg', title: '금강전도', artist: '겸재 정선', year: '1734' },
   jeongseonInwang: { file: 'Inwangjesaekdo.jpg', title: '인왕제색도', artist: '겸재 정선', year: '1751' },
