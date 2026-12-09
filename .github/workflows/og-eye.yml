@@ -21,12 +21,10 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm i --no-save --ignore-scripts playwright@1.49.1 && npx playwright install --with-deps chromium
       - run: node --experimental-strip-types scripts/og-eye.mjs
-        env:
-          CROP_PREVIEW: '1'
       - name: Commit if changed
         if: always()
         run: |
-          git add public/og/eye .github/preview 2>/dev/null || true
+          git add public/og/eye
           git diff --cached --quiet && { echo "변경 없음"; exit 0; }
           git config user.name "weekdayart-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
