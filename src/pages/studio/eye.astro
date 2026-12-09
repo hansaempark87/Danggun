@@ -1,0 +1,514 @@
+---
+// 모임장 시범: 「내 마음이 머무는 그림」 그림 취향 테스트.
+import Base from '../../layouts/Base.astro';
+import { PAIRS, EYES, EYE_ORDER, img } from '../../data/eye';
+import { PICKS } from '../../data/picks';
+import { getCollection } from 'astro:content';
+import { todayKST, ymd } from '../../lib/posts';
+import { url } from '../../lib/url';
+import { SITE } from '../../data/site';
+
+const today = todayKST();
+const posts = new Map(
+  (await getCollection('posts', (p) => !p.data.draft && ymd(p.data.date) <= today)).map((p) => [p.id, p]),
+);
+const picks = PICKS.filter((p) => p.end >= today);
+
+const data = {
+  pairs: PAIRS.map((p) => ({
+    q: p.q,
+    opts: [p.a, p.b].map((a) => ({ src: img(a.file, 960), thumb: img(a.file, 330), title: a.title, artist: a.artist, year: a.year, main: a.main, sub: a.sub ?? null })),
+  })),
+  eyes: Object.fromEntries(
+    EYE_ORDER.map((id) => {
+      const e = EYES[id];
+      const pick = picks.find((p) => p.eyes?.includes(id)) ?? picks[0];
+      return [id, {
+        name: e.name, line: e.line, body: e.body, friend: e.friend, other: e.other,
+        like: { src: img(e.like.art.file, 960), title: e.like.art.title, artist: e.like.art.artist, year: e.like.art.year, note: e.like.note },
+        posts: e.posts.map((pid) => posts.get(pid)).filter(Boolean).slice(0, 3).map((p) => ({
+          href: url(`/works/${p!.id}/`), title: p!.data.title, artist: p!.data.artist ?? '', genre: p!.data.genre,
+          thumb: p!.data.image ? p!.data.image.src.replace(/width=\d+/, 'width=330') : '',
+        })),
+        pick: pick ? { title: pick.title, venue: pick.venue, end: pick.end.replaceAll('-', '.'), url: pick.url } : null,
+      }];
+    }),
+  ),
+  order: EYE_ORDER,
+  share: `${SITE.url}/studio/eye/`,
+};
+const intro = img(PAIRS[3].a.file, 960);
+---
+<Base title="내 마음이 머무는 그림" noindex>
+  <div class="eye" data-eye>
+    <script type="application/json" data-eye-data set:html={JSON.stringify(data)} />
+
+    <!-- 시작 -->
+    <section class="scene intro is-on" data-scene="intro">
+      <p class="trial label"><span class="dot"></span>모임장 시범 · 아직 모임원에게는 보이지 않아요</p>
+      <figure class="intro-art"><img src={intro} alt="" referrerpolicy="no-referrer" /></figure>
+      <h1 class="display">내 마음이<br />머무는 그림</h1>
+      <p class="lede">두 그림 중 끌리는 쪽을 골라 주세요.<br />정답은 없어요. 첫눈에 마음이 가는 쪽이면 돼요.</p>
+      <p class="meta label">그림 8쌍 · 2분</p>
+      <button type="button" class="cta" data-eye-start>시작하기</button>
+      <p class="again" data-eye-last hidden></p>
+    </section>
+
+    <!-- 고르기 -->
+    <section class="scene pick" data-scene="pick" aria-live="polite">
+      <div class="top">
+        <button type="button" class="back" data-eye-back aria-label="이전 질문으로">←</button>
+        <ol class="dots" data-eye-dots aria-hidden="true">{PAIRS.map(() => <li />)}</ol>
+        <span class="count label" data-eye-count></span>
+      </div>
+      <h2 class="q" data-eye-q></h2>
+      <div class="pair" data-eye-pair>
+        {[0, 1].map((i) => (
+          <button type="button" class="opt" data-eye-opt={i}>
+            <span class="frame"><img alt="" referrerpolicy="no-referrer" data-eye-img /></span>
+            <span class="cap"><b data-eye-title></b><span data-eye-by></span></span>
+          </button>
+        ))}
+      </div>
+      <p class="hint label">그림을 눌러 골라요</p>
+    </section>
+
+    <!-- 작은 전시 + 결과 -->
+    <section class="scene result" data-scene="result">
+      <div class="show">
+        <p class="label"><span class="dot"></span>나만의 작은 전시</p>
+        <p class="show-t">당신이 고른 그림 8점이에요</p>
+        <ol class="wall" data-eye-wall></ol>
+      </div>
+
+      <div class="res" data-eye-res>
+        <p class="label">나의 시선</p>
+        <h2 class="name" data-r-name></h2>
+        <p class="line" data-r-line></p>
+        <p class="body" data-r-body></p>
+
+        <div class="bars" data-r-bars></div>
+
+        <figure class="like">
+          <span class="frame"><img alt="" referrerpolicy="no-referrer" data-r-like-img /></span>
+          <figcaption>
+            <span class="label">나와 닮은 그림</span>
+            <b data-r-like-title></b>
+            <span class="by" data-r-like-by></span>
+            <span class="note" data-r-like-note></span>
+          </figcaption>
+        </figure>
+
+        <div class="block" data-r-posts-wrap>
+          <p class="label">우리 미술관에서 이어 보기</p>
+          <ul class="posts" data-r-posts></ul>
+        </div>
+
+        <a class="pick-card" data-r-pick target="_blank" rel="noopener" hidden>
+          <span class="label">지금 대구에서 만나요</span>
+          <b data-r-pick-title></b>
+          <span data-r-pick-meta></span>
+        </a>
+
+        <div class="pairs">
+          <div><span class="label">잘 맞는 시선</span><b data-r-friend></b></div>
+          <div><span class="label">나와 다른 시선</span><b data-r-other></b></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="cta" data-r-save>결과 카드 저장</button>
+          <button type="button" class="ghost" data-r-copy>채팅방 문구 복사</button>
+          <button type="button" class="text" data-r-retry>처음부터 다시</button>
+        </div>
+        <p class="fine">재미로 보는 테스트예요. 결과는 이 기기에만 저장돼요.</p>
+      </div>
+    </section>
+  </div>
+</Base>
+
+<script>
+  type Opt = { src: string; thumb: string; title: string; artist: string; year: string; main: string; sub: string | null };
+  type EyeD = {
+    name: string; line: string; body: string; friend: string; other: string;
+    like: { src: string; title: string; artist: string; year: string; note: string };
+    posts: { href: string; title: string; artist: string; genre: string; thumb: string }[];
+    pick: { title: string; venue: string; end: string; url: string } | null;
+  };
+  type Data = { pairs: { q: string; opts: Opt[] }[]; eyes: Record<string, EyeD>; order: string[]; share: string };
+
+  const KEY = 'weekdayart:eye';
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-eye]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const D: Data = JSON.parse(root.querySelector('[data-eye-data]')!.textContent || '{}');
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s as any)! as T;
+    const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
+    const N = D.pairs.length;
+    let step = 0;
+    let picks: number[] = [];
+    let busy = false;
+
+    // 그림 미리 받아 두기
+    const cache = new Map<string, HTMLImageElement>();
+    const preload = (src: string) => {
+      if (cache.has(src)) return;
+      const im = new Image(); im.referrerPolicy = 'no-referrer'; im.decoding = 'async'; im.src = src; cache.set(src, im);
+    };
+    const preloadStep = (i: number) => D.pairs[i]?.opts.forEach((o) => preload(o.src));
+
+    const show = (name: string) => {
+      $$('[data-scene]').forEach((s) => s.classList.toggle('is-on', s.dataset.scene === name));
+      window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+    };
+
+    function renderStep() {
+      const p = D.pairs[step];
+      $('[data-eye-q]').textContent = p.q;
+      $('[data-eye-count]').textContent = `${step + 1} / ${N}`;
+      $$('[data-eye-dots] li').forEach((li, i) => { li.classList.toggle('done', i < step); li.classList.toggle('now', i === step); });
+      $<HTMLButtonElement>('[data-eye-back]').style.visibility = step > 0 ? 'visible' : 'hidden';
+      const pair = $('[data-eye-pair]');
+      pair.classList.remove('chosen');
+      pair.classList.add('enter');
+      requestAnimationFrame(() => requestAnimationFrame(() => pair.classList.remove('enter')));
+      $$('[data-eye-opt]').forEach((btn, i) => {
+        const o = p.opts[i];
+        btn.classList.remove('picked', 'loaded');
+        const im = btn.querySelector<HTMLImageElement>('[data-eye-img]')!;
+        im.onload = () => btn.classList.add('loaded');
+        im.src = o.src;
+        if (im.complete && im.naturalWidth) btn.classList.add('loaded');
+        im.alt = `${o.title}, ${o.artist}`;
+        btn.querySelector('[data-eye-title]')!.textContent = o.title;
+        btn.querySelector('[data-eye-by]')!.textContent = `${o.artist}, ${o.year}`;
+      });
+      preloadStep(step + 1);
+      busy = false;
+    }
+
+    function choose(i: number) {
+      if (busy) return;
+      busy = true;
+      picks[step] = i;
+      const pair = $('[data-eye-pair]');
+      pair.classList.add('chosen');
+      $$('[data-eye-opt]')[i].classList.add('picked');
+      navigator.vibrate?.(8);
+      setTimeout(() => {
+        step++;
+        if (step < N) renderStep(); else finish();
+      }, 950);
+    }
+
+    function score(ps: number[]) {
+      const s: Record<string, number> = Object.fromEntries(D.order.map((k) => [k, 0]));
+      let last = D.order[0];
+      ps.forEach((c, i) => {
+        const o = D.pairs[i].opts[c];
+        s[o.main] += 2; if (o.sub) s[o.sub] += 1;
+        last = o.main;
+      });
+      const max = Math.max(...Object.values(s));
+      const top = D.order.filter((k) => s[k] === max);
+      return { scores: s, eye: top.includes(last) ? last : top[0] };
+    }
+
+    function finish(saved?: { eye: string; scores: Record<string, number>; picks: number[] }) {
+      const r = saved ?? { ...score(picks), picks };
+      if (!saved) {
+        try { localStorage.setItem(KEY, JSON.stringify({ ...r, at: Date.now() })); } catch { /* */ }
+      }
+      renderResult(r.eye, r.scores, r.picks);
+      show('result');
+    }
+
+    function renderResult(id: string, scores: Record<string, number>, ps: number[]) {
+      const e = D.eyes[id];
+      // 작은 전시
+      const wall = $('[data-eye-wall]');
+      wall.innerHTML = '';
+      ps.forEach((c, i) => {
+        const o = D.pairs[i].opts[c];
+        const li = document.createElement('li');
+        li.style.setProperty('--d', `${i * 90}ms`);
+        li.innerHTML = `<img alt="" referrerpolicy="no-referrer">`;
+        const im = li.querySelector('img')!; im.src = o.thumb; im.alt = o.title;
+        wall.appendChild(li);
+      });
+      const res = $('[data-eye-res]');
+      res.classList.remove('is-on');
+      setTimeout(() => res.classList.add('is-on'), 1100);
+
+      $('[data-r-name]').textContent = e.name;
+      $('[data-r-line]').textContent = e.line;
+      $('[data-r-body]').textContent = e.body;
+      const total = Object.values(scores).reduce((a, b) => a + b, 0) || 1;
+      $('[data-r-bars]').innerHTML = D.order.map((k) => {
+        const pct = Math.round((scores[k] / total) * 100);
+        return `<div class="bar${k === id ? ' me' : ''}"><span>${D.eyes[k].name.replace(' 눈', '')}</span><i style="--w:${pct}%"></i><em>${pct}%</em></div>`;
+      }).join('');
+      const likeImg = $<HTMLImageElement>('[data-r-like-img]');
+      likeImg.src = e.like.src; likeImg.alt = e.like.title;
+      $('[data-r-like-title]').textContent = e.like.title;
+      $('[data-r-like-by]').textContent = `${e.like.artist}, ${e.like.year}`;
+      $('[data-r-like-note]').textContent = e.like.note;
+
+      const ul = $('[data-r-posts]');
+      ul.innerHTML = '';
+      e.posts.forEach((p) => {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = p.href;
+        a.innerHTML = `<span class="pt">${p.thumb ? '<img alt="" referrerpolicy="no-referrer">' : ''}</span><span class="pi"><span class="pg"></span><b></b><span class="pa"></span></span><span class="go">→</span>`;
+        if (p.thumb) a.querySelector('img')!.src = p.thumb;
+        a.querySelector('.pg')!.textContent = p.genre;
+        a.querySelector('b')!.textContent = p.title;
+        a.querySelector('.pa')!.textContent = p.artist;
+        li.appendChild(a); ul.appendChild(li);
+      });
+      $('[data-r-posts-wrap]').hidden = e.posts.length === 0;
+
+      const pc = $<HTMLAnchorElement>('[data-r-pick]');
+      if (e.pick) {
+        pc.hidden = false; pc.href = e.pick.url;
+        $('[data-r-pick-title]').textContent = e.pick.title;
+        $('[data-r-pick-meta]').textContent = `${e.pick.venue} · ${e.pick.end}까지 ↗`;
+      } else pc.hidden = true;
+
+      $('[data-r-friend]').textContent = D.eyes[e.friend].name;
+      $('[data-r-other]').textContent = D.eyes[e.other].name;
+      root.dataset.result = id;
+      root.dataset.picks = ps.join('');
+    }
+
+    // 공유 문구
+    const shareText = () => {
+      const e = D.eyes[root.dataset.result!];
+      return `🖼 내 마음이 머무는 그림\n\n나의 시선은 「${e.name}」\n${e.line}\n나와 닮은 그림: ${e.like.title} — ${e.like.artist}\n\n나도 해 보기 👉 ${D.share}`;
+    };
+
+    async function copy(text: string, btn: HTMLButtonElement) {
+      try { await navigator.clipboard.writeText(text); } catch {
+        const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      }
+      const t = btn.textContent; btn.textContent = '복사했어요 ✓'; setTimeout(() => (btn.textContent = t), 1800);
+    }
+
+    // 결과 카드 (1080×1350)
+    async function drawCard(withImages: boolean): Promise<Blob> {
+      const id = root.dataset.result!;
+      const e = D.eyes[id];
+      const ps = (root.dataset.picks || '').split('').map(Number);
+      const W = 1080, H = 1350;
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const g = c.getContext('2d')!;
+      const font = getComputedStyle(document.body).fontFamily;
+      g.fillStyle = '#f3f2ee'; g.fillRect(0, 0, W, H);
+      g.fillStyle = '#d8321e'; g.beginPath(); g.arc(96, 110, 9, 0, Math.PI * 2); g.fill();
+      g.fillStyle = '#8a8882'; g.font = `600 26px ${font}`; g.fillText('대구 평일 미술관 · 내 마음이 머무는 그림', 120, 119);
+      // 그림 8점
+      const cell = 196, gap = 16, x0 = (W - (cell * 4 + gap * 3)) / 2, y0 = 190;
+      const load = (src: string) => new Promise<HTMLImageElement | null>((res) => {
+        const im = new Image(); im.crossOrigin = 'anonymous'; im.referrerPolicy = 'no-referrer';
+        im.onload = () => res(im); im.onerror = () => res(null); im.src = src;
+      });
+      for (let i = 0; i < 8; i++) {
+        const x = x0 + (i % 4) * (cell + gap), y = y0 + Math.floor(i / 4) * (cell + gap);
+        g.fillStyle = '#e4e1d9'; g.fillRect(x, y, cell, cell);
+        if (withImages && ps[i] !== undefined) {
+          const im = await load(D.pairs[i].opts[ps[i]].thumb);
+          if (im) {
+            const s = Math.max(cell / im.width, cell / im.height);
+            const w = im.width * s, h = im.height * s;
+            g.save(); g.beginPath(); g.rect(x, y, cell, cell); g.clip();
+            g.drawImage(im, x + (cell - w) / 2, y + (cell - h) / 2, w, h); g.restore();
+          }
+        }
+      }
+      // 글
+      let y = y0 + cell * 2 + gap + 120;
+      g.fillStyle = '#8a8882'; g.font = `600 30px ${font}`; g.fillText('나의 시선', 96, y);
+      y += 92; g.fillStyle = '#111110'; g.font = `800 80px ${font}`; g.fillText(e.name, 96, y);
+      const wrap = (t: string, size: number, color: string, lh: number, weight = 500) => {
+        g.font = `${weight} ${size}px ${font}`; g.fillStyle = color;
+        let line = '';
+        for (const ch of t) {
+          if (g.measureText(line + ch).width > W - 192) { y += lh; g.fillText(line, 96, y); line = ch; } else line += ch;
+        }
+        if (line) { y += lh; g.fillText(line, 96, y); }
+      };
+      y += 20; wrap(e.line, 40, '#3b3a37', 58, 600);
+      y += 24; wrap(`나와 닮은 그림 · ${e.like.title} — ${e.like.artist}`, 30, '#8a8882', 44);
+      g.fillStyle = '#111110'; g.fillRect(96, H - 150, W - 192, 2);
+      g.font = `600 28px ${font}`; g.fillStyle = '#3b3a37';
+      g.fillText('나도 해 보기 · 대구 평일 미술관', 96, H - 96);
+      g.fillStyle = '#d8321e'; g.textAlign = 'right'; g.fillText('→', W - 96, H - 96);
+      return new Promise((res, rej) => {
+        try { c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'); } catch (err) { rej(err); }
+      });
+    }
+
+    async function saveCard(btn: HTMLButtonElement) {
+      const t = btn.textContent; btn.textContent = '만드는 중…'; btn.disabled = true;
+      let blob: Blob;
+      try { blob = await drawCard(true); } catch { blob = await drawCard(false); }
+      const file = new File([blob], `내-마음이-머무는-그림.png`, { type: 'image/png' });
+      try {
+        if (navigator.canShare?.({ files: [file] })) {
+          await navigator.share({ files: [file], text: shareText() });
+        } else {
+          const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+        }
+        btn.textContent = '저장했어요 ✓';
+      } catch { btn.textContent = t; }
+      btn.disabled = false;
+      setTimeout(() => (btn.textContent = t), 2000);
+    }
+
+    // 연결
+    $('[data-eye-start]').addEventListener('click', () => { step = 0; picks = []; renderStep(); show('pick'); });
+    $$('[data-eye-opt]').forEach((b, i) => b.addEventListener('click', () => choose(i)));
+    $('[data-eye-back]').addEventListener('click', () => { if (busy || step === 0) return; step--; renderStep(); });
+    $('[data-r-retry]').addEventListener('click', () => { step = 0; picks = []; renderStep(); show('pick'); });
+    $<HTMLButtonElement>('[data-r-copy]').addEventListener('click', (ev) => copy(shareText(), ev.currentTarget as HTMLButtonElement));
+    $<HTMLButtonElement>('[data-r-save]').addEventListener('click', (ev) => saveCard(ev.currentTarget as HTMLButtonElement));
+
+    // 지난 결과
+    try {
+      const last = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (last?.eye && D.eyes[last.eye]) {
+        const el = $('[data-eye-last]');
+        el.hidden = false;
+        el.innerHTML = `지난번 나의 시선은 <b></b> · <button type="button">다시 보기</button>`;
+        el.querySelector('b')!.textContent = `「${D.eyes[last.eye].name}」`;
+        el.querySelector('button')!.addEventListener('click', () => finish(last));
+      }
+    } catch { /* */ }
+    preloadStep(0);
+  }
+  init();
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  .eye { --gutter: clamp(20px, 5vw, 48px); max-width: 960px; margin: 0 auto; padding: 0 var(--gutter) 80px; }
+  .scene { display: none; }
+  .scene.is-on { display: block; animation: fade .7s var(--ease); }
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* 시작 */
+  .intro { text-align: center; padding-top: clamp(20px, 4vw, 48px); }
+  .trial { display: inline-flex; justify-content: center; margin: 0 0 24px; }
+  .intro-art { width: min(260px, 62vw); margin: 0 auto 28px; aspect-ratio: 4 / 4.5; background: #e4e1d9; box-shadow: 0 30px 60px -30px rgba(0,0,0,.45); animation: float 1.6s var(--ease) both; }
+  .intro-art img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes float { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: none; } }
+  .intro h1 { margin: 0 0 18px; }
+  .intro .lede { margin: 0 auto 14px; max-width: 26em; color: var(--ink-2); line-height: 1.7; }
+  .intro .meta { margin: 0 0 28px; }
+  .cta { background: var(--ink); color: var(--wall); border-radius: 999px; padding: 16px 34px; min-height: 52px; font-size: 16px; font-weight: 700; transition: transform .3s var(--ease), background .3s; }
+  .cta:active { transform: scale(.97); }
+  @media (hover: hover) { .cta:hover { background: var(--accent); } }
+  .again { margin-top: 22px; font-size: 14px; color: var(--ink-2); }
+  .again :global(button) { border-bottom: 1px solid var(--ink); font-weight: 600; }
+
+  /* 고르기 */
+  .pick { padding-top: 12px; }
+  .top { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; gap: 8px; }
+  .back { width: 44px; height: 44px; font-size: 20px; color: var(--ink-2); }
+  .dots { list-style: none; display: flex; justify-content: center; gap: 8px; margin: 0; padding: 0; }
+  .dots li { width: 8px; height: 8px; border-radius: 50%; background: var(--line); transition: all .4s var(--ease); }
+  .dots li.done { background: var(--ink); }
+  .dots li.now { background: var(--accent); width: 22px; border-radius: 99px; }
+  .count { text-align: right; }
+  .q { font-size: clamp(20px, 4.6vw, 28px); font-weight: 700; letter-spacing: -0.04em; text-align: center; margin: 18px 0 20px; line-height: 1.4; word-break: keep-all; }
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(14px, 3vw, 32px); transition: opacity .35s var(--ease), transform .45s var(--ease); }
+  .pair.enter { opacity: 0; transform: translateY(14px); }
+  .opt { display: flex; flex-direction: column; gap: 12px; text-align: center; transition: opacity .45s var(--ease), transform .45s var(--ease); -webkit-tap-highlight-color: transparent; }
+  .frame { position: relative; display: grid; place-items: center; height: clamp(240px, 52vh, 520px); background: #e9e6df; padding: clamp(10px, 2vw, 18px); box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); overflow: hidden; transition: box-shadow .4s var(--ease); }
+  .frame::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 20%, rgba(255,255,255,.45) 50%, transparent 80%); background-size: 220% 100%; animation: shimmer 1.4s linear infinite; }
+  .opt.loaded .frame::after { display: none; }
+  @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -120% 0; } }
+  .frame img { max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 16px 34px -18px rgba(0,0,0,.55); opacity: 0; transition: opacity .6s var(--ease); }
+  .opt.loaded .frame img { opacity: 1; }
+  @media (hover: hover) { .opt:hover .frame { box-shadow: inset 0 0 0 2px var(--ink); } }
+  .cap { display: flex; flex-direction: column; gap: 2px; min-height: 42px; opacity: 0; transform: translateY(-4px); transition: all .45s var(--ease); font-size: 13px; color: var(--ink-2); }
+  .cap b { font-size: 15px; color: var(--ink); }
+  .pair.chosen .opt:not(.picked) { opacity: .28; transform: scale(.97); }
+  .pair.chosen .opt.picked { transform: translateY(-4px); }
+  .pair.chosen .opt.picked .frame { box-shadow: inset 0 0 0 3px var(--accent); }
+  .pair.chosen .cap { opacity: 1; transform: none; }
+  .hint { text-align: center; margin-top: 4px; }
+  @media (max-width: 640px) {
+    .pair { grid-template-columns: 1fr; gap: 10px; }
+    .opt { flex-direction: row; align-items: center; text-align: left; gap: 12px; }
+    .frame { flex: 1; height: 30vh; min-height: 190px; }
+    .cap { position: absolute; left: 0; right: 0; bottom: 0; }
+    .opt { position: relative; }
+    .cap { background: linear-gradient(transparent, rgba(17,17,16,.78)); color: #e7e4dc; padding: 26px 14px 10px; text-align: left; }
+    .cap b { color: #fff; }
+    .hint { display: none; }
+  }
+
+  /* 작은 전시 */
+  .show { text-align: center; padding-top: 16px; }
+  .show-t { font-size: 15px; color: var(--ink-2); margin: 8px 0 20px; }
+  .wall { list-style: none; margin: 0 auto; padding: 18px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 520px; background: #e9e6df; }
+  .wall li { aspect-ratio: 1; background: #ddd9d0; overflow: hidden; opacity: 0; transform: translateY(10px) scale(.96); animation: hang .6s var(--ease) forwards; animation-delay: var(--d); box-shadow: 0 8px 16px -10px rgba(0,0,0,.5); }
+  .wall li :global(img) { width: 100%; height: 100%; object-fit: cover; display: block; }
+  @keyframes hang { to { opacity: 1; transform: none; } }
+
+  /* 결과 */
+  .res { max-width: 640px; margin: 48px auto 0; opacity: 0; transform: translateY(16px); transition: all .9s var(--ease); }
+  .res.is-on { opacity: 1; transform: none; }
+  .name { font-size: clamp(30px, 7vw, 48px); font-weight: 800; letter-spacing: -0.05em; margin: 8px 0 10px; line-height: 1.2; word-break: keep-all; }
+  .line { font-size: 18px; font-weight: 600; color: var(--ink); margin: 0 0 12px; word-break: keep-all; }
+  .body { color: var(--ink-2); line-height: 1.75; margin: 0 0 28px; word-break: keep-all; }
+  .bars { display: grid; gap: 8px; margin: 0 0 36px; }
+  .bars :global(.bar) { display: grid; grid-template-columns: 11em 1fr 3em; align-items: center; gap: 10px; font-size: 13px; white-space: nowrap; color: var(--muted); }
+  .bars :global(.bar i) { height: 6px; background: var(--line); border-radius: 99px; position: relative; overflow: hidden; }
+  .bars :global(.bar i::after) { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--muted); border-radius: 99px; }
+  .bars :global(.bar.me) { color: var(--ink); font-weight: 700; }
+  .bars :global(.bar.me i::after) { background: var(--accent); }
+  .bars :global(.bar em) { font-style: normal; text-align: right; font-variant-numeric: tabular-nums; }
+  .like { display: grid; grid-template-columns: 150px 1fr; gap: 18px; align-items: center; margin: 0 0 36px; }
+  .like .frame { height: 190px; padding: 10px; }
+  .like .frame img { opacity: 1; }
+  .like figcaption { display: flex; flex-direction: column; gap: 4px; }
+  .like b { font-size: 19px; letter-spacing: -0.03em; }
+  .like .by { font-size: 14px; color: var(--muted); }
+  .like .note { font-size: 14px; color: var(--ink-2); line-height: 1.65; margin-top: 6px; word-break: keep-all; }
+  .block { margin: 0 0 28px; }
+  .posts { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--ink); }
+  .posts :global(a) { display: grid; grid-template-columns: 56px 1fr auto; gap: 14px; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .posts :global(.pt) { width: 56px; height: 56px; background: #e4e1d9; overflow: hidden; }
+  .posts :global(.pt img) { width: 100%; height: 100%; object-fit: cover; }
+  .posts :global(.pi) { display: flex; flex-direction: column; }
+  .posts :global(.pg) { font-size: 12px; color: var(--muted); }
+  .posts :global(.pa) { font-size: 13px; color: var(--ink-2); }
+  .posts :global(.go) { color: var(--muted); }
+  .pick-card { display: flex; flex-direction: column; gap: 4px; background: var(--ink); color: var(--wall); padding: 20px 22px; margin: 0 0 28px; }
+  .pick-card[hidden] { display: none; }
+  .pick-card .label { color: #a9a69e; }
+  .pick-card b { font-size: 18px; letter-spacing: -0.03em; }
+  .pick-card span:last-child { font-size: 13px; color: #c9c6be; }
+  .pairs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 32px; }
+  .pairs div { border: 1px solid var(--line); padding: 14px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .pairs b { font-size: 15px; word-break: keep-all; }
+  .actions { display: flex; flex-direction: column; gap: 10px; }
+  .actions .cta { width: 100%; }
+  .ghost { border: 1px solid var(--ink); border-radius: 999px; min-height: 52px; font-weight: 700; font-size: 15px; }
+  .text { min-height: 44px; font-size: 14px; color: var(--muted); text-decoration: underline; text-underline-offset: 4px; }
+  .fine { text-align: center; font-size: 12px; color: var(--muted); margin-top: 18px; }
+  @media (max-width: 640px) {
+    .like { grid-template-columns: 110px 1fr; }
+    .like .frame { height: 140px; }
+    .bars :global(.bar) { grid-template-columns: 9.6em 1fr 2.6em; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .scene.is-on, .intro-art, .wall li { animation: none; opacity: 1; transform: none; }
+    .res { transition: none; }
+  }
+</style>

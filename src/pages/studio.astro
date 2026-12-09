@@ -21,6 +21,12 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
     <h1 class="h2">당근 채팅방에 올릴 글</h1>
     <p class="note">이 페이지는 메뉴에 없고 검색에도 나오지 않아요. 주소를 모임원에게 공유하지 마세요.</p>
 
+    <a class="trial-link" href={url('/studio/eye/')}>
+      <span class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</span>
+      <b>내 마음이 머무는 그림</b>
+      <span>그림 취향 테스트 해 보기 →</span>
+    </a>
+
     {upcoming.length === 0 && <p class="note">예약된 글이 없어요.</p>}
     {upcoming.map((p) => (
       <article class:list={['item', { today: ymd(p.data.date) === today }]}>
@@ -56,6 +62,9 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
   .item.today { border-top: 3px solid var(--accent); }
   h2 { font-size: 20px; letter-spacing: -0.03em; margin: 6px 0 0; }
   .pv { display: inline-block; margin-top: 6px; font-size: 14px; font-weight: 600; border-bottom: 1px solid var(--ink); }
+  .trial-link { display: flex; flex-direction: column; gap: 4px; border: 2px dashed var(--accent); padding: 18px 20px; margin: 0 0 32px; }
+  .trial-link b { font-size: 18px; }
+  .trial-link span:last-child { font-size: 14px; font-weight: 600; }
   .past { margin-top: 40px; border-top: 1px solid var(--ink); padding-top: 16px; }
   .past summary { cursor: pointer; font-weight: 600; padding: 8px 0; }
 </style>
