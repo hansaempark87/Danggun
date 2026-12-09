@@ -23,8 +23,8 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
 
     <a class="trial-link" href={url('/studio/eye/')}>
       <span class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</span>
-      <b>내 마음이 머무는 그림</b>
-      <span>16문항 그림 타입 테스트 해 보기 →</span>
+      <b>나와 맞는 화가 찾기</b>
+      <span>질문 9개 + 그림 월드컵으로 나와 닮은 화가 찾기 →</span>
     </a>
 
     {upcoming.length === 0 && <p class="note">예약된 글이 없어요.</p>}

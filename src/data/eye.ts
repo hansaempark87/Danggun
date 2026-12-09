@@ -1,6 +1,6 @@
-// 「내 마음이 머무는 그림」 — 미술관을 한 바퀴 도는 16문항 그림 취향 테스트(재미용).
+// 「나와 맞는 화가 찾기」 — 성향 질문 9개 + 이름을 가린 그림 월드컵(8강·4강·결승 7번) = 16번 고르기.
+// 화가 16명은 축 4개 × 2 조합(코드 예: FCPD)마다 한 명씩이에요. 성향 일치도 + 월드컵 선택으로 화가별 일치도를 내요.
 // 그림은 모두 저작권이 끝난 작품, Wikimedia Commons 이미지예요. (check-images 가 `file:` 을 모두 열어 봐요)
-// 축 4개 × 2 = 16가지 타입. 타입 코드는 축 글자 4개를 이어 붙여요(예: FCPD).
 
 export type Letter = 'F' | 'R' | 'C' | 'H' | 'P' | 'I' | 'D' | 'E';
 
@@ -32,10 +32,8 @@ export type Q = {
 };
 
 export const CHAPTERS = [
-  { n: 1, name: '로비', intro: '미술관에 막 도착했어요.\n표를 끊고 로비에 들어서요.' },
-  { n: 2, name: '전시실', intro: '이제 그림을 만나러 가요.\n첫 번째 전시실이에요.' },
-  { n: 3, name: '그림 앞에서', intro: '마음에 드는 그림 앞에 멈춰 섰어요.\n조금 더 가까이 볼까요?' },
-  { n: 4, name: '기념품샵과 출구', intro: '관람이 거의 끝났어요.\n나가기 전에 기념품샵에 들러요.' },
+  { n: 1, name: '나는 어떤 사람', len: 9, intro: '먼저 미술관에서의 나를 알아볼게요.\n정답은 없어요. 떠오르는 대로 골라 주세요.' },
+  { n: 2, name: '그림 월드컵', len: 7, intro: '이름을 가린 그림 8점이 기다려요.\n더 끌리는 쪽을 골라 마지막 한 점을 남겨 주세요.' },
 ];
 
 const FP = 'https://commons.wikimedia.org/wiki/Special:FilePath/';
@@ -65,10 +63,21 @@ const A = {
   wave: { file: 'Tsunami by hokusai 19th century.jpg', title: '가나가와 해변의 높은 파도 아래', artist: '가쓰시카 호쿠사이', year: '1831 무렵' },
   hammershoi: { file: 'Vilhelm Hammershoi - Interieur mit Rueckenansicht einer Frau - 1903-1904 - Randers Kunstmuseum.jpg', title: '등을 보인 여인이 있는 실내', artist: '빌헬름 함메르쇠이', year: '1903–1904' },
   wanderer: { file: 'Caspar David Friedrich - Wanderer above the sea of fog.jpg', title: '안개 바다 위의 방랑자', artist: '카스파르 다비트 프리드리히', year: '1818 무렵' },
+  impression: { file: 'Monet - Impression, Sunrise.jpg', title: '인상, 해돋이', artist: '클로드 모네', year: '1872' },
+  surprised: { file: 'Henri Rousseau - Surprise!.jpg', title: '놀람! (열대 폭풍 속의 호랑이)', artist: '앙리 루소', year: '1891' },
+  adele: { file: 'Gustav Klimt, 1907, Adele Bloch-Bauer I, Neue Galerie New York.jpg', title: '아델레 블로흐바우어의 초상 I', artist: '구스타프 클림트', year: '1907' },
+  sisters: { file: 'Pierre-Auguste Renoir - Two Sisters (On the Terrace) - Google Art Project.jpg', title: '두 자매 (테라스에서)', artist: '오귀스트 르누아르', year: '1881' },
+  temeraire: { file: 'Turner - The Fighting Temeraire.jpg', title: '전함 테메레르', artist: 'J. M. W. 터너', year: '1839' },
+  comp7: { file: 'Composition VII - Wassily Kandinsky, GAC.jpg', title: '구성 VII', artist: '바실리 칸딘스키', year: '1913' },
+  pearl: { file: 'Meisje met de parel.jpg', title: '진주 귀걸이를 한 소녀', artist: '요하네스 페르메이르', year: '1665 무렵' },
+  ssireum: { file: 'Danwon Ssireum.jpg', title: '씨름', artist: '단원 김홍도', year: '18세기 후반' },
+  broadway: { file: 'Piet Mondrian, 1942 - Broadway Boogie Woogie.jpg', title: '브로드웨이 부기우기', artist: '피에트 몬드리안', year: '1942–1943' },
+  bacchus: { file: 'Bacchus-Caravaggio (1598).jpg', title: '바쿠스', artist: '카라바조', year: '1590년대 후반' },
+  fools: { file: 'La Nef des fous - Jérôme Bosch - Musée du Louvre Peintures RF 2218.jpg', title: '바보들의 배', artist: '히에로니무스 보스', year: '1500 무렵' },
 } satisfies Record<string, Art>;
 
+// 1부 · 나는 어떤 사람 (9개). 2부 그림 월드컵은 화면에서 성향에 맞춰 8점을 골라 만들어요.
 export const QUESTIONS: Q[] = [
-  // 1장 · 로비
   {
     kind: 'text',
     q: '미술관 문을 열고 들어섰어요.\n제일 먼저 하는 일은?',
@@ -77,16 +86,6 @@ export const QUESTIONS: Q[] = [
       { t: '끌리는 방으로 그냥 걸어가요', p: ['F', 'D'] },
       { t: '오늘의 대표작 하나만 확인해요', p: ['R', 'D'] },
       { t: '일단 한 바퀴 돌며 분위기를 봐요', p: ['F', 'E'] },
-    ],
-  },
-  {
-    kind: 'text',
-    q: '안내 데스크에서 오디오 가이드를 권해요.',
-    opts: [
-      { t: '당연히 빌려요', p: ['R'] },
-      { t: '궁금한 작품만 골라 들을래요', p: ['R', 'D'] },
-      { t: '괜찮아요, 제 눈으로 볼게요', p: ['F'] },
-      { t: '빌려 놓고 결국 안 들어요', p: ['F', 'E'] },
     ],
   },
   {
@@ -109,35 +108,6 @@ export const QUESTIONS: Q[] = [
       { t: '절반은 카페와 정원에서 보낼래요', p: ['F', 'C'] },
     ],
   },
-  // 2장 · 전시실
-  {
-    kind: 'art',
-    q: '두 방의 문이 열려 있어요.\n어느 방으로 들어갈까요?',
-    opts: [
-      { art: A.hammershoi, p: ['C', 'D'] },
-      { art: A.wedding, p: ['H', 'E'] },
-    ],
-  },
-  {
-    kind: 'art',
-    q: '이 중 한 점을 집 거실에 걸 수 있대요.',
-    opts: [
-      { art: A.monet, p: ['F', 'C'] },
-      { art: A.rousseau, p: ['I', 'C'] },
-      { art: A.wave, p: ['H', 'P'] },
-      { art: A.klimt, p: ['I', 'F'] },
-    ],
-  },
-  {
-    kind: 'art',
-    q: '그림 속에서 하룻밤 묵을 수 있다면?',
-    opts: [
-      { art: A.jeongseonInwang, p: ['C', 'P'] },
-      { art: A.bosch, p: ['I', 'H'] },
-      { art: A.renoir, p: ['H', 'P'] },
-      { art: A.vermeer, p: ['C', 'D'] },
-    ],
-  },
   {
     kind: 'text',
     q: '한 그림 앞에 선 지 3분이 지났어요.\n지금 당신은?',
@@ -146,25 +116,6 @@ export const QUESTIONS: Q[] = [
       { t: '그림 속 사람들 사이를 추리하는 중이에요', p: ['R', 'D'] },
       { t: '벌써 다음 그림 앞이에요', p: ['E', 'H'] },
       { t: '앞 벤치에 앉아 멍하니 있어요', p: ['C', 'F'] },
-    ],
-  },
-  // 3장 · 그림 앞에서
-  {
-    kind: 'crop',
-    q: '어느 그림의 전체가 더 궁금해요?',
-    sub: '그림의 한 부분만 크게 보여 드려요',
-    opts: [
-      { art: A.starry, crop: { x: 30, y: 35, z: 3.5 }, p: ['F', 'H'] },
-      { art: A.games, crop: { x: 55, y: 62, z: 4 }, p: ['R', 'P'] },
-    ],
-  },
-  {
-    kind: 'crop',
-    q: '이번에는요?',
-    sub: '이번에도 그림의 한 부분이에요',
-    opts: [
-      { art: A.turner, crop: { x: 52, y: 42, z: 2.4 }, p: ['F', 'P'] },
-      { art: A.bosch, crop: { x: 88, y: 40, z: 5 }, p: ['R', 'I'] },
     ],
   },
   {
@@ -191,7 +142,6 @@ export const QUESTIONS: Q[] = [
       { t: '「그 말 들으라고 그린 걸지도」', p: ['I', 'R'] },
     ],
   },
-  // 4장 · 기념품샵과 출구
   {
     kind: 'palette',
     q: '엽서를 딱 한 장만 산다면?',
@@ -201,16 +151,6 @@ export const QUESTIONS: Q[] = [
       { t: '금박과 진홍', colors: ['#c9a227', '#8c1c13', '#e3c565', '#3b1f1a'], p: ['H', 'I'] },
       { t: '먹과 여백', colors: ['#f2efe6', '#d9d4c7', '#5b5750', '#1d1c1a'], p: ['C', 'R'] },
       { t: '선명한 원색', colors: ['#d8321e', '#1f4e9c', '#f2c230', '#111110'], p: ['H', 'E'] },
-    ],
-  },
-  {
-    kind: 'text',
-    q: '하나 더 산다면?',
-    opts: [
-      { t: '두꺼운 전시 도록', p: ['R', 'D'] },
-      { t: '명화 1000조각 퍼즐', p: ['D', 'P'] },
-      { t: '여러 그림이 담긴 마그넷 세트', p: ['E', 'H'] },
-      { t: '작은 액자에 담긴 그림 한 장', p: ['F', 'C'] },
     ],
   },
   {
@@ -522,6 +462,149 @@ export const TYPES: Record<string, TypeInfo> = {
     tip: '그림에서 「이상한 것 세 개 찾기」를 해 보세요. 세 개가 금방 열 개가 돼요.',
     posts: ['2026-12-18', '2026-12-07'],
     color: '#4d6b3a',
+  },
+};
+
+// 화가 정보(타입 코드별). 대표작 works[0]는 결과 화면 맨 위, works[cup]은 그림 월드컵에 나와요.
+export type ArtistInfo = {
+  id: string; // 공유 링크 주소
+  years: string;
+  from: string;
+  life: string; // 이런 사람이었어요(확인된 사실만)
+  keywords: string[];
+  works: Art[];
+  notes: string[]; // works 와 같은 순서
+  cup: number;
+};
+
+export const ARTIST: Record<string, ArtistInfo> = {
+  FCPD: {
+    id: 'monet', years: '1840–1926', from: '프랑스',
+    life: '어릴 적 르아브르 바닷가에서 캐리커처를 그려 팔며 자랐어요. 「인상, 해돋이」가 ‘인상주의’라는 이름의 시작이 됐고, 말년에는 지베르니 집 정원의 연못을 가꾸며 수련을 그렸어요.',
+    keywords: ['#빛', '#끈기', '#정원'],
+    works: [A.impression, A.monet],
+    notes: ['르아브르 항구의 아침 풍경이에요. 이 그림의 제목에서 ‘인상주의’라는 이름이 나왔어요.', '지베르니 정원의 연못을 그린 연작이에요. 모네는 말년까지 이 연못을 200점 넘게 그렸어요.'],
+    cup: 1,
+  },
+  FCPE: {
+    id: 'jeongseon', years: '1676–1759', from: '조선',
+    life: '조선 후기 화가예요. 중국 그림을 본떠 그리던 관습에서 벗어나 우리 땅의 실제 경치를 그리는 진경산수화를 완성했어요. 금강산과 한양 곳곳을 직접 다니며 그렸어요.',
+    keywords: ['#여행', '#우리땅', '#진경산수'],
+    works: [A.jeongseonGeumgang, A.jeongseonInwang],
+    notes: ['금강산 1만 2천 봉을 한 화면에 담은 국보예요. 하늘에서 내려다보듯 산 전체가 한눈에 들어와요.', '비 갠 뒤 안개가 피어오르는 인왕산이에요. 정선이 일흔이 넘어 그린 국보예요.'],
+    cup: 1,
+  },
+  FCID: {
+    id: 'rousseau', years: '1844–1910', from: '프랑스',
+    life: '파리 세관에서 일해 ‘세관원’이라는 별명이 붙었어요. 미술 교육을 받지 않고 독학으로 그렸고, 정글에 가 보지 않은 채 식물원과 책을 보며 정글을 그렸어요. 피카소 같은 젊은 화가들이 그를 아꼈어요.',
+    keywords: ['#독학', '#상상', '#꿈'],
+    works: [A.rousseau, A.surprised],
+    notes: ['달빛 아래 잠든 사람 곁에 사자가 다가와요. 무섭기보다 이상하게 평화로운 장면이에요.', '폭풍우 치는 정글 속 호랑이. 루소가 처음으로 그린 정글 그림이에요.'],
+    cup: 1,
+  },
+  FCIE: {
+    id: 'klimt', years: '1862–1918', from: '오스트리아',
+    life: '금세공사의 아들로 태어나 빈에서 활동했어요. 빈 분리파를 이끌며 새로운 미술을 열었고, 금박을 아낌없이 쓴 ‘황금 시기’의 그림들로 사랑받아요.',
+    keywords: ['#금빛', '#장식', '#사랑'],
+    works: [A.klimt, A.adele],
+    notes: ['금박으로 뒤덮인 연인의 포옹. 빈 벨베데레 궁전에서 가장 사랑받는 그림이에요.', '금빛 무늬에 둘러싸인 초상화예요. ‘황금의 여인’이라는 이름으로도 불려요.'],
+    cup: 1,
+  },
+  FHPD: {
+    id: 'gogh', years: '1853–1890', from: '네덜란드',
+    life: '화상, 교사, 전도사를 거쳐 스물일곱 살에 화가의 길을 택했어요. 10년 남짓한 동안 2,000점이 넘는 작품을 남겼고, 동생 테오와 주고받은 편지가 지금도 남아 그의 마음을 전해 줘요.',
+    keywords: ['#열정', '#노랑', '#편지'],
+    works: [A.sunflowers, A.starry],
+    notes: ['친구 고갱을 맞이하려고 방을 꾸미며 그린 해바라기예요. 노란색 하나로 이렇게 많은 색을 썼어요.', '아를의 론강 위로 별빛과 가스등 불빛이 반짝여요. 유명한 「별이 빛나는 밤」보다 한 해 앞서 그렸어요.'],
+    cup: 1,
+  },
+  FHPE: {
+    id: 'renoir', years: '1841–1919', from: '프랑스',
+    life: '십 대에 도자기 공장에서 그릇에 그림을 그리는 일로 시작했어요. 모네와 함께 인상주의를 이끌었고, 관절염으로 손이 불편해진 말년까지 그림을 놓지 않았어요.',
+    keywords: ['#행복', '#사람들', '#햇살'],
+    works: [A.renoir, A.sisters],
+    notes: ['파리 몽마르트르의 야외 무도회. 나뭇잎 사이로 떨어지는 햇살까지 춤추는 것 같아요.', '센강 변 샤투의 레스토랑 테라스에서 그렸어요. 꽃과 털실 바구니까지 화사해요.'],
+    cup: 1,
+  },
+  FHID: {
+    id: 'turner', years: '1775–1851', from: '영국',
+    life: '런던에서 이발사의 아들로 태어나 열네 살에 왕립 아카데미 미술학교에 들어갔어요. 빛과 대기, 폭풍을 그린 풍경으로 ‘빛의 화가’라 불리며 인상주의보다 앞서 새로운 길을 열었어요.',
+    keywords: ['#폭풍', '#바다', '#빛'],
+    works: [A.temeraire, A.turner],
+    notes: ['트라팔가르 해전에서 싸운 늙은 전함이 해체되러 끌려가는 마지막 길이에요. 지는 해가 함께 저물어요.', '눈보라 속 증기선이 휘몰아치는 바람에 휩쓸려요. 형태보다 소용돌이가 먼저 보이는 그림이에요.'],
+    cup: 1,
+  },
+  FHIE: {
+    id: 'kandinsky', years: '1866–1944', from: '러시아',
+    life: '모스크바에서 법학을 공부하고 가르치다 서른 살에 그림을 시작했어요. 색에서 소리를 느꼈다고 하고, 추상화를 처음 연 화가 중 한 사람으로 꼽혀요.',
+    keywords: ['#음악', '#색', '#추상'],
+    works: [A.kandinsky, A.comp7],
+    notes: ['원, 삼각형, 선이 악기처럼 어울려요. 바우하우스에서 가르치던 시절의 대표작이에요.', '수많은 습작을 거쳐 완성한 대작이에요. 색과 선이 폭발하듯 화면을 채워요.'],
+    cup: 1,
+  },
+  RCPD: {
+    id: 'vermeer', years: '1632–1675', from: '네덜란드',
+    life: '평생 고향 델프트에서 살았어요. 남은 작품이 30여 점뿐이고 생애도 거의 알려지지 않아 ‘델프트의 스핑크스’라고도 불려요.',
+    keywords: ['#고요', '#창가의빛', '#수수께끼'],
+    works: [A.pearl, A.vermeer],
+    notes: ['커다란 진주와 돌아보는 눈빛. 실제 인물을 그린 초상이 아니라 상상의 얼굴을 그린 그림으로 알려져 있어요.', '우유가 떨어지는 소리까지 들릴 것 같은 고요한 부엌. 빵 위에 찍힌 작은 빛의 점들을 찾아보세요.'],
+    cup: 1,
+  },
+  RCPE: {
+    id: 'kimhongdo', years: '1745–1806 무렵', from: '조선',
+    life: '조선 정조 때 나라의 그림을 맡은 도화서 화원이었어요. 임금의 초상(어진)을 그리는 일에도 참여했고, 서당과 씨름처럼 백성의 하루를 그린 풍속화로 사랑받아요.',
+    keywords: ['#일상', '#유머', '#사람'],
+    works: [A.seodang, A.ssireum],
+    notes: ['훈장님께 혼나 우는 아이와 킥킥대는 친구들. 아이들 표정 하나하나에 이야기가 있어요.', '둥글게 둘러앉은 구경꾼 한가운데서 씨름이 한창이에요. 엿을 파는 아이도 숨어 있어요.'],
+    cup: 1,
+  },
+  RCID: {
+    id: 'chusa', years: '1786–1856', from: '조선',
+    life: '조선 후기의 학자이자 서예가예요. ‘추사체’라는 독창적인 글씨를 만들었고, 제주도 유배 시절 제자에게 「세한도」를 그려 주었어요.',
+    keywords: ['#여백', '#선비', '#글씨'],
+    works: [A.sehando],
+    notes: ['제주 유배 중에도 책을 보내 준 제자에게 그려 준 그림이에요. 추운 겨울에도 푸른 소나무처럼.'],
+    cup: 0,
+  },
+  RCIE: {
+    id: 'mondrian', years: '1872–1944', from: '네덜란드',
+    life: '처음엔 네덜란드의 풍차와 나무를 그렸어요. 나무를 그리고 또 그리며 점점 단순한 선과 면으로 나아가 추상에 이르렀고, 말년에는 뉴욕에서 재즈에 빠졌어요.',
+    keywords: ['#균형', '#원색', '#재즈'],
+    works: [A.mondrian, A.broadway],
+    notes: ['빨강, 파랑, 노랑의 넓이가 모두 달라도 화면은 신기하게 균형을 이뤄요.', '뉴욕의 거리와 재즈 리듬을 작은 색 네모들로 그렸어요.'],
+    cup: 1,
+  },
+  RHPD: {
+    id: 'caravaggio', years: '1571–1610', from: '이탈리아',
+    life: '성인들을 거리의 평범한 사람 모습으로, 강한 빛과 어둠 속에 그려 큰 인기와 논란을 함께 얻었어요. 다툼 끝에 사람을 죽여 쫓기는 몸으로 그림을 그리다 서른여덟에 세상을 떠났어요.',
+    keywords: ['#명암', '#드라마', '#반항'],
+    works: [A.caravaggio, A.bacchus],
+    notes: ['오른쪽 위에서 쏟아진 빛이 세리 마태오에게 닿아요. 예수가 「나를 따르라」고 부르는 순간이 멈춰 있어요.', '포도주 잔을 내미는 술의 신. 과일 바구니 속 벌레 먹은 과일까지 그대로 그렸어요.'],
+    cup: 1,
+  },
+  RHPE: {
+    id: 'bruegel', years: '1525 무렵–1569', from: '플랑드르',
+    life: '플랑드르의 농민들과 마을 풍경을 즐겨 그려 ‘농민 브뤼헐’로 불려요. 시골 잔치에 손님처럼 찾아가 사람들을 관찰했다는 이야기가 전해져요.',
+    keywords: ['#마을', '#이야기', '#관찰'],
+    works: [A.games, A.wedding],
+    notes: ['광장에서 아이들이 80가지가 넘는 놀이를 해요. 아는 놀이를 몇 개나 찾을 수 있을까요?', '헛간에서 열린 시골 결혼식이에요. 신부는 초록 천 앞에 앉아 있어요.'],
+    cup: 1,
+  },
+  RHID: {
+    id: 'munch', years: '1863–1944', from: '노르웨이',
+    life: '어린 시절 어머니와 누나를 병으로 잃었어요. 불안과 사랑, 죽음 같은 감정을 평생 그렸고, 「절규」도 그림과 판화 등 여러 버전으로 남겼어요.',
+    keywords: ['#감정', '#불안', '#고백'],
+    works: [A.scream],
+    notes: ['노을 진 다리 위에서 ‘자연을 뚫고 지나가는 비명’을 들었다는 뭉크의 경험에서 나왔어요.'],
+    cup: 0,
+  },
+  RHIE: {
+    id: 'bosch', years: '1450 무렵–1516', from: '네덜란드',
+    life: '네덜란드 스헤르토헨보스에서 살았고, 이름도 고향에서 따왔어요. 남은 기록이 아주 적어서 그림 속 기묘한 상징들은 지금도 연구가 이어지고 있어요.',
+    keywords: ['#상상', '#수수께끼', '#괴물'],
+    works: [A.bosch, A.fools],
+    notes: ['천국, 지상, 지옥이 세 폭에 펼쳐져요. 거대한 딸기, 새 머리 괴물… 찾을수록 이상한 게 나와요.', '배 위에서 먹고 마시며 떠드는 사람들. 어리석음을 꼬집은 그림이에요.'],
+    cup: 1,
   },
 };
 

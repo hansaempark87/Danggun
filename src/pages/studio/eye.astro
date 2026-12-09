@@ -1,7 +1,7 @@
 ---
-// 모임장 시범: 「내 마음이 머무는 그림」 — 미술관을 한 바퀴 도는 16문항 그림 타입 테스트.
+// 모임장 시범: 「나와 맞는 화가 찾기」 — 성향 질문 9개 + 이름을 가린 그림 월드컵 7번.
 import Base from '../../layouts/Base.astro';
-import { AXES, CHAPTERS, QUESTIONS, TYPES, TYPE_ORDER, MATE, SURPRISE, img } from '../../data/eye';
+import { AXES, CHAPTERS, QUESTIONS, TYPES, TYPE_ORDER, ARTIST, img } from '../../data/eye';
 import { PICKS } from '../../data/picks';
 import { getCollection } from 'astro:content';
 import { todayKST, ymd } from '../../lib/posts';
@@ -17,8 +17,8 @@ const postCard = (p: (typeof posts)[number]) => ({
   href: url(`/works/${p.id}/`), title: p.data.title, artist: p.data.artist ?? '', genre: p.data.genre,
   thumb: p.data.image ? p.data.image.src.replace(/width=\d+/, 'width=330') : '',
 });
-
-const artOut = (a: { file: string; title: string; artist: string; year: string }) => ({ src: img(a.file, 960), thumb: img(a.file, 330), title: a.title, artist: a.artist, year: a.year });
+type A = { file: string; title: string; artist: string; year: string };
+const artOut = (a: A) => ({ src: img(a.file, 960), thumb: img(a.file, 330), title: a.title, artist: a.artist, year: a.year });
 
 const data = {
   axes: AXES,
@@ -26,14 +26,11 @@ const data = {
   qs: QUESTIONS.map((q) => ({
     kind: q.kind, q: q.q, sub: q.sub ?? '', reveal: q.reveal ?? '',
     hero: q.hero ? artOut(q.hero) : null,
-    opts: q.opts.map((o) => ({
-      t: o.t ?? '', p: o.p, colors: o.colors ?? null,
-      art: o.art ? { ...artOut(o.art), ...(o.crop ? { src: img(o.art.file, 1600) } : {}) } : null,
-      crop: o.crop ?? null,
-    })),
+    opts: q.opts.map((o) => ({ t: o.t ?? '', p: o.p, colors: o.colors ?? null, art: o.art ? artOut(o.art) : null, crop: o.crop ?? null })),
   })),
-  types: Object.fromEntries(TYPE_ORDER.map((code) => {
+  artists: Object.fromEntries(TYPE_ORDER.map((code) => {
     const t = TYPES[code];
+    const x = ARTIST[code];
     let pick = picks[0];
     let best = -1;
     for (const p of picks) {
@@ -41,23 +38,21 @@ const data = {
       if (s > best) { best = s; pick = p; }
     }
     const own = t.posts.map((id) => byId.get(id)).filter((p): p is NonNullable<typeof p> => !!p);
-    const list = (own.length ? own : latest).slice(0, 3).map(postCard);
     return [code, {
-      name: t.name, line: t.line, body: t.body, tags: t.tags, artist: t.artist, why: t.why,
-      art: artOut(t.art), note: t.note, also: t.also, tip: t.tip, color: t.color,
-      mate: MATE(code), surprise: SURPRISE(code),
-      posts: list, postsOwn: own.length > 0,
+      id: x.id, name: t.artist, years: x.years, from: x.from, life: x.life, keywords: x.keywords,
+      line: t.line, body: t.body, tags: t.tags, also: t.also, tip: t.tip, color: t.color,
+      works: x.works.map((w, i) => ({ ...artOut(w), note: x.notes[i] ?? '' })), cup: x.cup,
+      posts: (own.length ? own : latest).slice(0, 3).map(postCard), postsOwn: own.length > 0,
       pick: pick ? { title: pick.title, venue: pick.venue, end: pick.end.replaceAll('-', '.'), url: pick.url } : null,
-      share: `${SITE.url}/studio/eye/t/${code.toLowerCase()}/`,
+      share: `${SITE.url}/studio/eye/t/${x.id}/`,
     }];
   })),
 };
-const N = QUESTIONS.length;
-const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.file, 640));
+const fan = [ARTIST.FCPD.works[0], ARTIST.RCPD.works[0], ARTIST.FCIE.works[0]].map((a) => img(a.file, 640));
 ---
 <Base
-  title="내 마음이 머무는 그림"
-  description="미술관을 한 바퀴 돌며 16가지 질문에 답하면, 나의 그림 타입과 어울리는 화가를 알려 드려요."
+  title="나와 맞는 화가 찾기"
+  description="질문 9개와 이름을 가린 그림 월드컵으로, 나와 가장 잘 맞는 화가를 찾아 드려요."
   image={`${SITE.url}/og/eye/index.jpg`}
   noindex
 >
@@ -70,14 +65,15 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
       <div class="fan" aria-hidden="true">
         {fan.map((s, i) => <figure style={`--i:${i}`}><img src={s} alt="" referrerpolicy="no-referrer" /></figure>)}
       </div>
-      <h1 class="display">내 마음이<br />머무는 그림</h1>
-      <p class="lede">미술관을 한 바퀴 돌며 16가지 질문에 답해 주세요.<br />나의 그림 타입과 어울리는 화가를 알려 드려요.</p>
+      <p class="kick label">내 마음이 머무는 그림</p>
+      <h1 class="display">나와 맞는<br />화가 찾기</h1>
+      <p class="lede">질문에 답하고, 이름을 가린 그림 월드컵을 치르면<br />화가 16명 중 나와 가장 잘 맞는 한 명을 찾아 드려요.</p>
       <ul class="meta">
-        <li><b>16</b><span>질문</span></li>
-        <li><b>4분</b><span>걸려요</span></li>
-        <li><b>16</b><span>그림 타입</span></li>
+        <li><b>9</b><span>질문</span></li>
+        <li><b>8강</b><span>그림 월드컵</span></li>
+        <li><b>16명</b><span>화가</span></li>
       </ul>
-      <button type="button" class="cta" data-eye-start>관람 시작하기</button>
+      <button type="button" class="cta" data-eye-start>시작하기</button>
       <p class="again" data-eye-last hidden></p>
     </section>
 
@@ -95,8 +91,8 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
     <!-- 질문 -->
     <section class="scene ask" data-scene="ask">
       <div class="top">
-        <button type="button" class="back" data-eye-back aria-label="이전 질문으로">←</button>
-        <ol class="prog" data-eye-prog aria-hidden="true">
+        <button type="button" class="back" data-eye-back aria-label="이전으로">←</button>
+        <ol class="prog" data-eye-prog aria-hidden="true" style={`grid-template-columns:${CHAPTERS.map((c) => `${c.len}fr`).join(' ')}`}>
           {CHAPTERS.map(() => <li><i></i></li>)}
         </ol>
         <span class="count label" data-eye-count></span>
@@ -109,19 +105,20 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
 
     <!-- 정리 중 -->
     <section class="scene wait" data-scene="wait">
-      <p class="label"><span class="dot"></span>출구</p>
-      <p class="wait-t">오늘의 관람을 정리하고 있어요</p>
+      <p class="label"><span class="dot"></span>화가 16명과 비교하는 중</p>
+      <p class="wait-t">당신과 맞는 화가를 찾고 있어요</p>
       <ol class="strip" data-eye-strip></ol>
     </section>
 
     <!-- 결과 -->
     <section class="scene result" data-scene="result">
-      <div class="peekbar"><span>다른 타입 엿보는 중</span><button type="button" data-r-mine>내 결과로 돌아가기 →</button></div>
+      <div class="peekbar"><span>다른 화가와의 일치도 보는 중</span><button type="button" data-r-mine>내 결과로 →</button></div>
       <header class="r-hero">
-        <p class="label">나의 그림 타입</p>
+        <p class="label" data-r-kicker>당신과 가장 잘 맞는 화가는</p>
         <h2 class="r-name" data-r-name></h2>
+        <p class="r-meta" data-r-meta></p>
+        <p class="r-pct"><span>일치도</span><b data-r-pct></b></p>
         <p class="r-line" data-r-line></p>
-        <ul class="r-code" data-r-code></ul>
         <figure class="r-art">
           <span class="r-frame"><img alt="" referrerpolicy="no-referrer" data-r-art /></span>
           <figcaption data-r-art-cap></figcaption>
@@ -130,8 +127,36 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
 
       <div class="r-body">
         <section class="r-sec">
-          <h3 class="label">나는 이런 사람</h3>
+          <h3 class="label" data-r-sim-t></h3>
+          <ul class="sims" data-r-sims></ul>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label" data-r-life-t></h3>
+          <p class="r-text" data-r-life></p>
+          <ul class="kw" data-r-kw></ul>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label">대표작</h3>
+          <div class="works" data-r-works></div>
+        </section>
+
+        <section class="r-sec cup-sec">
+          <h3 class="label">이름을 가리고 끝까지 고른 그림</h3>
+          <div class="champ" data-r-champ></div>
+        </section>
+
+        <section class="r-sec rank-sec">
+          <h3 class="label">나와 맞는 화가 순위</h3>
+          <ol class="rank" data-r-rank></ol>
+          <div class="least" data-r-least></div>
+        </section>
+
+        <section class="r-sec">
+          <h3 class="label">그래서 당신은 이런 사람</h3>
           <p class="r-text" data-r-body></p>
+          <ul class="tags" data-r-tags></ul>
         </section>
 
         <section class="r-sec axes-sec">
@@ -140,29 +165,13 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
         </section>
 
         <section class="r-sec">
-          <h3 class="label">나와 어울리는 화가</h3>
-          <p class="r-artist" data-r-artist></p>
-          <p class="r-text" data-r-why></p>
-          <p class="r-note" data-r-note></p>
+          <h3 class="label" data-r-also-t></h3>
           <div class="also" data-r-also></div>
-        </section>
-
-        <section class="r-sec">
-          <h3 class="label">내가 좋아하는 그림</h3>
-          <ul class="tags" data-r-tags></ul>
         </section>
 
         <section class="r-sec tip">
           <h3 class="label">나를 위한 관람 팁</h3>
           <p data-r-tip></p>
-        </section>
-
-        <section class="r-sec">
-          <h3 class="label">같이 가면</h3>
-          <div class="rel">
-            <button type="button" data-r-mate><span class="label">잘 맞는 관람 메이트</span><b></b><em></em></button>
-            <button type="button" data-r-surprise><span class="label">의외로 잘 통하는 사이</span><b></b><em></em></button>
-          </div>
         </section>
 
         <a class="pick-card" data-r-pick target="_blank" rel="noopener" hidden>
@@ -177,20 +186,20 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
         </section>
 
         <section class="share">
-          <p class="share-t">친구는 어떤 그림 타입일까요?</p>
+          <p class="share-t">친구는 어떤 화가와 닮았을까요?</p>
           <p class="share-s">결과를 보내면 친구도 바로 해 볼 수 있어요.</p>
           <button type="button" class="cta" data-r-share>채팅방에 결과 보내기</button>
+          <button type="button" class="text" data-r-all>화가 16명과의 일치도 모두 보기</button>
           <button type="button" class="text" data-r-retry>처음부터 다시 하기</button>
-          <button type="button" class="text" data-r-all>16가지 타입 모두 보기</button>
         </section>
         <p class="fine">재미로 보는 테스트예요. 결과는 이 기기에만 저장돼요.</p>
       </div>
     </section>
 
-    <!-- 16가지 타입 -->
+    <!-- 16명 -->
     <section class="scene all" data-scene="all">
       <button type="button" class="back-txt" data-all-back>← 내 결과로</button>
-      <h2 class="all-t">16가지 그림 타입</h2>
+      <h2 class="all-t">화가 16명과 나의 일치도</h2>
       <ul class="all-list" data-all-list></ul>
     </section>
 
@@ -205,7 +214,7 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
           <button type="button" class="ghost" data-sheet-save>② 결과 카드 이미지 저장</button>
           <button type="button" class="ghost" data-sheet-native hidden>다른 앱으로 바로 보내기</button>
         </div>
-        <p class="sheet-hint">채팅방에 붙여 넣으면 링크 아래에 내 결과 카드가 미리보기로 떠요. 이미지도 함께 올리면 더 눈에 띄어요.</p>
+        <p class="sheet-hint">채팅방에 붙여 넣으면 링크 아래에 결과 카드가 미리보기로 떠요. 이미지도 함께 올리면 더 눈에 띄어요.</p>
         <p class="toast" data-toast role="status"></p>
       </div>
     </dialog>
@@ -213,21 +222,32 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
 </Base>
 
 <script>
-  type Art = { src: string; thumb: string; title: string; artist: string; year: string };
+  type Art = { src: string; thumb: string; title: string; artist: string; year: string; note?: string };
   type Opt = { t: string; p: string[]; colors: string[] | null; art: Art | null; crop: { x: number; y: number; z: number } | null };
   type Q = { kind: string; q: string; sub: string; reveal: string; hero: Art | null; opts: Opt[] };
   type Axis = { id: string; name: string; a: { k: string; name: string; desc: string }; b: { k: string; name: string; desc: string } };
-  type T = {
-    name: string; line: string; body: string; tags: string[]; artist: string; why: string; art: Art; note: string;
-    also: { name: string; why: string }[]; tip: string; color: string; mate: string; surprise: string;
+  type Ar = {
+    id: string; name: string; years: string; from: string; life: string; keywords: string[];
+    line: string; body: string; tags: string[]; also: { name: string; why: string }[]; tip: string; color: string;
+    works: Art[]; cup: number;
     posts: { href: string; title: string; artist: string; genre: string; thumb: string }[]; postsOwn: boolean;
     pick: { title: string; venue: string; end: string; url: string } | null; share: string;
   };
-  type Data = { axes: Axis[]; chapters: { n: number; name: string; intro: string }[]; qs: Q[]; types: Record<string, T> };
-  type Saved = { code: string; counts: Record<string, number>; answers: number[]; at?: number };
+  type Data = { axes: Axis[]; chapters: { n: number; name: string; len: number; intro: string }[]; qs: Q[]; artists: Record<string, Ar> };
+  type Saved = { best: string; pct: Record<string, number>; counts: Record<string, number>; champ: string; runner: string; won: string[]; at?: number };
 
-  const KEY = 'weekdayart:eye2';
-  const PER = 4; // 장마다 질문 수
+  const KEY = 'weekdayart:artist';
+  // 내 성향과 화가 성향이 같은 쪽일 때 「닮은 점」 문장
+  const SIM: Record<string, string> = {
+    F: '설명보다 색과 분위기를 먼저 느껴요',
+    R: '왜 그렇게 그렸는지가 늘 궁금해요',
+    C: '조용하고 차분한 화면에 오래 머물러요',
+    H: '강렬하고 움직이는 장면에 마음이 뛰어요',
+    P: '실제 풍경과 사람들의 하루를 좋아해요',
+    I: '꿈과 상징, 상상의 세계에 끌려요',
+    D: '한 가지에 깊이 빠져드는 편이에요',
+    E: '넓게 다니며 새로운 것을 찾아다녀요',
+  };
 
   function init() {
     const root = document.querySelector<HTMLElement>('[data-eye]');
@@ -236,13 +256,16 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
     const D: Data = JSON.parse(root.querySelector('[data-eye-data]')!.textContent || '{}');
     const $ = <E extends HTMLElement = HTMLElement>(s: string) => root.querySelector<E>(s)!;
     const $$ = (s: string) => [...root.querySelectorAll<HTMLElement>(s)];
-    const N = D.qs.length;
+    const P1 = D.qs.length; // 성향 질문 수
+    const N = P1 + 7; // + 월드컵 7번
+    const CODES = Object.keys(D.artists);
     const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const wait = (ms: number) => new Promise((r) => setTimeout(r, reduce ? Math.min(ms, 250) : ms));
     let step = 0;
     let answers: number[] = [];
+    let entrants: string[] = []; // 월드컵 8명(대진 순서)
+    let wins: string[] = []; // 경기마다 이긴 화가 코드
     let busy = false;
-    let current: Saved | null = null;
 
     // 스크립트로 만든 요소에도 이 페이지 스타일이 닿게 해요(Astro 스코프 속성 복사)
     const cid = [...root.attributes].find((a) => a.name.startsWith('data-astro-cid-'))?.name;
@@ -259,34 +282,67 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
       return im;
     };
     const cache = new Set<string>();
-    const preload = (i: number) => {
-      const q = D.qs[i]; if (!q) return;
-      [q.hero?.src, ...q.opts.map((o) => o.art?.src)].forEach((s) => { if (s && !cache.has(s)) { cache.add(s); image(s); } });
-    };
+    const pre = (s?: string) => { if (s && !cache.has(s)) { cache.add(s); image(s); } };
+    // 받침에 따라 은/는, 과/와, 을/를
+    const josa = (w: string, yes: string, no: string) => { const c = w.charCodeAt(w.length - 1) - 0xac00; return w + (c >= 0 && c < 11172 && c % 28 ? yes : no); };
+    const cupArt = (c: string) => { const a = D.artists[c]; return a.works[a.cup]; };
 
     const show = (name: string) => {
       $$('[data-scene]').forEach((s) => s.classList.toggle('is-on', s.dataset.scene === name));
       window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
     };
 
+    // ── 성향 계산
+    function counts(ans: number[]) {
+      const c: Record<string, number> = {};
+      const last: Record<string, string> = {};
+      D.axes.forEach((a) => { c[a.a.k] = 0; c[a.b.k] = 0; });
+      ans.slice(0, P1).forEach((o, i) => D.qs[i]?.opts[o]?.p.forEach((k) => {
+        c[k]++;
+        last[D.axes.find((a) => a.a.k === k || a.b.k === k)!.id] = k;
+      }));
+      return { c, last };
+    }
+    const lean = (c: Record<string, number>) => D.axes.map((a) => { const x = c[a.a.k], y = c[a.b.k]; return x + y ? (x - y) / (x + y) : 0; });
+    const traitSim = (u: number[], code: string) =>
+      1 - D.axes.reduce((s, a, i) => s + Math.abs(u[i] - (code[i] === a.a.k ? 0.7 : -0.7)), 0) / (4 * 1.7);
+
+    // ── 그림 월드컵 대진: 성향이 가까운 5명 + 나머지에서 3명(뜻밖의 만남)
+    function buildCup() {
+      const u = lean(counts(answers).c);
+      const ranked = [...CODES].sort((a, b) => traitSim(u, b) - traitSim(u, a));
+      const top = ranked.slice(0, 5);
+      const rest = ranked.slice(5).sort(() => Math.random() - 0.5).slice(0, 3);
+      const pairs: string[][] = [[top[0], rest[0]], [top[1], rest[1]], [top[2], rest[2]], [top[3], top[4]]];
+      pairs.sort(() => Math.random() - 0.5);
+      entrants = pairs.flatMap((p) => (Math.random() < 0.5 ? p : [p[1], p[0]]));
+      wins = [];
+      entrants.forEach((c) => pre(cupArt(c).src));
+    }
+    const match = (m: number): [string, string] => {
+      if (m < 4) return [entrants[m * 2], entrants[m * 2 + 1]];
+      if (m < 6) return [wins[(m - 4) * 2], wins[(m - 4) * 2 + 1]];
+      return [wins[4], wins[5]];
+    };
+
     // ── 장 안내
     let chapterTimer = 0;
     function chapter(n: number) {
       const c = D.chapters[n];
-      $('[data-ch-n]').textContent = `${c.n}장`;
+      $('[data-ch-n]').textContent = `${c.n}부`;
       $('[data-ch-name]').textContent = c.name;
       $('[data-ch-intro]').textContent = c.intro;
       show('chapter');
       clearTimeout(chapterTimer);
-      chapterTimer = window.setTimeout(enterQ, reduce ? 600 : 2600);
+      chapterTimer = window.setTimeout(enterQ, reduce ? 600 : 2800);
     }
-    function enterQ() { clearTimeout(chapterTimer); renderQ(); show('ask'); }
+    function enterQ() { clearTimeout(chapterTimer); render(); show('ask'); }
     $('[data-eye-chapter]').addEventListener('click', enterQ);
 
-    // ── 질문
+    // ── 화면 그리기
     function framed(art: Art, crop: Opt['crop']) {
       const f = el('span', 'frame' + (crop ? ' is-crop' : ''));
-      const im = image(art.src, crop ? '그림의 한 부분' : `${art.title}, ${art.artist}`);
+      const im = image(art.src, crop ? '그림의 한 부분' : '이름을 가린 그림');
       if (crop) { im.style.setProperty('--z', String(crop.z)); im.style.transformOrigin = `${crop.x}% ${crop.y}%`; im.style.objectPosition = `${crop.x}% ${crop.y}%`; }
       im.onload = () => f.classList.add('loaded');
       if (im.complete && im.naturalWidth) f.classList.add('loaded');
@@ -299,232 +355,293 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
       return c;
     }
 
-    function renderQ() {
-      const q = D.qs[step];
-      const ch = Math.floor(step / PER);
+    function render() {
+      const inCup = step >= P1;
+      const ch = inCup ? 1 : 0;
       $('[data-eye-count]').textContent = `${step + 1} / ${N}`;
-      $('[data-eye-where]').textContent = `${ch + 1}장 · ${D.chapters[ch].name}`;
       $$('[data-eye-prog] li').forEach((li, i) => {
-        const done = Math.max(0, Math.min(PER, step - i * PER));
-        li.style.setProperty('--p', String(done / PER));
+        const len = D.chapters[i].len, start = i === 0 ? 0 : P1;
+        li.style.setProperty('--p', String(Math.max(0, Math.min(len, step - start)) / len));
         li.classList.toggle('now', i === ch);
       });
       $<HTMLButtonElement>('[data-eye-back]').style.visibility = step > 0 ? 'visible' : 'hidden';
-      $('[data-eye-q]').textContent = q.q;
-      $('[data-eye-sub]').textContent = q.sub;
       const stage = $('[data-eye-stage]');
       stage.innerHTML = '';
-      stage.className = `stage k-${q.kind} n-${q.opts.length}`;
 
-      if (q.kind === 'titled' && q.hero) {
-        const fig = el('figure', 'hero');
-        fig.appendChild(framed(q.hero, null));
-        const rv = el('figcaption', 'reveal', q.reveal);
-        fig.appendChild(rv);
-        stage.appendChild(fig);
-      }
-      const list = el('div', 'opts');
-      q.opts.forEach((o, i) => {
-        const b = el('button', 'opt') as HTMLButtonElement;
-        b.type = 'button';
-        if (o.art) {
-          b.appendChild(framed(o.art, o.crop));
-          b.appendChild(caption(o.art));
-        } else if (o.colors) {
-          const sw = el('span', 'swatch');
-          o.colors.forEach((c) => { const s = el('i'); s.style.background = c; sw.appendChild(s); });
-          b.append(sw, el('span', 'otext', o.t));
-        } else {
-          b.append(el('span', 'onum', String.fromCharCode(65 + i)), el('span', 'otext', o.t));
+      if (!inCup) {
+        const q = D.qs[step];
+        $('[data-eye-where]').textContent = `1부 · ${D.chapters[0].name}`;
+        $('[data-eye-q]').textContent = q.q;
+        $('[data-eye-sub]').textContent = q.sub;
+        stage.className = `stage k-${q.kind} n-${q.opts.length}`;
+        if (q.kind === 'titled' && q.hero) {
+          const fig = el('figure', 'hero');
+          const f = framed(q.hero, null);
+          (f.querySelector('img') as HTMLImageElement).alt = `${q.hero.title}, ${q.hero.artist}`;
+          fig.append(f, el('figcaption', 'reveal', q.reveal));
+          stage.appendChild(fig);
         }
-        if (answers[step] === i) b.classList.add('was');
-        b.addEventListener('click', () => choose(i));
-        list.appendChild(b);
-      });
-      stage.appendChild(list);
+        const list = el('div', 'opts');
+        q.opts.forEach((o, i) => {
+          const b = el('button', 'opt') as HTMLButtonElement; b.type = 'button';
+          if (o.colors) {
+            const sw = el('span', 'swatch');
+            o.colors.forEach((c) => { const s = el('i'); s.style.background = c; sw.appendChild(s); });
+            b.append(sw, el('span', 'otext', o.t));
+          } else b.append(el('span', 'onum', String.fromCharCode(65 + i)), el('span', 'otext', o.t));
+          if (answers[step] === i) b.classList.add('was');
+          b.addEventListener('click', () => choose(i));
+          list.appendChild(b);
+        });
+        stage.appendChild(list);
+      } else {
+        const m = step - P1;
+        const round = m < 4 ? `8강 · ${m + 1}/4` : m < 6 ? `4강 · ${m - 3}/2` : '결승';
+        $('[data-eye-where]').textContent = `2부 · 그림 월드컵 · ${round}`;
+        $('[data-eye-q]').textContent = m === 6 ? '결승이에요.\n마지막까지 남길 한 점은?' : m >= 4 ? '4강이에요.\n더 오래 보고 싶은 그림은?' : '더 끌리는 그림은?';
+        $('[data-eye-sub]').textContent = '누구의 그림인지는 고른 뒤에 알려 드려요';
+        stage.className = 'stage k-art k-cup n-2';
+        const list = el('div', 'opts');
+        match(m).forEach((c, i) => {
+          const b = el('button', 'opt') as HTMLButtonElement; b.type = 'button';
+          const art = cupArt(c);
+          b.append(framed(art, null), caption(art));
+          if (wins[m] === c) b.classList.add('was');
+          b.addEventListener('click', () => choose(i));
+          list.appendChild(b);
+        });
+        stage.appendChild(list);
+        // 다음 경기 그림 미리 받기
+        if (m < 4) [entrants[m * 2 + 2], entrants[m * 2 + 3]].forEach((c) => c && pre(cupArt(c).src));
+      }
       stage.classList.add('enter');
       requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.remove('enter')));
-      preload(step + 1);
       busy = false;
     }
 
     async function choose(i: number) {
       if (busy) return;
       busy = true;
-      answers[step] = i;
-      answers = answers.slice(0, step + 1);
-      const q = D.qs[step];
+      const inCup = step >= P1;
+      if (inCup) {
+        const m = step - P1;
+        wins[m] = match(m)[i];
+        wins = wins.slice(0, m + 1);
+      } else {
+        answers[step] = i;
+        answers = answers.slice(0, step + 1);
+      }
       const stage = $('[data-eye-stage]');
       stage.classList.add('chosen');
       $$('[data-eye-stage] .opt').forEach((b, j) => b.classList.toggle('picked', j === i));
       navigator.vibrate?.(8);
-      const hold = q.kind === 'crop' ? 1700 : q.kind === 'titled' ? 1500 : q.kind === 'art' ? 1000 : 520;
-      await wait(hold);
+      const kind = inCup ? 'cup' : D.qs[step].kind;
+      await wait(kind === 'cup' ? 1400 : kind === 'titled' ? 1500 : 520);
       step++;
       if (step >= N) return finish();
-      if (step % PER === 0) chapter(step / PER);
-      else renderQ();
+      if (step === P1) { buildCup(); chapter(1); } else render();
     }
 
     $('[data-eye-back]').addEventListener('click', () => {
       if (busy || step === 0) return;
-      step--; renderQ();
+      step--;
+      render();
     });
 
-    // ── 점수
-    function score(ans: number[]): Saved {
-      const counts: Record<string, number> = {};
-      const last: Record<string, string> = {};
-      D.axes.forEach((a) => { counts[a.a.k] = 0; counts[a.b.k] = 0; });
-      ans.forEach((c, i) => D.qs[i].opts[c].p.forEach((k) => {
-        counts[k]++;
-        const ax = D.axes.find((a) => a.a.k === k || a.b.k === k)!;
-        last[ax.id] = k;
-      }));
-      const code = D.axes.map((a) => counts[a.a.k] > counts[a.b.k] ? a.a.k : counts[a.b.k] > counts[a.a.k] ? a.b.k : (last[a.id] ?? a.a.k)).join('');
-      return { code, counts, answers: ans };
+    // ── 결과 계산
+    function compute(): Saved {
+      const { c } = counts(answers);
+      const u = lean(c);
+      const champ = wins[6], runner = wins[4] === champ ? wins[5] : wins[4];
+      const semi = [wins[0], wins[1], wins[2], wins[3]].filter((x) => x !== champ && x !== runner);
+      const cupScore = (code: string) => code === champ ? 1 : code === runner ? 0.65 : semi.includes(code) ? 0.4 : entrants.includes(code) ? 0.15 : 0.3;
+      const pct: Record<string, number> = {};
+      CODES.forEach((code) => { pct[code] = Math.min(99, Math.round(20 + 79 * (0.5 * traitSim(u, code) + 0.5 * cupScore(code)))); });
+      const best = [...CODES].sort((a, b) => pct[b] - pct[a] || (b === champ ? 1 : 0) - (a === champ ? 1 : 0))[0];
+      return { best, pct, counts: c, champ, runner, won: [...new Set(wins)] };
     }
 
     async function finish() {
-      const r = score(answers);
+      const r = compute();
       try { localStorage.setItem(KEY, JSON.stringify({ ...r, at: Date.now() })); } catch { /* */ }
-      // 오늘 본 그림들
       const strip = $('[data-eye-strip]');
       strip.innerHTML = '';
-      answers.forEach((c, i) => {
-        const a = D.qs[i].opts[c].art;
-        if (!a) return;
-        const li = el('li');
-        li.style.setProperty('--d', `${strip.children.length * 110}ms`);
-        li.appendChild(image(a.thumb, a.title));
+      [...new Set(entrants)].forEach((c, i) => {
+        const li = el('li'); li.style.setProperty('--d', `${i * 110}ms`);
+        li.appendChild(image(cupArt(c).thumb, ''));
         strip.appendChild(li);
       });
       show('wait');
-      await wait(2200);
-      renderResult(r);
+      await wait(2300);
+      root.classList.remove('peeking');
+      renderResult(r, r.best);
       show('result');
     }
 
-    // ── 결과
-    function renderResult(r: Saved) {
-      current = r;
-      const t = D.types[r.code];
-      root.style.setProperty('--tc', t.color);
-      $('[data-r-name]').textContent = t.name;
-      $('[data-r-line]').textContent = t.line;
-      const code = $('[data-r-code]'); code.innerHTML = '';
-      D.axes.forEach((a, i) => code.appendChild(el('li', '', (r.code[i] === a.a.k ? a.a : a.b).name)));
-      const ai = $<HTMLImageElement>('[data-r-art]'); ai.src = t.art.src; ai.alt = `${t.art.title}, ${t.art.artist}`;
-      $('[data-r-art-cap]').textContent = `${t.art.artist} 「${t.art.title}」, ${t.art.year}`;
-      $('[data-r-body]').textContent = t.body;
+    // ── 결과 화면
+    const sorted = (r: Saved) => [...CODES].sort((a, b) => r.pct[b] - r.pct[a]);
+    function renderResult(r: Saved, code: string) {
+      const a = D.artists[code];
+      const mine = code === r.best;
+      root.style.setProperty('--tc', a.color);
+      $('[data-r-kicker]').textContent = mine ? '당신과 가장 잘 맞는 화가는' : '나와 이 화가의 일치도';
+      $('[data-r-name]').textContent = a.name;
+      $('[data-r-meta]').textContent = `${a.years} · ${a.from}`;
+      $('[data-r-pct]').textContent = `${r.pct[code]}%`;
+      $('[data-r-line]').textContent = `「${a.line}」`;
+      const ai = $<HTMLImageElement>('[data-r-art]'); ai.src = a.works[0].src; ai.alt = `${a.works[0].title}, ${a.name}`;
+      $('[data-r-art-cap]').textContent = `「${a.works[0].title}」, ${a.works[0].year}`;
+
+      // 닮은 점
+      $('[data-r-sim-t]').textContent = `당신과 ${a.name}의 닮은 점`;
+      const sims: string[] = [];
+      const short = a.name.split(' ').pop();
+      if (r.champ === code) sims.push(`이름을 가렸는데도 마지막까지 ${short}의 그림을 골랐어요`);
+      else if (r.won.includes(code)) sims.push(`이름을 가렸는데도 ${short}의 그림을 골랐어요`);
+      D.axes.forEach((ax, i) => {
+        const x = r.counts[ax.a.k], y = r.counts[ax.b.k];
+        const me = x > y ? ax.a.k : y > x ? ax.b.k : '';
+        if (me && me === code[i]) sims.push(SIM[me]);
+      });
+      const ul = $('[data-r-sims]'); ul.innerHTML = '';
+      (sims.length ? sims.slice(0, 3) : ['보는 눈이 많이 달라서, 오히려 새로운 시선을 열어 줄 화가예요']).forEach((t) => ul.appendChild(el('li', '', t)));
+
+      $('[data-r-life-t]').textContent = `${josa(a.name, '은', '는')} 이런 사람이었어요`;
+      $('[data-r-life]').textContent = a.life;
+      const kw = $('[data-r-kw]'); kw.innerHTML = '';
+      a.keywords.forEach((k) => kw.appendChild(el('li', '', k)));
+
+      const works = $('[data-r-works]'); works.innerHTML = '';
+      a.works.forEach((w) => {
+        const f = el('figure', 'wk');
+        const fr = el('span', 'wk-f'); fr.appendChild(image(w.src, `${w.title}, ${a.name}`));
+        const cap = el('figcaption');
+        cap.append(el('b', '', `「${w.title}」`), el('span', 'wk-y', w.year), el('span', 'wk-n', w.note ?? ''));
+        f.append(fr, cap); works.appendChild(f);
+      });
+
+      // 월드컵 우승 그림
+      const ch = D.artists[r.champ];
+      const champ = $('[data-r-champ]'); champ.innerHTML = '';
+      if (ch) {
+        const w = cupArt(r.champ);
+        const fr = el('span', 'champ-f'); fr.appendChild(image(w.src, w.title));
+        const tx = el('div', 'champ-t');
+        tx.append(el('b', '', `「${w.title}」`), el('span', '', `${ch.name}, ${w.year}`),
+          el('p', '', r.champ === r.best ? '가장 잘 맞는 화가의 그림을 이름도 모른 채 골랐어요. 눈이 먼저 알아본 거예요.' : `성향까지 합치면 ${josa(D.artists[r.best].name, '과', '와')} 더 잘 맞지만, 눈은 이 그림을 골랐어요.`));
+        champ.append(fr, tx);
+      }
+
+      // 순위
+      const order = sorted(r);
+      const rank = $('[data-r-rank]'); rank.innerHTML = '';
+      order.slice(0, 3).forEach((c, i) => {
+        const li = el('li', c === code ? 'me' : '');
+        li.style.setProperty('--w', `${r.pct[c]}%`);
+        li.style.setProperty('--c', D.artists[c].color);
+        li.append(el('span', 'rk-n', String(i + 1)), el('span', 'rk-name', D.artists[c].name), el('span', 'rk-bar'), el('span', 'rk-p', `${r.pct[c]}%`));
+        li.addEventListener('click', () => openArtist(c));
+        rank.appendChild(li);
+      });
+      const low = order[order.length - 1];
+      const least = $('[data-r-least]'); least.innerHTML = '';
+      const lb = el('button', 'least-b') as HTMLButtonElement; lb.type = 'button';
+      lb.append(el('span', 'label', '가장 안 맞는 화가'), el('b', '', `${D.artists[low].name} ${r.pct[low]}%`), el('em', '', '보는 눈이 가장 달라요. 그래서 오히려 새롭게 끌릴지도 몰라요.'));
+      lb.addEventListener('click', () => openArtist(low));
+      least.appendChild(lb);
+
+      $('[data-r-body]').textContent = a.body;
+      const tags = $('[data-r-tags]'); tags.innerHTML = '';
+      a.tags.forEach((g) => tags.appendChild(el('li', '', g)));
 
       const axes = $('[data-r-axes]'); axes.innerHTML = '';
-      D.axes.forEach((a) => {
-        const x = r.counts[a.a.k], y = r.counts[a.b.k];
+      D.axes.forEach((ax) => {
+        const x = r.counts[ax.a.k], y = r.counts[ax.b.k];
         const pa = x + y ? Math.round((x / (x + y)) * 100) : 50;
-        const mine = r.code.includes(a.a.k) ? 'a' : 'b';
-        const row = el('div', `ax mine-${mine}`);
+        const side = pa >= 50 ? 'a' : 'b';
+        const row = el('div', `ax mine-${side}`);
         row.style.setProperty('--pa', `${pa}%`);
         const top = el('div', 'ax-top');
-        top.append(el('span', 'ax-a', `${a.a.name} ${pa}`), el('span', 'ax-n', a.name), el('span', 'ax-b', `${100 - pa} ${a.b.name}`));
+        top.append(el('span', 'ax-a', `${ax.a.name} ${pa}`), el('span', 'ax-n', ax.name), el('span', 'ax-b', `${100 - pa} ${ax.b.name}`));
         const bar = el('div', 'ax-bar'); bar.appendChild(el('i'));
-        const desc = el('p', 'ax-d', mine === 'a' ? a.a.desc : a.b.desc);
-        row.append(top, bar, desc);
+        row.append(top, bar, el('p', 'ax-d', side === 'a' ? ax.a.desc : ax.b.desc));
         axes.appendChild(row);
       });
 
-      $('[data-r-artist]').textContent = t.artist;
-      $('[data-r-why]').textContent = t.why;
-      $('[data-r-note]').textContent = `대표작 「${t.art.title}」 — ${t.note}`;
+      $('[data-r-also-t]').textContent = `${josa(short!, '을', '를')} 좋아한다면 이 화가도`;
       const also = $('[data-r-also]'); also.innerHTML = '';
-      also.appendChild(el('p', 'label', '이 화가도 좋아할 거예요'));
-      t.also.forEach((a) => { const d = el('div', 'also-i'); d.append(el('b', '', a.name), el('span', '', a.why)); also.appendChild(d); });
-
-      const tags = $('[data-r-tags]'); tags.innerHTML = '';
-      t.tags.forEach((g) => tags.appendChild(el('li', '', g)));
-      $('[data-r-tip]').textContent = t.tip;
-
-      const rel = (sel: string, c: string, why: string) => {
-        const b = $(sel); const o = D.types[c];
-        b.querySelector('b')!.textContent = o.name;
-        b.querySelector('em')!.textContent = why;
-        b.dataset.code = c;
-      };
-      rel('[data-r-mate]', t.mate, '좋아하는 그림은 비슷하고 관람 속도는 달라 서로 채워 줘요');
-      rel('[data-r-surprise]', t.surprise, '같은 그림을 다른 눈으로 봐서 이야기가 끝이 없어요');
+      a.also.forEach((x) => { const d = el('div', 'also-i'); d.append(el('b', '', x.name), el('span', '', x.why)); also.appendChild(d); });
+      $('[data-r-tip]').textContent = a.tip;
 
       const pc = $<HTMLAnchorElement>('[data-r-pick]');
-      if (t.pick) {
-        pc.hidden = false; pc.href = t.pick.url;
-        $('[data-r-pick-title]').textContent = t.pick.title;
-        $('[data-r-pick-meta]').textContent = `${t.pick.venue} · ${t.pick.end}까지 ↗`;
+      if (a.pick) {
+        pc.hidden = false; pc.href = a.pick.url;
+        $('[data-r-pick-title]').textContent = a.pick.title;
+        $('[data-r-pick-meta]').textContent = `${a.pick.venue} · ${a.pick.end}까지 ↗`;
       } else pc.hidden = true;
 
-      $('[data-r-posts-label]').textContent = t.postsOwn ? '우리 미술관에서 이어 보기' : '이번 주 우리 미술관';
-      const ul = $('[data-r-posts]'); ul.innerHTML = '';
-      t.posts.forEach((p) => {
-        const a = el('a') as HTMLAnchorElement; a.href = p.href;
+      $('[data-r-posts-label]').textContent = a.postsOwn ? '우리 미술관에서 이어 보기' : '이번 주 우리 미술관';
+      const pl = $('[data-r-posts]'); pl.innerHTML = '';
+      a.posts.forEach((p) => {
+        const link = el('a') as HTMLAnchorElement; link.href = p.href;
         const th = el('span', 'pt'); if (p.thumb) th.appendChild(image(p.thumb));
         const info = el('span', 'pi'); info.append(el('span', 'pg', p.genre), el('b', '', p.title), el('span', 'pa', p.artist));
-        a.append(th, info, el('span', 'go', '→'));
-        const li = el('li'); li.appendChild(a); ul.appendChild(li);
+        link.append(th, info, el('span', 'go', '→'));
+        const li = el('li'); li.appendChild(link); pl.appendChild(li);
       });
-      $('[data-r-posts-wrap]').hidden = t.posts.length === 0;
-      root.dataset.result = r.code;
+      $('[data-r-posts-wrap]').hidden = a.posts.length === 0;
+      root.dataset.result = code;
+      root.dataset.pct = String(r.pct[code]);
     }
 
     const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null; } catch { return null; } };
-    function openType(c: string) {
-      const saved = load();
-      if (!saved) return;
-      root.classList.toggle('peeking', c !== saved.code);
-      renderResult(c === saved.code ? saved : { ...saved, code: c });
+    function openArtist(c: string) {
+      const s = load();
+      if (!s) return;
+      root.classList.toggle('peeking', c !== s.best);
+      renderResult(s, c);
       show('result');
     }
-    $$('[data-r-mate], [data-r-surprise]').forEach((b) => b.addEventListener('click', () => openType(b.dataset.code!)));
-    $('[data-r-mine]').addEventListener('click', () => { const s = load(); if (s) openType(s.code); });
+    $('[data-r-mine]').addEventListener('click', () => { const s = load(); if (s) openArtist(s.best); });
 
-    // ── 16가지 타입
     function renderAll() {
+      const s = load(); if (!s) return;
       const ul = $('[data-all-list]'); ul.innerHTML = '';
-      const mine = load()?.code;
-      Object.entries(D.types).forEach(([c, t]) => {
-        const b = el('button', 'ty' + (c === mine ? ' me' : '')) as HTMLButtonElement;
-        b.type = 'button';
-        b.style.setProperty('--c', t.color);
-        const th = el('span', 'ty-img'); th.appendChild(image(t.art.thumb, ''));
-        const tx = el('span', 'ty-t'); tx.append(el('b', '', t.name), el('span', '', t.artist));
-        if (c === mine) tx.appendChild(el('em', '', '나의 타입'));
+      sorted(s).forEach((c, i) => {
+        const a = D.artists[c];
+        const b = el('button', 'ty' + (c === s.best ? ' me' : '')) as HTMLButtonElement; b.type = 'button';
+        b.style.setProperty('--c', a.color);
+        const th = el('span', 'ty-img'); th.appendChild(image(a.works[0].thumb, ''));
+        const tx = el('span', 'ty-t');
+        tx.append(el('em', 'ty-p', `${i + 1}위 · ${s.pct[c]}%`), el('b', '', a.name), el('span', '', a.line));
         b.append(th, tx);
-        b.addEventListener('click', () => openType(c));
+        b.addEventListener('click', () => openArtist(c));
         const li = el('li'); li.appendChild(b); ul.appendChild(li);
       });
     }
     $('[data-r-all]').addEventListener('click', () => { renderAll(); show('all'); });
-    $('[data-all-back]').addEventListener('click', () => { const s = load(); if (s) openType(s.code); });
+    $('[data-all-back]').addEventListener('click', () => { const s = load(); if (s) openArtist(s.best); });
 
     // ── 공유
-    const shareUrl = () => D.types[root.dataset.result!].share;
+    const shareUrl = () => `${D.artists[root.dataset.result!].share}?p=${root.dataset.pct}`;
     const shareText = () => {
-      const t = D.types[root.dataset.result!];
-      return `🖼 내 마음이 머무는 그림\n\n나의 그림 타입은 「${t.name}」\n${t.line}\n어울리는 화가: ${t.artist}\n\n당신은 어떤 그림에 마음이 머무나요?\n해 보고 결과 알려 주세요 👉 ${shareUrl()}`;
+      const a = D.artists[root.dataset.result!];
+      return `🖼 나와 맞는 화가 찾기\n\n나와 가장 잘 맞는 화가는 「${a.name}」 (일치도 ${root.dataset.pct}%)\n${a.line}\n\n당신은 어떤 화가와 닮았을까요?\n해 보고 결과 알려 주세요 👉 ${shareUrl()}`;
     };
 
     async function drawCard(withImage: boolean): Promise<Blob> {
-      const t = D.types[root.dataset.result!];
-      const code = root.dataset.result!;
+      const a = D.artists[root.dataset.result!];
       const W = 1080, H = 1350;
       const c = document.createElement('canvas'); c.width = W; c.height = H;
       const g = c.getContext('2d')!;
       const font = getComputedStyle(document.body).fontFamily;
       g.fillStyle = '#f3f2ee'; g.fillRect(0, 0, W, H);
-      // 그림 띠
-      const bandH = 640;
-      g.fillStyle = t.color; g.fillRect(0, 0, W, bandH);
+      const bandH = 620;
+      g.fillStyle = a.color; g.fillRect(0, 0, W, bandH);
       if (withImage) {
         const im = await new Promise<HTMLImageElement | null>((res) => {
           const x = new Image(); x.crossOrigin = 'anonymous'; x.referrerPolicy = 'no-referrer';
-          x.onload = () => res(x); x.onerror = () => res(null); x.src = t.art.src;
+          x.onload = () => res(x); x.onerror = () => res(null); x.src = a.works[0].src;
           setTimeout(() => res(null), 8000);
         });
         if (im) {
@@ -534,36 +651,33 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
           g.drawImage(im, (W - w) / 2, (bandH - h) / 2 + 10, w, h); g.restore();
         }
       }
-      g.fillStyle = 'rgba(255,255,255,.85)'; g.font = `600 26px ${font}`;
-      g.fillText('대구 평일 미술관 · 내 마음이 머무는 그림', 72, 70);
-      // 글
-      let y = bandH + 96;
-      g.fillStyle = '#8a8882'; g.font = `600 30px ${font}`; g.fillText('나의 그림 타입', 72, y);
-      y += 100; g.fillStyle = '#111110'; g.font = `800 92px ${font}`; g.fillText(t.name, 68, y);
-      y += 66; g.fillStyle = '#3b3a37'; g.font = `600 38px ${font}`;
+      g.fillStyle = 'rgba(255,255,255,.88)'; g.font = `600 26px ${font}`;
+      g.fillText('대구 평일 미술관 · 나와 맞는 화가 찾기', 72, 70);
+      let y = bandH + 92;
+      g.fillStyle = '#8a8882'; g.font = `600 30px ${font}`; g.fillText('나와 가장 잘 맞는 화가는', 72, y);
+      y += 98; g.fillStyle = '#111110'; g.font = `800 90px ${font}`; g.fillText(a.name, 68, y);
+      y += 70; g.fillStyle = '#d8321e'; g.font = `800 44px ${font}`; g.fillText(`일치도 ${root.dataset.pct}%`, 72, y);
+      const pw = g.measureText(`일치도 ${root.dataset.pct}%`).width;
+      g.fillStyle = '#8a8882'; g.font = `500 30px ${font}`; g.fillText(`  ${a.years} · ${a.from}`, 72 + pw, y);
+      y += 66; g.fillStyle = '#3b3a37'; g.font = `600 36px ${font}`;
       let line = '';
-      for (const ch of t.line) {
-        if (g.measureText(line + ch).width > W - 144) { g.fillText(line, 72, y); y += 54; line = ch; } else line += ch;
+      for (const ch of `「${a.line}」`) {
+        if (g.measureText(line + ch).width > W - 144) { g.fillText(line, 72, y); y += 52; line = ch; } else line += ch;
       }
       g.fillText(line, 72, y);
-      // 축 칩
-      y += 44; let x = 72;
+      y += 40; let x = 72;
       g.font = `700 28px ${font}`;
-      D.axes.forEach((a, i) => {
-        const label = (code[i] === a.a.k ? a.a : a.b).name;
-        const w = g.measureText(label).width + 48;
+      a.keywords.forEach((k) => {
+        const w = g.measureText(k).width + 44;
         g.strokeStyle = '#111110'; g.lineWidth = 2;
-        g.beginPath(); g.roundRect(x, y, w, 56, 28); g.stroke();
-        g.fillStyle = '#111110'; g.fillText(label, x + 24, y + 38);
-        x += w + 14;
+        g.beginPath(); g.roundRect(x, y, w, 54, 27); g.stroke();
+        g.fillStyle = '#111110'; g.fillText(k, x + 22, y + 37);
+        x += w + 12;
       });
-      y += 112;
-      g.fillStyle = '#8a8882'; g.font = `500 30px ${font}`;
-      g.fillText(`어울리는 화가 · ${t.artist} 「${t.art.title}」`, 72, y);
       g.fillStyle = '#111110'; g.fillRect(72, H - 120, W - 144, 2);
       g.font = `700 30px ${font}`; g.fillStyle = '#111110';
-      g.fillText('당신은 어떤 그림에 마음이 머무나요?', 72, H - 62);
-      g.fillStyle = '#d8321e'; g.textAlign = 'right'; g.fillText('해 보기 →', W - 72, H - 62);
+      g.fillText('당신은 어떤 화가와 닮았을까요?', 72, H - 62);
+      g.fillStyle = '#d8321e'; g.textAlign = 'right'; g.fillText('찾아보기 →', W - 72, H - 62);
       return new Promise((res, rej) => {
         try { c.toBlob((b) => (b ? res(b) : rej(new Error('blob'))), 'image/png'); } catch (err) { rej(err); }
       });
@@ -575,7 +689,7 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
       const t = $('[data-toast]'); t.textContent = m; t.classList.add('on');
       setTimeout(() => t.classList.remove('on'), 2600);
     };
-    const fileName = () => `내-그림-타입-${D.types[root.dataset.result!].name.replaceAll(' ', '-')}.png`;
+    const fileName = () => `나와-맞는-화가-${D.artists[root.dataset.result!].name.replaceAll(' ', '-')}.png`;
     async function openSheet() {
       cardBlob = null;
       const imgEl = $<HTMLImageElement>('[data-sheet-img]');
@@ -599,12 +713,12 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
     async function saveImage() {
       if (!cardBlob) return;
       const f = new File([cardBlob], fileName(), { type: 'image/png' });
-      // 휴대폰은 공유 창에서 「이미지 저장」을 고를 수 있어요
       if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) {
-        try { await navigator.share({ files: [f] }); toast('사진첩에 저장하거나 채팅방에 바로 올릴 수 있어요.'); return; } catch { /* 취소 */ return; }
+        try { await navigator.share({ files: [f] }); toast('사진첩에 저장하거나 채팅방에 바로 올릴 수 있어요.'); } catch { /* 취소 */ }
+        return;
       }
-      const a = document.createElement('a'); a.href = URL.createObjectURL(cardBlob); a.download = f.name; a.click();
-      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      const link = document.createElement('a'); link.href = URL.createObjectURL(cardBlob); link.download = f.name; link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
       toast('결과 카드를 저장했어요.');
       $('[data-sheet-save]').textContent = '② 저장했어요 ✓';
     }
@@ -630,22 +744,20 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
     $('[data-sheet-native]').addEventListener('click', nativeShare);
 
     // ── 시작
-    const start = () => { step = 0; answers = []; root.classList.remove('peeking'); chapter(0); };
+    const start = () => { step = 0; answers = []; entrants = []; wins = []; root.classList.remove('peeking'); chapter(0); };
     $('[data-eye-start]').addEventListener('click', start);
     $('[data-r-retry]').addEventListener('click', start);
 
-    try {
-      const last = JSON.parse(localStorage.getItem(KEY) || 'null') as Saved | null;
-      if (last?.code && D.types[last.code]) {
-        const p = $('[data-eye-last]');
-        p.hidden = false;
-        p.append('지난번 나의 그림 타입은 ', el('b', '', `「${D.types[last.code].name}」`), ' · ');
-        const b = el('button', '', '결과 다시 보기') as HTMLButtonElement; b.type = 'button';
-        b.addEventListener('click', () => openType(last.code));
-        p.appendChild(b);
-      }
-    } catch { /* */ }
-    preload(0);
+    const last = load();
+    if (last?.best && D.artists[last.best]) {
+      const p = $('[data-eye-last]');
+      p.hidden = false;
+      p.append('지난번 나와 맞는 화가는 ', el('b', '', `${D.artists[last.best].name} ${last.pct[last.best]}%`), ' · ');
+      const b = el('button', '', '결과 다시 보기') as HTMLButtonElement; b.type = 'button';
+      b.addEventListener('click', () => openArtist(last.best));
+      p.appendChild(b);
+    }
+    D.qs.forEach((q) => pre(q.hero?.src));
   }
   init();
   document.addEventListener('astro:page-load', init);
@@ -875,6 +987,51 @@ const fan = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art].map((a) => img(a.fi
   .sheet-hint { margin: 0; font-size: 12.5px; color: var(--ink-2); line-height: 1.6; text-align: center; word-break: keep-all; }
   .toast { position: absolute; left: 50%; bottom: 14px; transform: translate(-50%, 10px); background: var(--ink); color: var(--wall); font-size: 13px; padding: 10px 16px; border-radius: 99px; opacity: 0; pointer-events: none; transition: all .35s var(--ease); white-space: nowrap; }
   .toast.on { opacity: 1; transform: translate(-50%, 0); }
+
+  /* 화가 찾기 */
+  .kick { margin: 0 0 6px; color: var(--accent); }
+  .r-meta { font-size: 14px; color: var(--muted); margin: 0 0 12px; }
+  .r-pct { display: inline-flex; align-items: baseline; gap: 8px; margin: 0 0 10px; padding: 6px 18px; border-radius: 99px; background: var(--ink); color: var(--wall); }
+  .r-pct span { font-size: 13px; font-weight: 600; opacity: .75; }
+  .r-pct b { font-size: 26px; font-weight: 800; letter-spacing: -0.03em; }
+  .r-line { margin-bottom: 24px; }
+  .sims { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .sims li { position: relative; padding: 12px 14px 12px 44px; background: #faf9f6; border: 1px solid var(--line); border-radius: 12px; font-size: 15.5px; line-height: 1.5; word-break: keep-all; }
+  .sims li::before { content: '✓'; position: absolute; left: 14px; top: 11px; width: 20px; height: 20px; border-radius: 50%; background: var(--tc); color: #fff; font-size: 12px; font-weight: 800; display: grid; place-items: center; }
+  .kw { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 14px 0 0; padding: 0; }
+  .kw li { border: 1px solid var(--ink); border-radius: 99px; padding: 5px 13px; font-size: 13px; font-weight: 700; }
+  .works { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 78%); gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 calc(var(--gutter) * -1); padding: 0 var(--gutter) 6px; }
+  @media (min-width: 720px) { .works { grid-auto-columns: calc(50% - 7px); margin: 0; padding: 0; } }
+  .wk { margin: 0; scroll-snap-align: start; }
+  .wk-f { position: relative; display: block; height: 240px; background: #e9e6df; }
+  .wk-f img { position: absolute; inset: 12px; width: calc(100% - 24px); height: calc(100% - 24px); object-fit: contain; filter: drop-shadow(0 10px 12px rgba(0,0,0,.3)); }
+  .wk figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 10px; }
+  .wk b { font-size: 15px; }
+  .wk-y { font-size: 12px; color: var(--muted); }
+  .wk-n { font-size: 13.5px; color: var(--ink-2); line-height: 1.6; margin-top: 4px; word-break: keep-all; }
+  .champ { display: grid; grid-template-columns: 120px 1fr; gap: 16px; align-items: center; }
+  .champ-f { position: relative; display: block; height: 150px; background: #e9e6df; }
+  .champ-f img { position: absolute; inset: 8px; width: calc(100% - 16px); height: calc(100% - 16px); object-fit: contain; }
+  .champ-t { display: flex; flex-direction: column; gap: 2px; }
+  .champ-t b { font-size: 16px; word-break: keep-all; }
+  .champ-t span { font-size: 13px; color: var(--muted); }
+  .champ-t p { margin: 8px 0 0; font-size: 14px; color: var(--ink-2); line-height: 1.6; word-break: keep-all; }
+  .rank { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .rank li { display: grid; grid-template-columns: 22px 7.5em 1fr 3em; gap: 10px; align-items: center; cursor: pointer; font-size: 14px; }
+  .rank .rk-n { font-weight: 800; color: var(--muted); }
+  .rank li.me .rk-n, .rank li.me .rk-name { color: var(--ink); font-weight: 800; }
+  .rank .rk-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rank .rk-bar { height: 8px; border-radius: 99px; background: var(--line); position: relative; overflow: hidden; }
+  .rank .rk-bar::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--w); background: var(--c); border-radius: 99px; }
+  .rank .rk-p { text-align: right; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .least { margin-top: 16px; }
+  .least-b { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 14px; border: 1px dashed var(--muted); border-radius: 12px; }
+  .least-b b { font-size: 16px; }
+  .least-b em { font-style: normal; font-size: 13px; color: var(--ink-2); word-break: keep-all; }
+  .ty-p { font-style: normal; font-size: 12px; font-weight: 800; color: var(--accent); }
+  .ty-t span { word-break: keep-all; line-height: 1.45; }
+  .eye.peeking .cup-sec, .eye.peeking .rank-sec { display: none; }
+  .k-cup .cap b { font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) {
     .scene.is-on, .fan figure, .strip li, .sheet[open] { animation: none; opacity: 1; }

@@ -1,11 +1,11 @@
-// 「내 마음이 머무는 그림」 채팅방 미리보기 이미지(og:image)를 만들어요. 1200×630 JPG.
-// public/og/eye/index.jpg(테스트 소개) + 타입별 16장. GitHub Actions(og-eye 워크플로)에서 돌려요.
+// 「나와 맞는 화가 찾기」 채팅방 미리보기 이미지(og:image)를 만들어요. 1200×630 JPG.
+// public/og/eye/index.jpg(테스트 소개) + 화가별 16장(<id>.jpg). GitHub Actions(og-eye 워크플로)에서 돌려요.
 // 실행: node --experimental-strip-types scripts/og-eye.mjs
 import { createRequire } from 'node:module';
-import { mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { AXES, TYPES, TYPE_ORDER, QUESTIONS, img } from '../src/data/eye.ts';
+import { TYPES, TYPE_ORDER, ARTIST, img } from '../src/data/eye.ts';
 
 const { chromium } = await import('playwright').catch(() => createRequire(import.meta.url)('playwright'));
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -40,21 +40,21 @@ const base = `
 
 const typeHtml = (code) => {
   const t = TYPES[code];
-  const chips = AXES.map((a, i) => (code[i] === a.a.k ? a.a : a.b).name);
+  const x = ARTIST[code];
   return `<!doctype html><html><head><meta charset="utf-8">${base}</head><body>
-  <div class="art" style="background:${t.color}"><img src="${esc(img(t.art.file, 960))}"></div>
+  <div class="art" style="background:${t.color}"><img src="${esc(img(x.works[0].file, 960))}"></div>
   <div class="txt">
-    <p class="kick"><i></i>대구 평일 미술관 · 내 마음이 머무는 그림</p>
-    <p class="who">친구의 그림 타입은</p>
-    <h1>${esc(t.name)}</h1>
+    <p class="kick"><i></i>대구 평일 미술관 · 나와 맞는 화가 찾기</p>
+    <p class="who">친구와 가장 잘 맞는 화가는</p>
+    <h1>${esc(t.artist)}</h1>
     <p class="line">${esc(t.line)}</p>
-    <div class="chips">${chips.map((c) => `<span>${c}</span>`).join('')}</div>
-    <div class="foot"><span class="go">나도 해 보기 <b>→</b></span><span class="meta">16문항 · 4분</span></div>
+    <div class="chips">${x.keywords.map((c) => `<span>${esc(c)}</span>`).join('')}</div>
+    <div class="foot"><span class="go">나도 찾아보기 <b>→</b></span><span class="meta">${esc(x.years)} · ${esc(x.from)}</span></div>
   </div></body></html>`;
 };
 
 const indexHtml = () => {
-  const arts = [TYPES.FCPD.art, TYPES.RCPD.art, TYPES.FCIE.art];
+  const arts = [ARTIST.FCPD.works[0], ARTIST.RCPD.works[0], ARTIST.FCIE.works[0]];
   return `<!doctype html><html><head><meta charset="utf-8">${base}
   <style>
     .art { background: #2a2925; }
@@ -68,23 +68,10 @@ const indexHtml = () => {
   <div class="art"><div class="fan">${arts.map((a) => `<img src="${esc(img(a.file, 640))}">`).join('')}</div></div>
   <div class="txt">
     <p class="kick"><i></i>대구 평일 미술관</p>
-    <h1>내 마음이<br>머무는 그림</h1>
-    <p class="line">미술관을 한 바퀴 돌며 찾는 나의 그림 타입,<br>그리고 나와 어울리는 화가</p>
-    <div class="foot"><span class="go">해 보기 <b>→</b></span><span class="meta">16문항 · 4분 · 16가지 타입</span></div>
+    <h1>나와 맞는<br>화가 찾기</h1>
+    <p class="line">질문 9개와 이름을 가린 그림 월드컵으로<br>화가 16명 중 나와 닮은 한 명을</p>
+    <div class="foot"><span class="go">찾아보기 <b>→</b></span><span class="meta">4분 · 화가 16명</span></div>
   </div></body></html>`;
-};
-
-// 그림 조각(3장 질문) 확인용 미리보기 — 사람이 눈으로 확인하려고 만들어요
-const cropHtml = () => {
-  const items = QUESTIONS.flatMap((q) => q.opts.filter((o) => o.crop).map((o) => o));
-  return `<!doctype html><html><head><meta charset="utf-8"><style>
-    body { margin: 0; display: grid; grid-template-columns: repeat(${items.length}, 300px); gap: 10px; background: #fff; width: ${items.length * 310}px; }
-    .f { width: 300px; height: 300px; overflow: hidden; } .f img { width: 100%; height: 100%; object-fit: cover; }
-    .w { width: 300px; height: 300px; } .w img { width: 100%; height: 100%; object-fit: contain; }
-  </style></head><body>
-  ${items.map((o) => `<div class="f"><img src="${esc(img(o.art.file, 1600))}" style="transform:scale(${o.crop.z});transform-origin:${o.crop.x}% ${o.crop.y}%;object-position:${o.crop.x}% ${o.crop.y}%"></div>`).join('')}
-  ${items.map((o) => `<div class="w"><img src="${esc(img(o.art.file, 960))}"></div>`).join('')}
-  </body></html>`;
 };
 
 const browser = await chromium.launch();
@@ -115,14 +102,11 @@ async function shoot(name, html, file, size) {
 }
 
 let bad = 0;
+for (const f of readdirSync(out)) if (f.endsWith('.jpg')) rmSync(join(out, f));
 if (!(await shoot('index', indexHtml(), join(out, 'index.jpg')))) bad++;
 for (const code of TYPE_ORDER) {
-  if (!(await shoot(code, typeHtml(code), join(out, `${code}.jpg`)))) bad++;
+  if (!(await shoot(code, typeHtml(code), join(out, `${ARTIST[code].id}.jpg`)))) bad++;
   await page.waitForTimeout(600);
-}
-if (process.env.CROP_PREVIEW) {
-  mkdirSync(join(root, '.github/preview'), { recursive: true });
-  await shoot('crops', cropHtml(), join(root, '.github/preview/crops.png'), { width: 1240, height: 620 });
 }
 await browser.close();
 rmSync(tmp, { recursive: true, force: true });

@@ -1,0 +1,83 @@
+---
+// 친구가 보낸 결과 링크. 채팅방 미리보기(og:image)에 그 화가의 카드가 떠요. ?p=일치도
+import Base from '../../../../layouts/Base.astro';
+import { TYPES, TYPE_ORDER, ARTIST, img } from '../../../../data/eye';
+import { url } from '../../../../lib/url';
+import { SITE } from '../../../../data/site';
+
+export function getStaticPaths() {
+  return TYPE_ORDER.map((code) => ({ params: { id: ARTIST[code].id }, props: { code } }));
+}
+const { code } = Astro.props as { code: string };
+const t = TYPES[code];
+const x = ARTIST[code];
+const w = x.works[0];
+---
+<Base
+  title={`친구와 가장 잘 맞는 화가는 「${t.artist}」`}
+  description={`${t.line}. 나와 맞는 화가는 누구일까? 질문 9개 + 그림 월드컵 · 4분`}
+  image={`${SITE.url}/og/eye/${x.id}.jpg`}
+  noindex
+>
+  <article class="friend" style={`--tc:${t.color}`}>
+    <figure class="art">
+      <img src={img(w.file, 960)} alt={`${w.title}, ${w.artist}`} referrerpolicy="no-referrer" />
+      <figcaption>「{w.title}」 {w.year}</figcaption>
+    </figure>
+    <div class="txt">
+      <p class="label"><span class="dot"></span>친구와 가장 잘 맞는 화가</p>
+      <h1>{t.artist}</h1>
+      <p class="meta">{x.years} · {x.from}<span class="pct" data-pct hidden></span></p>
+      <p class="line">{t.line}</p>
+      <ul class="chips">{x.keywords.map((c) => <li>{c}</li>)}</ul>
+      <div class="ask">
+        <p class="ask-t">나와 맞는 화가는 누구일까?</p>
+        <p class="ask-s">질문 9개에 답하고, 이름을 가린 그림 월드컵을 치러 보세요. 4분이면 돼요.</p>
+        <a class="cta" href={url('/studio/eye/')}>나도 찾아보기</a>
+      </div>
+    </div>
+  </article>
+  <section class="others wrap">
+    <p class="label">이 중 한 명이 당신과 닮았어요</p>
+    <ul>
+      {TYPE_ORDER.map((c) => <li class:list={{ me: c === code }} style={`--c:${TYPES[c].color}`}><i></i>{TYPES[c].artist}</li>)}
+    </ul>
+  </section>
+</Base>
+
+<script>
+  const p = Number(new URLSearchParams(location.search).get('p'));
+  const el = document.querySelector<HTMLElement>('[data-pct]');
+  if (el && p >= 1 && p <= 99) { el.textContent = ` · 일치도 ${Math.round(p)}%`; el.hidden = false; }
+</script>
+
+<style>
+  .friend { display: grid; grid-template-columns: 1fr 1fr; min-height: 70vh; }
+  .art { margin: 0; background: var(--tc); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: clamp(28px, 6vw, 64px); }
+  .art img { max-width: 100%; max-height: 58vh; object-fit: contain; box-shadow: 0 30px 60px -24px rgba(0,0,0,.6); animation: rise 1s var(--ease) both; }
+  .art figcaption { color: rgba(255,255,255,.85); font-size: 13px; font-weight: 600; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  .txt { padding: clamp(28px, 6vw, 64px); display: flex; flex-direction: column; justify-content: center; }
+  h1 { font-size: clamp(38px, 7vw, 64px); font-weight: 800; letter-spacing: -0.055em; line-height: 1.1; margin: 12px 0 8px; word-break: keep-all; }
+  .meta { font-size: 15px; color: var(--muted); margin: 0 0 14px; }
+  .pct { color: var(--ink); font-weight: 800; }
+  .line { font-size: 18px; font-weight: 600; color: var(--ink-2); margin: 0 0 16px; word-break: keep-all; }
+  .chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0 0 32px; }
+  .chips li { border: 1px solid var(--ink); border-radius: 99px; padding: 5px 13px; font-size: 13px; font-weight: 700; }
+  .ask { border-top: 1px solid var(--ink); padding-top: 22px; }
+  .ask-t { font-size: 22px; font-weight: 800; letter-spacing: -0.04em; margin: 0 0 6px; }
+  .ask-s { font-size: 14px; color: var(--ink-2); margin: 0 0 18px; word-break: keep-all; }
+  .cta { display: inline-flex; align-items: center; justify-content: center; min-height: 54px; padding: 0 40px; border-radius: 999px; background: var(--ink); color: var(--wall); font-weight: 700; font-size: 16px; transition: background .3s; }
+  @media (hover: hover) { .cta:hover { background: var(--accent); } }
+  .others { padding-top: 48px; padding-bottom: 64px; }
+  .others ul { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 12px 0 0; }
+  .others li { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 99px; color: var(--ink-2); }
+  .others li i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+  .others li.me { border-color: var(--ink); color: var(--ink); font-weight: 700; }
+  @media (max-width: 760px) {
+    .friend { grid-template-columns: 1fr; min-height: 0; }
+    .art img { max-height: 42vh; }
+    .ask { text-align: center; }
+    .cta { width: 100%; }
+  }
+</style>
