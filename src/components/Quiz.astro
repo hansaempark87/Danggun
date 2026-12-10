@@ -18,7 +18,7 @@ const { question, answer, id } = Astro.props;
 <style>
   .quiz { background: var(--ink); color: var(--wall); padding: clamp(24px, 3vw, 40px); margin: 48px 0; }
   .label { color: #a9a69e; }
-  .q { font-size: clamp(20px, 2vw, 26px); line-height: 1.5; letter-spacing: -0.035em; font-weight: 700; margin: 10px 0 20px; }
+  .q { font-size: clamp(20px, 2vw, 26px); line-height: 1.5; letter-spacing: -0.035em; font-weight: 700; margin: 10px 0 20px; text-wrap: balance; }
   .hint { margin: 0; color: #c9c6be; font-size: 14px; }
   .reveal-btn {
     border: 1px solid var(--wall); border-radius: 999px; padding: 12px 22px; min-height: 44px; font-size: 14px; font-weight: 600;
