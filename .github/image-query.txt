@@ -1,0 +1,15 @@
+txt:Kaiser|https://en.wikipedia.org/wiki/The_Steerage
+txt:returning|https://en.wikipedia.org/wiki/The_Steerage
+txt:Cosmati|https://en.wikipedia.org/wiki/The_Ambassadors_(Holbein)
+txt:Selve|https://en.wikipedia.org/wiki/The_Ambassadors_(Holbein)
+txt:copies|https://en.wikipedia.org/wiki/Moulin_Rouge:_La_Goulue
+txt:glutton|https://en.wikipedia.org/wiki/La_Goulue
+txt:Sala|https://en.wikipedia.org/wiki/Casa_Batll%C3%B3
+txt:Discord|https://en.wikipedia.org/wiki/Casa_Batll%C3%B3
+txt:corner|https://en.wikipedia.org/wiki/Black_Square_(painting)
+txt:coffin|https://en.wikipedia.org/wiki/Kazimir_Malevich
+txt:Prussian|https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa
+txt:Debussy|https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa
+txt:right to left|https://en.wikipedia.org/wiki/The_Great_Wave_off_Kanagawa
+txt:정조|https://ko.wikipedia.org/wiki/%EC%B1%85%EA%B0%80%EB%8F%84
+txt:정조|https://encykorea.aks.ac.kr/Article/E0071143
