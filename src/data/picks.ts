@@ -11,7 +11,7 @@ export type Pick = {
   tags?: string[]; // 그림 타입 테스트와 연결: 어울리는 축 글자(F느낌 R이유 C고요 H열기 P현실 I상상 D몰입 E탐험)
 };
 
-export const PICKS_WEEK = '2026-12-07';
+export const PICKS_WEEK = '2026-12-14';
 
 export const PICKS: Pick[] = [
   {
@@ -20,7 +20,7 @@ export const PICKS: Pick[] = [
     start: '2026-09-16',
     end: '2026-12-27',
     why: '누적 관람객 10만 명을 넘긴 화제의 특별전. 국보 〈금강전도〉를 비롯한 216점이 나왔고, 관람객 절반 이상이 다른 지역에서 찾아올 만큼 반응이 좋아요.',
-    info: '월요일 휴관 · 곧 끝나요',
+    info: '월요일 휴관 · 12월 27일 종료, 남은 기간 2주',
     url: 'https://nol.yanolja.com/ticket/products/26011790',
     tags: ['C', 'P', 'F'],
   },
@@ -39,7 +39,7 @@ export const PICKS: Pick[] = [
     venue: '대구미술관',
     start: '2026-11-17',
     end: '2027-03-14',
-    why: '프랑스 릴 메트로폴 현대미술관(LaM)과 함께 만든 국제 교류전. 피카소·모딜리아니부터 키키 스미스까지 ‘초상’ 90여 점을 한자리에서 봐요. 새로 열려 입소문이 막 시작된 전시예요.',
+    why: '프랑스 릴 메트로폴 현대미술관(LaM)과 함께 만든 국제 교류전. 피카소·모딜리아니부터 키키 스미스까지 ‘초상’ 90여 점을 한자리에서 봐요.',
     info: '월요일 휴관 · 성인 10,000원',
     url: 'https://daeguartmuseum.or.kr/index.do?menu_id=00000729',
     tags: ['I', 'F', 'E'],
