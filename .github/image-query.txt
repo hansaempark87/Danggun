@@ -1,4 +1,0 @@
-txt:하이퍼리얼리즘|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=list&exhiTp=N
-txt:기간|https://gyeongju.museum.go.kr/kor/html/sub02/0202.html
-txt:전시기간|https://jma.jeonnam-gwangju.go.kr/www/9
-txt:공생 직조|https://www.busan.go.kr/moca/exhibition02/1714074
