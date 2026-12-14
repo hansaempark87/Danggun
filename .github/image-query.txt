@@ -1,4 +1,1 @@
-txt:이명미|https://daeguartmuseum.or.kr/index.do?menu_id=00000729
-txt:전시 기간|https://daeguartscenter.or.kr/
-txt:울산 문화유산〉|https://www.ulsan.go.kr/s/museum/event/siView.do?mId=001003002001000000&unqId=MUSM_000000000001245
-txt:진행중|https://www.ulsan.go.kr/s/museum/contents.ulsan?mId=001003002001000000
+txt:묻고 답하기 이용약관 이용약관 예약 안내페이지 예약 안내페이지 Information|https://www.ulsan.go.kr/s/museum/event/siView.do?mId=001003002001000000&unqId=MUSM_000000000001245
