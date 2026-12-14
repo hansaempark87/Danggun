@@ -1,7 +1,4 @@
-txt:전시기간|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=view&exhiCd=001&lang=kor&eSeq=957
-txt:전시기간|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=view&exhiCd=001&lang=kor&eSeq=963
-a:20|https://jma.jeonnam-gwangju.go.kr/www/9
-txt:부산시립미술관|https://www.busan.com/view/busan/view.php?code=2026111201145511903
-a:전시|https://gyeongju.museum.go.kr/site/kor/
-a:전시|https://gimhae.museum.go.kr/
-a:20|https://www.busan.go.kr/moca/exhibition01
+txt:하이퍼리얼리즘|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=list&exhiTp=N
+txt:기간|https://gyeongju.museum.go.kr/kor/html/sub02/0202.html
+txt:전시기간|https://jma.jeonnam-gwangju.go.kr/www/9
+txt:공생 직조|https://www.busan.go.kr/moca/exhibition02/1714074
