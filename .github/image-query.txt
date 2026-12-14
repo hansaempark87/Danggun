@@ -1,11 +1,9 @@
-txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=
-txt:전시|https://art.busan.go.kr/
-txt:공생|https://www.busan.go.kr/moca/exhibition02/1714074
-txt:기간|https://www.leeumhoam.org/hoam/exhibition/96?params=Y
-txt:조안 조나스|https://njp.ggcf.kr/
-txt:작은 것으로부터|https://gmoma.ggcf.kr/
-txt:현재전시|https://www.acc.go.kr/main/exhibition.do?PID=0202
-txt:고귀하고|https://www.jma.go.kr/
-txt:훈맹정음|https://www.mcst.go.kr/kor/s_culture/culture/cultureView.jsp?pSeq=71930
-txt:전시|https://www.museumsan.org/
+txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=2
+txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=3
+txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=4
+a:전시|https://art.busan.go.kr/
+a:전시|https://www.busan.go.kr/moca/index
+txt:기간|https://www.acc.go.kr/main/exhibition.do?PID=0202&action=Read&bnkey=EM_0000009382
+a:전시|https://artmuse.gwangju.go.kr/
+a:전시|https://artmuseum.jeonnam.go.kr/
 txt:전시|https://jmoa.jeju.go.kr/
