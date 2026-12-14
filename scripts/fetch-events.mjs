@@ -12,7 +12,7 @@ const OUT = 'src/data/events.json';
 const BASE = 'https://apis.data.go.kr/B553457/cultureinfo';
 const MAIN = '대구';
 const DAYS = 60; // 앞으로 60일 안에 열려 있는 것
-const OTHER_LIMIT = 60; // 다른 지역은 최대 이만큼
+const OTHER_LIMIT = 60; // 공개 페이지 「다른 지역」 탭 맛보기용 (전체는 regions 에 지역별로 다 저장)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 if (!KEY) {
@@ -136,13 +136,18 @@ while (picked.length < OTHER_LIMIT && buckets.some((b) => b.length)) {
 }
 
 const daegu = daeguRaw.slice(0, 80);
-for (const e of [...daegu, ...picked]) await detail(e);
+for (const e of [...daegu, ...others]) await detail(e);
+
+// 지역별 전체 목록 (스튜디오 시범 페이지용): 제한 없이 다 저장
+const regions = {};
+for (const e of others.sort((a, b) => (a.end || '').localeCompare(b.end || ''))) (regions[e.area] ||= []).push(e);
 
 const data = {
   updatedAt: new Date().toISOString(),
   source: '한국문화정보원 문화정보 (공공데이터포털)',
   range: { from: ymd(FROM), to: ymd(TO) },
   daegu: daegu.sort((a, b) => (a.end || '').localeCompare(b.end || '')),
+  regions,
   others: picked.sort((a, b) => a.area.localeCompare(b.area) || (a.end || '').localeCompare(b.end || '')),
 };
 
@@ -157,5 +162,5 @@ if (strip(prev) === strip(next)) {
   console.log('바뀐 내용이 없어요.');
 } else {
   writeFileSync(OUT, next);
-  console.log(`저장: 대구 ${data.daegu.length}건, 다른 지역 ${data.others.length}건`);
+  console.log(`저장: 대구 ${data.daegu.length}건, 다른 지역 ${data.others.length}건, 지역별 전체 ${others.length}건`, Object.entries(regions).map(([k, v]) => `${k} ${v.length}`).join(', '));
 }

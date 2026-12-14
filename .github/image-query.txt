@@ -1,0 +1,10 @@
+txt:전시|https://www.mmca.go.kr/exhibitions/progressList.do
+a:전시|https://www.mmca.go.kr/exhibitions/progressList.do
+txt:현재 전시|https://sema.seoul.go.kr/kr/whatson/landing
+a:2026|https://sema.seoul.go.kr/kr/whatson/exhibition/list
+txt:특별전시|https://www.museum.go.kr/MUSEUM/contents/M0202010000.do
+a:전시|https://www.leeum.org/exhibition/exhibition01.asp
+a:전시|https://www.sac.or.kr/site/main/home
+a:전시|https://craftmuseum.seoul.go.kr/main
+a:전시|https://museum.seoul.go.kr/www/NR_index.do?sso=ok
+a:전시|https://apma.amorepacific.com/main.do
