@@ -1,0 +1,40 @@
+# 매일 아침 공연예술통합전산망(KOPIS)에서 전국 공연을 받아 src/data/kopis.json 을 갱신해요.
+# 필요: 저장소 Secrets 의 KOPIS_API_KEY
+name: fetch-kopis
+
+on:
+  schedule:
+    - cron: '50 20 * * *' # UTC 20:50 = KST 05:50 매일
+  push:
+    branches: [claude/nifty-lovelace-s4p89h]
+    paths: ['scripts/fetch-kopis.mjs', '.github/workflows/fetch-kopis.yml', '.github/kopis-run.txt']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fetch-kopis
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.23.5'
+      - name: Fetch performances from KOPIS
+        run: node scripts/fetch-kopis.mjs
+        env:
+          KOPIS_API_KEY: ${{ secrets.KOPIS_API_KEY }}
+      - name: Commit if changed
+        run: |
+          [ -f src/data/kopis.json ] || { echo "파일 없음"; exit 0; }
+          git add src/data/kopis.json
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          git config user.name "weekdayart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update KOPIS performances $(TZ=Asia/Seoul date +%F)"
+          for i in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; sleep $((i*5)); done
