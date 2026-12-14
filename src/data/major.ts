@@ -10,12 +10,14 @@ export type Major = {
   url: string; // 공식 안내 페이지
 };
 
-export type Region = { key: string; name: string; checked: string; majors: Major[] };
+// match: 공공데이터·KOPIS 지역 이름 중 이 지역으로 볼 것
+export type Region = { key: string; name: string; match: string[]; checked?: string; majors: Major[] };
 
 export const REGIONS: Region[] = [
   {
     key: 'daegu',
     name: '대구',
+    match: ['대구'],
     checked: '2026-12-14',
     majors: [
       {
@@ -85,8 +87,131 @@ export const REGIONS: Region[] = [
     ],
   },
   {
+    key: 'seoul',
+    name: '서울',
+    match: ['서울'],
+    checked: '2026-12-14',
+    majors: [
+      {
+        title: '서도호',
+        venue: '국립현대미술관 서울',
+        place: '지하1층 3·4·5전시실, 2층 MMCA 스튜디오',
+        start: '2026-08-27',
+        end: '2027-02-09',
+        note: '대학 시절 작업부터 최근작까지 500여 점을 모은 대규모 개인전',
+        url: 'https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601200002041',
+      },
+      {
+        title: '서도호의 현장들',
+        venue: '국립현대미술관 서울',
+        start: '2026-11-11',
+        end: '2027-01-10',
+        url: 'https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=1&exhId=202610270002108',
+      },
+      {
+        title: '파리의 이방인',
+        venue: '국립현대미술관 덕수궁',
+        start: '2026-12-17',
+        end: '2027-05-09',
+        note: '1925년 파리로 건너간 이종우부터 1950~70년대 프랑스로 간 한국 미술가들',
+        url: 'https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601120002030',
+      },
+      {
+        title: '마리 앙투아네트 스타일',
+        venue: '국립중앙박물관',
+        place: '특별전',
+        start: '2026-12-18',
+        end: '2027-03-31',
+        url: 'https://www.museum.go.kr/MUSEUM/contents/M0202020000.do?schM=view&menuId=current&exhiSpThemId=3763677&listType=gallery',
+      },
+      {
+        title: '천년의 봉인을 열다 — 돈황 불교 사경',
+        venue: '국립중앙박물관',
+        place: '세계문화관 중앙아시아실',
+        start: '2026-10-23',
+        end: '2027-01-24',
+        note: '소장품 특별공개',
+        url: 'https://www.museum.go.kr/MUSEUM/contents/M0202010000.do',
+      },
+      {
+        title: '아는 사람만 아는 문인화가, 이인상',
+        venue: '국립중앙박물관',
+        place: '서화1실 테마전',
+        start: '2026-11-27',
+        end: '2027-03-14',
+        url: 'https://www.museum.go.kr/MUSEUM/contents/M0202010000.do',
+      },
+      {
+        title: '린 허쉬만 리슨: 나의 [나]들',
+        venue: '서울시립미술관 서소문본관',
+        place: '2·3층 전시실',
+        start: '2026-10-21',
+        end: '2027-02-21',
+        note: '미디어아트 선구자의 아시아 첫 미술관 개인전 · 무료',
+        url: 'https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1559068',
+      },
+      {
+        title: '요모조모 이슬기',
+        venue: '서울시립미술관 서소문본관',
+        place: '1층 전시실',
+        start: '2026-11-26',
+        end: '2027-02-28',
+        note: '무료',
+        url: 'https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1596752',
+      },
+      {
+        title: '구정아: 우스모스',
+        venue: '리움미술관',
+        place: 'M2, 로비, 고미술 상설전시실',
+        start: '2026-09-05',
+        end: '2026-12-27',
+        note: '작가의 국내 최대 규모 개인전',
+        url: 'https://www.leeumhoam.org/leeum',
+      },
+      {
+        title: '스페인 미술 500년: 빛과 어둠의 연대기',
+        venue: '예술의전당 한가람디자인미술관',
+        start: '2026-09-22',
+        end: '2027-01-20',
+        url: 'https://www.sac.or.kr/site/main/show/show_view?SN=77679',
+      },
+      {
+        title: '다비드 자맹',
+        venue: '예술의전당 한가람미술관',
+        place: '제7전시실',
+        start: '2026-12-10',
+        end: '2027-03-28',
+        url: 'https://www.sac.or.kr/site/main/show/show_view?SN=78072',
+      },
+      {
+        title: '툴루즈 로트렉과 수잔 발라동: 몽마르트르의 화가들',
+        venue: '세종문화회관 미술관',
+        start: '2026-11-07',
+        end: '2027-02-09',
+        url: 'https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37771&menuNo=200558&sdate=2026-11-12&searchWrd=&searchSort=1&searchGenreCdData=&searchCnd=1&edate=2026-12-12&searchPackage=&pageIndex=1',
+      },
+      {
+        title: '에퀴녹스: 추분_춘분',
+        venue: '서울공예박물관',
+        place: '전시1동 3층 기획전시실',
+        start: '2026-09-22',
+        end: '2027-03-07',
+        url: 'https://craftmuseum.seoul.go.kr/exhibit/plan/view/194',
+      },
+      {
+        title: '독대 獨對 — 안중근이 남긴 여덟 글자',
+        venue: '국립고궁박물관',
+        start: '2026-10-27',
+        end: '2026-12-27',
+        note: '무료',
+        url: 'https://www.gogung.go.kr/gogung/bbs/BMSR00002/view.do?boardId=7019&nextBoardId=&preBoardId=&menuNo=800040&gubunCd=&pageIndex=1',
+      },
+    ],
+  },
+  {
     key: 'ulsan',
     name: '울산',
+    match: ['울산'],
     checked: '2026-12-14',
     majors: [
       {
@@ -123,4 +248,19 @@ export const REGIONS: Region[] = [
       },
     ],
   },
+  ...([
+    ['gyeonggi', '경기', ['경기']],
+    ['incheon', '인천', ['인천']],
+    ['busan', '부산', ['부산']],
+    ['gyeongbuk', '경북', ['경북']],
+    ['gyeongnam', '경남', ['경남']],
+    ['gwangju', '광주·전남', ['광주', '전남', '광주·전남', '전남광주통합특별시']],
+    ['daejeon', '대전', ['대전']],
+    ['sejong', '세종', ['세종']],
+    ['gangwon', '강원', ['강원']],
+    ['chungbuk', '충북', ['충북']],
+    ['chungnam', '충남', ['충남']],
+    ['jeonbuk', '전북', ['전북']],
+    ['jeju', '제주', ['제주']],
+  ] as const).map(([key, name, match]) => ({ key, name, match: [...match], majors: [] })),
 ];

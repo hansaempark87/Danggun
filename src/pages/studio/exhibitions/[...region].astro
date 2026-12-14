@@ -30,14 +30,15 @@ type Item = {
 type Ev = { title: string; start: string; end: string; place: string; realm: string; area: string; thumb?: string; url?: string; price?: string };
 type Kp = { title: string; start: string; end: string; place: string; area: string; genre: string; poster: string; url: string };
 
-const fromEvents = ((key === 'daegu' ? EVENTS.daegu : EVENTS.others.filter((e) => e.area === region.name)) as Ev[]).map(
+const REG = (EVENTS as unknown as { regions?: Record<string, Ev[]> }).regions ?? {};
+const fromEvents = ((key === 'daegu' ? EVENTS.daegu : region.match.flatMap((a) => REG[a] ?? [])) as Ev[]).map(
   (e): Item => ({
     title: e.title.replace(/^\[[^\]]*\]\s*/, ''), start: e.start, end: e.end || e.start, place: e.place,
     kind: /전시|미술/.test(e.realm) ? '전시' : '공연', genre: e.realm, thumb: e.thumb ?? '', url: e.url ?? '',
     price: e.price ?? '', src: '문화정보원',
   }),
 );
-const fromKopis = (KOPIS.items as Kp[]).filter((k) => k.area === region.name).map(
+const fromKopis = (KOPIS.items as Kp[]).filter((k) => region.match.includes(k.area)).map(
   (k): Item => ({
     title: k.title.replace(/\s*\[[^\]]*\]\s*/g, ' ').trim(), start: k.start, end: k.end, place: k.place,
     kind: '공연', genre: k.genre, thumb: k.poster, url: k.url, price: '', src: 'KOPIS',
@@ -59,13 +60,19 @@ items.sort((a, b) => a.end.localeCompare(b.end) || a.start.localeCompare(b.start
 const counts = { 전시: items.filter((i) => i.kind === '전시').length, 공연: items.filter((i) => i.kind === '공연').length };
 
 const majors = region.majors.filter((m) => m.end >= today).sort((a, b) => a.end.localeCompare(b.end));
+const MAJOR_SHOW = 6;
 const isPick = (m: Major) => PICKS.some((p) => p.end >= today && p.end === m.end && norm(p.title).startsWith(norm(m.title).slice(0, 6)));
 const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).toISOString().slice(0, 10).replaceAll('-', '.') : '');
+const md = (s: string) => `${Number(s.slice(5, 7))}월 ${Number(s.slice(8, 10))}일`;
+const PAGE = 24;
+// 전시가 많은 지역(서울 등)은 공연에 묻히지 않게 「전시」 탭을 먼저 보여줘요.
+const defaultKind = counts.전시 >= 20 ? '전시' : '전체';
 ---
 <Base title={`${region.name} 전시·공연 (시범)`} noindex>
   <section class="wrap head">
     <p class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</p>
     <h1 class="h2">지금, {region.name}에서 볼 수 있는 것들</h1>
+    <p class="sum">대표 전시 <b>{majors.length}</b> · 전시 <b>{counts.전시}</b> · 공연 <b>{counts.공연}</b></p>
     <nav class="regions" aria-label="지역">
       {REGIONS.map((r, i) => (
         <a href={url(i === 0 ? '/studio/exhibitions/' : `/studio/exhibitions/${r.key}/`)} aria-current={r.key === key ? 'page' : undefined}>{r.name}</a>
@@ -73,23 +80,27 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
     </nav>
   </section>
 
-  <section class="wrap majors" aria-labelledby="mj-h">
+  <section class="wrap majors" aria-labelledby="mj-h" data-mj>
     <h2 id="mj-h" class="label"><span class="dot"></span>대표 전시 · 미술관·박물관 메인 전시</h2>
-    {majors.length === 0 ? <p class="empty">확인된 대표 전시가 없어요.</p> : (
+    {majors.length === 0 ? (
+      <p class="empty">이 지역 대표 전시는 준비하고 있어요. 아래 전체 목록에서 먼저 찾아보세요.</p>
+    ) : (
       <ol>
-        {majors.map((m) => {
+        {majors.map((m, i) => {
           const d = left(m.end);
+          const upcoming = m.start > today;
           return (
-            <li>
+            <li class:list={{ extra: i >= MAJOR_SHOW }}>
               <a href={m.url} target="_blank" rel="noopener">
                 <span class="badges">
+                  {upcoming && <span class="b new">{md(m.start)} 개막</span>}
                   {d <= 14 && <span class="b soon">곧 끝나요 · {d <= 0 ? '오늘 끝' : `D-${d}`}</span>}
                   {isPick(m) && <span class="b pick">이번 주 추천</span>}
                 </span>
                 <span class="mvenue">{m.venue}{m.place ? ` · ${m.place}` : ''}</span>
                 <span class="mtitle">{m.title}</span>
                 {m.note && <span class="mnote">{m.note}</span>}
-                <span class="mmeta">{fmt(m.start)} — {fmt(m.end)}{d > 14 ? ` · ${d}일 남음` : ''}</span>
+                <span class="mmeta">{fmt(m.start)} — {fmt(m.end)}{!upcoming && d > 14 ? ` · ${d}일 남음` : ''}</span>
                 <span class="mgo">공식 안내 ↗</span>
               </a>
             </li>
@@ -97,22 +108,33 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
         })}
       </ol>
     )}
-    <p class="src">대표 전시는 각 기관 공식 페이지에서 {region.checked.replaceAll('-', '.')}에 직접 확인했어요.</p>
+    {majors.length > MAJOR_SHOW && (
+      <button type="button" class="more" data-mj-more aria-expanded="false">대표 전시 {majors.length - MAJOR_SHOW}개 더 보기</button>
+    )}
+    {region.checked && <p class="src">대표 전시는 각 기관 공식 페이지에서 {region.checked.replaceAll('-', '.')}에 확인했어요. 끝나는 날이 가까운 순서예요.</p>}
   </section>
 
-  <section class="wrap board" data-sb>
+  <section class="wrap board" data-sb data-page={PAGE}>
     <h2 class="label"><span class="dot"></span>전체 목록 · 끝나는 날 순</h2>
-    <div class="chips">
-      {[['전체', items.length], ['전시', counts.전시], ['공연', counts.공연]].map(([k, n], i) => (
-        <button type="button" class:list={['chip', { on: i === 0 }]} data-kind={k}>{k} <b>{n}</b></button>
-      ))}
-      <span class="sep" aria-hidden="true"></span>
-      <button type="button" class="chip" data-when="soon">7일 안에 끝나요</button>
-      <button type="button" class="chip" data-when="week">이번 주에 볼 수 있어요</button>
+    <div class="tools">
+      <div class="chips" role="group" aria-label="종류">
+        {[['전체', items.length], ['전시', counts.전시], ['공연', counts.공연]].map(([k, n]) => (
+          <button type="button" class:list={['chip', { on: k === defaultKind }]} data-kind={k} aria-pressed={k === defaultKind ? 'true' : 'false'}>{k} <b>{n}</b></button>
+        ))}
+      </div>
+      <div class="chips" role="group" aria-label="기간">
+        <button type="button" class="chip" data-when="soon" aria-pressed="false">7일 안에 끝나요</button>
+        <button type="button" class="chip" data-when="week" aria-pressed="false">이번 주에 볼 수 있어요</button>
+      </div>
+      <label class="search">
+        <span class="sr">제목·장소 검색</span>
+        <input type="search" placeholder="제목이나 장소로 찾기 (예: 미술관)" data-q />
+      </label>
     </div>
+    <p class="count" data-count aria-live="polite"></p>
     <ol class="evs">
       {items.map((e) => (
-        <li class="ev" data-k={e.kind} data-soon={String(left(e.end) <= 7)} data-week={String(e.start <= weekEnd)}>
+        <li class="ev" data-k={e.kind} data-soon={String(left(e.end) <= 7)} data-week={String(e.start <= weekEnd)} data-t={`${e.title} ${e.place}`.toLowerCase()}>
           {e.thumb ? <img src={e.thumb} alt="" loading="lazy" referrerpolicy="no-referrer" /> : <span class="ph">{e.kind}</span>}
           <div class="body">
             <p class="tag">
@@ -132,6 +154,7 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
       ))}
     </ol>
     <p class="empty" data-empty hidden>조건에 맞는 항목이 없어요.</p>
+    <button type="button" class="more" data-more hidden></button>
     <p class="src">
       출처: 한국문화정보원 문화정보({kstDate(EVENTS.updatedAt)} 업데이트), 공연예술통합전산망 KOPIS({kstDate(KOPIS.updatedAt)} 업데이트).
       두 곳에 모두 있는 공연은 하나만 보여요.
@@ -141,30 +164,58 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
 
 <script>
   function init() {
+    const mj = document.querySelector<HTMLElement>('[data-mj]');
+    const mjMore = mj?.querySelector<HTMLButtonElement>('[data-mj-more]');
+    if (mj && mjMore && !mj.dataset.ready) {
+      mj.dataset.ready = '1';
+      const label = mjMore.textContent ?? '';
+      mjMore.addEventListener('click', () => {
+        const open = mj.classList.toggle('open');
+        mjMore.setAttribute('aria-expanded', String(open));
+        mjMore.textContent = open ? '대표 전시 접기' : label;
+      });
+    }
+
     const b = document.querySelector<HTMLElement>('[data-sb]');
     if (!b || b.dataset.ready) return;
     b.dataset.ready = '1';
-    let kind = '전체';
+    const PAGE = Number(b.dataset.page) || 24;
+    let kind = b.querySelector<HTMLElement>('[data-kind].on')?.dataset.kind ?? '전체';
     let when = '';
+    let q = '';
+    let limit = PAGE;
+    const more = b.querySelector<HTMLButtonElement>('[data-more]')!;
+    const count = b.querySelector<HTMLElement>('[data-count]')!;
     const apply = () => {
       let n = 0;
       b.querySelectorAll<HTMLElement>('.ev').forEach((li) => {
-        const ok = (kind === '전체' || li.dataset.k === kind) && (!when || li.dataset[when] === 'true');
-        li.hidden = !ok;
+        const ok = (kind === '전체' || li.dataset.k === kind) && (!when || li.dataset[when] === 'true') && (!q || li.dataset.t!.includes(q));
+        li.hidden = !ok || n >= limit;
         if (ok) n++;
       });
       b.querySelector<HTMLElement>('[data-empty]')!.hidden = n > 0;
+      const shown = Math.min(n, limit);
+      count.textContent = n ? `${n}개 중 ${shown}개 보는 중` : '';
+      more.hidden = n <= limit;
+      more.textContent = `${Math.min(PAGE, n - limit)}개 더 보기`;
     };
+    const reset = () => { limit = PAGE; apply(); };
     b.querySelectorAll<HTMLElement>('[data-kind]').forEach((btn) => btn.addEventListener('click', () => {
       kind = btn.dataset.kind!;
-      b.querySelectorAll('[data-kind]').forEach((x) => x.classList.toggle('on', x === btn));
-      apply();
+      b.querySelectorAll('[data-kind]').forEach((x) => { x.classList.toggle('on', x === btn); x.setAttribute('aria-pressed', String(x === btn)); });
+      reset();
     }));
     b.querySelectorAll<HTMLElement>('[data-when]').forEach((btn) => btn.addEventListener('click', () => {
       when = when === btn.dataset.when ? '' : btn.dataset.when!;
-      b.querySelectorAll<HTMLElement>('[data-when]').forEach((x) => x.classList.toggle('on', x.dataset.when === when));
-      apply();
+      b.querySelectorAll<HTMLElement>('[data-when]').forEach((x) => { const on = x.dataset.when === when; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+      reset();
     }));
+    let t: number | undefined;
+    b.querySelector<HTMLInputElement>('[data-q]')!.addEventListener('input', (ev) => {
+      clearTimeout(t);
+      t = window.setTimeout(() => { q = (ev.target as HTMLInputElement).value.trim().toLowerCase(); reset(); }, 150);
+    });
+    more.addEventListener('click', () => { limit += PAGE; apply(); });
     apply();
   }
   init();
@@ -173,33 +224,49 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
 
 <style>
   .head { padding-top: clamp(32px, 5vw, 72px); padding-bottom: 28px; }
-  .head h1 { margin: 10px 0 20px; }
+  .head h1 { margin: 10px 0 8px; }
+  .sum { margin: 0 0 20px; font-size: 14px; color: var(--ink-2); }
+  .sum b { font-weight: 700; color: var(--ink); }
   .regions { display: flex; gap: 8px; flex-wrap: wrap; }
-  .regions a { border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px; font-size: 15px; font-weight: 700; min-height: 40px; }
+  .regions a { border: 1px solid var(--line); border-radius: 999px; padding: 7px 16px; font-size: 14px; font-weight: 700; min-height: 38px; display: inline-flex; align-items: center; white-space: nowrap; }
   .regions a[aria-current='page'] { background: var(--ink); color: var(--wall); border-color: var(--ink); }
+  @media (max-width: 640px) {
+    .regions { flex-wrap: nowrap; overflow-x: auto; margin: 0 calc(-1 * var(--pad)); padding: 0 var(--pad) 6px; scrollbar-width: none; }
+    .regions::-webkit-scrollbar { display: none; }
+  }
   .majors { margin-bottom: clamp(48px, 7vw, 88px); }
   .majors ol { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--ink); border-left: 1px solid var(--line); }
   .majors li { border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .majors li.extra { display: none; }
+  .majors.open li.extra { display: block; }
   .majors a { display: flex; flex-direction: column; gap: 7px; padding: 22px 22px 24px; height: 100%; transition: background .4s var(--ease), color .4s var(--ease); }
   @media (hover: hover) { .majors a:hover { background: var(--ink); color: var(--wall); } .majors a:hover .mnote, .majors a:hover .mmeta, .majors a:hover .mvenue { color: #c9c6be; } }
-  .badges { display: flex; gap: 6px; flex-wrap: wrap; min-height: 0; }
+  .badges { display: flex; gap: 6px; flex-wrap: wrap; }
   .badges:empty { display: none; }
   .b { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
   .b.soon { background: var(--accent); color: #fff; }
+  .b.new { background: var(--ink); color: var(--wall); }
   .b.pick { border: 1px solid currentColor; }
   .mvenue { font-size: 13px; font-weight: 600; color: var(--ink-2); }
   .mtitle { font-size: 20px; font-weight: 800; letter-spacing: -0.04em; line-height: 1.32; text-wrap: balance; }
-  .mnote { font-size: 14px; color: var(--ink-2); line-height: 1.6; }
+  .mnote { font-size: 14px; color: var(--ink-2); line-height: 1.6; text-wrap: pretty; }
   .mmeta { font-size: 13px; color: var(--muted); margin-top: auto; padding-top: 6px; font-variant-numeric: tabular-nums; }
   .mgo { font-size: 13px; font-weight: 700; }
+  .more { display: block; width: 100%; margin: 16px 0 0; padding: 14px; border: 1px solid var(--ink); font-size: 15px; font-weight: 700; min-height: 48px; }
+  @media (hover: hover) { .more:hover { background: var(--ink); color: var(--wall); } }
   .src { color: var(--muted); font-size: 12px; margin: 14px 0 0; line-height: 1.6; }
   .board h2 { margin: 0 0 4px; }
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin: 12px 0 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; }
   .chip { border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; font-size: 13px; min-height: 36px; }
   .chip b { font-weight: 600; margin-left: 2px; }
   .chip.on { background: var(--ink); color: var(--wall); border-color: var(--ink); }
-  .sep { width: 1px; height: 20px; background: var(--line); margin: 0 4px; }
-  .evs { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; border-top: 1px solid var(--ink); }
+  .search { flex: 1 1 240px; display: block; }
+  .search input { width: 100%; min-height: 40px; border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font: inherit; font-size: 14px; background: transparent; color: inherit; }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; border-color: transparent; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .count { margin: 14px 0 0; font-size: 13px; color: var(--muted); min-height: 1em; }
+  .evs { list-style: none; margin: 10px 0 0; padding: 0; display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 32px; border-top: 1px solid var(--ink); }
   .ev[hidden] { display: none; }
   .ev { display: grid; grid-template-columns: 96px 1fr; gap: 16px; padding: 20px 0; border-bottom: 1px solid var(--line); }
   .ev img, .ph { width: 96px; height: 128px; object-fit: cover; background: var(--line); }
@@ -217,5 +284,5 @@ const kstDate = (iso: string) => (iso ? new Date(Date.parse(iso) + 9 * 3600e3).t
   .links a { border-bottom: 1px solid var(--ink); }
   .empty { padding: 28px 0; color: var(--ink-2); margin: 0; }
   @media (max-width: 900px) { .majors ol { grid-template-columns: 1fr 1fr; } .evs { grid-template-columns: 1fr; } }
-  @media (max-width: 560px) { .majors ol { grid-template-columns: 1fr; } .majors a { padding: 18px 4px 20px 16px; } .sep { display: none; } }
+  @media (max-width: 560px) { .majors ol { grid-template-columns: 1fr; } .majors a { padding: 18px 4px 20px 16px; } }
 </style>
