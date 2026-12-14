@@ -111,7 +111,7 @@ const defaultKind = counts.전시 >= 20 ? '전시' : '전체';
     {majors.length > MAJOR_SHOW && (
       <button type="button" class="more" data-mj-more aria-expanded="false">대표 전시 {majors.length - MAJOR_SHOW}개 더 보기</button>
     )}
-    {region.checked && <p class="src">대표 전시는 각 기관 공식 페이지에서 {region.checked.replaceAll('-', '.')}에 확인했어요. 끝나는 날이 가까운 순서예요.</p>}
+    {region.checked && <p class="src">대표 전시는 {region.checked.replaceAll("-", ".")}에 기관 공식 페이지(일부는 공공데이터의 공식 링크나 언론 보도)로 확인했어요. 끝나는 날이 가까운 순서예요.</p>}
   </section>
 
   <section class="wrap board" data-sb data-page={PAGE}>
