@@ -121,6 +121,24 @@ if (existsSync(qfile)) {
       } catch (e) { console.log('  실패 ' + e); }
       continue;
     }
+    // a:키워드|URL  → 그 페이지에서 글자에 키워드가 들어간 링크(주소 찾기용)
+    if (q.startsWith('a:')) {
+      const [kw, u] = q.slice(2).split('|');
+      console.log(`\n=== 링크 찾기: ${u} (${kw})`);
+      try {
+        const res = await fetch(u, { headers: { ...UA, 'User-Agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126 Safari/537.36' } });
+        const html = await res.text();
+        const seen = new Set();
+        for (const m of html.matchAll(/<a\b[^>]*href=["']([^"'#]+)["'][^>]*>([\s\S]*?)<\/a>/gi)) {
+          const t = m[2].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+          if (!t.includes(kw) || seen.has(m[1])) continue;
+          seen.add(m[1]);
+          console.log(`  ${t.slice(0, 60)} → ${new URL(m[1].replace(/&amp;/g, '&'), res.url).href}`);
+          if (seen.size >= 15) break;
+        }
+      } catch (e) { console.log('  실패 ' + e); }
+      continue;
+    }
     // og:URL  → 그 페이지의 대표 이미지(og:image)와 큰 이미지 후보
     if (q.startsWith('og:')) {
       const u = q.slice(3);
