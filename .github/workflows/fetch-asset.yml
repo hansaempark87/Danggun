@@ -1,0 +1,35 @@
+# 공개 도메인 이미지를 사이트에 직접 올려요(외부 서버가 바로 불러가기를 막는 경우).
+# .github/asset-run.txt 에 「저장경로 URL」 한 줄씩 적어 푸시하면 내려받아 커밋해요.
+name: fetch-asset
+
+on:
+  push:
+    branches: [claude/nifty-lovelace-s4p89h]
+    paths: ['.github/asset-run.txt', '.github/workflows/fetch-asset.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download assets
+        run: |
+          while read -r path url; do
+            [ -z "$path" ] && continue
+            case "$path" in public/*) ;; *) echo "public/ 아래만 저장해요: $path"; exit 1;; esac
+            mkdir -p "$(dirname "$path")"
+            curl -fsSL -A "Mozilla/5.0 (weekdayart asset fetch)" -o "$path" "$url"
+            file "$path"; ls -la "$path"
+            file -b --mime-type "$path" | grep -q '^image/' || { echo "이미지가 아니에요: $path"; exit 1; }
+          done < .github/asset-run.txt
+      - name: Commit if changed
+        run: |
+          git add public
+          git diff --cached --quiet && { echo "변경 없음"; exit 0; }
+          git config user.name "weekdayart-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Add public-domain image assets"
+          for i in 1 2 3 4; do git pull --rebase origin "$GITHUB_REF_NAME" && git push && break; sleep $((i*5)); done
