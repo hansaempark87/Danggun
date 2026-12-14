@@ -1,5 +1,4 @@
-a:20|https://daeguartmuseum.or.kr/index.do?menu_id=00000729
-a:전시|https://daeguartscenter.or.kr/
-a:20|https://www.daeguartfactory.kr/front/exhibit/exhibit-list.php?sc_kind=2&sc_type=1
-a:20|https://www.ulsan.go.kr/s/uam/main.ulsan
-a:전시|https://www.ulsan.go.kr/s/museum/main.ulsan
+txt:이명미|https://daeguartmuseum.or.kr/index.do?menu_id=00000729
+txt:기획전시|https://daeguartscenter.or.kr/index.do?menu_id=00000351
+txt:위메이드|https://www.daeguartfactory.kr/front/exhibit/exhibit-view.php?sc_kind=2&sc_type=1&no=386
+txt:특별전|https://www.ulsan.go.kr/s/museum/event/siView.do?mId=001003002001000000&unqId=MUSM_000000000001245
