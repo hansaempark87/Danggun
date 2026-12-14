@@ -8,6 +8,20 @@ import { SITE } from '../data/site';
     <h1 class="display" data-reveal style="--i:1">평일 아침,<br />작품 한 점.</h1>
   </section>
   <section class="wrap body">
+    <figure class="art" data-reveal>
+      <a href="https://www.artic.edu/artworks/111902" target="_blank" rel="noopener" aria-label="시카고 미술관 작품 페이지 열기">
+        <img
+          src="https://www.artic.edu/iiif/2/6e09acba-ea41-b676-7a71-2cd62c8e4632/full/843,/0/default.jpg"
+          width="843" height="2024" loading="lazy" decoding="async"
+          alt="에드가 드가의 그림. 루브르 회화관에서 우산을 짚고 선 여성이 벽에 걸린 그림들을 바라보고, 앞에는 다른 여성이 안내 책자를 든 채 앉아 있다."
+        />
+      </a>
+      <figcaption>
+        <span class="t">에드가 드가, 〈루브르의 메리 커샛: 회화관〉</span>
+        <span>1885 · 에칭 위에 파스텔 · 시카고 미술관</span>
+        <span class="c">퍼블릭 도메인(CC0)</span>
+      </figcaption>
+    </figure>
     <div class="prose" data-reveal>
       <p class="lede"><strong>{SITE.name}</strong>은 당근 동네 모임에서 시작했어요. 사람이 붐비지 않는 평일에 대구의 미술관과 갤러리를 함께 걷는 모임이에요.</p>
       <h2>매주 월요일부터 금요일까지</h2>
@@ -25,8 +39,18 @@ import { SITE } from '../data/site';
 <style>
   .head { padding-top: clamp(40px, 6vw, 96px); padding-bottom: 56px; }
   .head h1 { margin-top: 16px; }
-  .body { border-top: 1px solid var(--ink); padding-top: 48px; }
-  .prose { max-width: 720px; margin-left: auto; }
+  .body { border-top: 1px solid var(--ink); padding-top: 48px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 720px); gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .prose { max-width: 720px; }
+  .art { margin: 0; position: sticky; top: 96px; max-width: 300px; }
+  .art img { display: block; width: 100%; height: auto; max-height: calc(100vh - 280px); object-fit: contain; object-position: left top; }
+  .art figcaption { display: flex; flex-direction: column; gap: 2px; margin-top: 12px; font-size: 12px; color: var(--muted); line-height: 1.55; }
+  .art .t { color: var(--ink); font-weight: 600; font-size: 13px; }
+  @media (max-width: 900px) {
+    .body { grid-template-columns: 1fr; gap: 36px; }
+    .art { position: static; max-width: none; display: grid; grid-template-columns: 112px 1fr; gap: 16px; align-items: end; }
+    .art img { max-height: none; }
+    .art figcaption { margin-top: 0; }
+  }
   .prose h2 { font-size: 22px; letter-spacing: -0.04em; margin: 44px 0 10px; }
   .prose p { color: var(--ink-2); font-size: 17px; }
   .contact { font-weight: 700; color: var(--ink) !important; }
