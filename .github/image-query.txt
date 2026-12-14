@@ -1,0 +1,2 @@
+txt:"data"|https://api.artic.edu/api/v1/artworks/search?q=Mary%20Cassatt%20at%20the%20Louvre%20Degas&fields=id,title,image_id,is_public_domain,artist_title,date_display,medium_display,dimensions&limit=6
+a:Cassatt|https://commons.wikimedia.org/w/index.php?search=Degas+Mary+Cassatt+at+the+Louvre&ns6=1
