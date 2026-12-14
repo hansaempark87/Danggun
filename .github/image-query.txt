@@ -1,5 +1,0 @@
-txt:기간|https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601200002041
-txt:기간|https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202512310002018
-txt:기간|https://www.mcst.go.kr/kor/s_culture/culture/cultureView.jsp?pSeq=64356
-txt:관조|https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160274&menuNo=200009
-txt:우스모스|https://www.d-art.co.kr/news/articleView.html?idxno=5881
