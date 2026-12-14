@@ -1,8 +1,5 @@
+txt:기간|https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202601200002041
 txt:기간|https://www.mmca.go.kr/exhibitions/exhibitionsDetail.do?exhFlag=2&exhId=202512310002018
-txt:전시기간|https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1559068
-txt:전시기간|https://sema.seoul.go.kr/kr/whatson/exhibition/detail?exNo=1596752
+txt:기간|https://www.mcst.go.kr/kor/s_culture/culture/cultureView.jsp?pSeq=64356
 txt:관조|https://culture.seoul.go.kr/culture/culture/cultureEvent/view.do?cultcode=160274&menuNo=200009
-txt:기간|https://www.leeumhoam.org/leeum/exhibition/93?params=Y
-txt:자맹|https://www.sac.or.kr/site/main/show/show_view?SN=78072
-a:2026|https://museum.seoul.go.kr/www/exhibitPlan/NR_exhibitPlanList.do?sso=ok
-a:서도호|https://www.mmca.go.kr/exhibitions/progressList.do
+txt:우스모스|https://www.d-art.co.kr/news/articleView.html?idxno=5881
