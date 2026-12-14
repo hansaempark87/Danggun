@@ -39,7 +39,7 @@ const field = (xml, name) => {
 async function call(op, params) {
   const qs = Object.entries(params).map(([k, v]) => `${k}=${encodeURIComponent(v)}`).join('&');
   const url = `${BASE}/${op}?serviceKey=${encodeURIComponent(KEY)}&${qs}`;
-  for (let attempt = 1; attempt <= 4; attempt++) {
+  for (let attempt = 1; attempt <= 6; attempt++) {
     try {
       const res = await fetch(url, { signal: AbortSignal.timeout(30000) });
       const text = await res.text();
@@ -53,9 +53,9 @@ async function call(op, params) {
       await sleep(400);
       return text;
     } catch (e) {
-      if (attempt === 4 || String(e.message).startsWith('API 거절')) throw e;
+      if (attempt === 6 || String(e.message).startsWith('API 거절')) throw e;
       console.log(`재시도(${attempt}) ${op}: ${e.message}`);
-      await sleep(3000 * attempt);
+      await sleep(8000 * attempt);
     }
   }
 }
