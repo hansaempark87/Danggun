@@ -1,0 +1,10 @@
+txt:현재전시|https://daeguartmuseum.or.kr/index.do?menu_id=00000729
+og:https://www.kansong.org/
+og:https://daegu.museum.go.kr/
+txt:전시|https://daegu.museum.go.kr/
+og:https://www.daeguartscenter.or.kr/
+og:https://www.daeguartfactory.kr/
+og:https://www.ulsan.go.kr/s/uam/main.ulsan
+txt:전시|https://www.ulsan.go.kr/s/uam/main.ulsan
+og:https://www.ulsan.go.kr/s/museum/main.ulsan
+txt:전시|https://www.ulsan.go.kr/s/museum/main.ulsan
