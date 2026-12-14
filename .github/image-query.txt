@@ -1,9 +1,7 @@
-txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=2
-txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=3
-txt:현재전시|https://museum.go.kr/MUSEUM/contents/M0207000000.do?museum=&pageIndex=4
-a:전시|https://art.busan.go.kr/
-a:전시|https://www.busan.go.kr/moca/index
-txt:기간|https://www.acc.go.kr/main/exhibition.do?PID=0202&action=Read&bnkey=EM_0000009382
-a:전시|https://artmuse.gwangju.go.kr/
-a:전시|https://artmuseum.jeonnam.go.kr/
-txt:전시|https://jmoa.jeju.go.kr/
+txt:전시기간|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=view&exhiCd=001&lang=kor&eSeq=957
+txt:전시기간|https://gjartmuse.jeonnam-gwangju.go.kr/pj/pjExhibit.php?pageID=artmuse0209000000&action=view&exhiCd=001&lang=kor&eSeq=963
+a:20|https://jma.jeonnam-gwangju.go.kr/www/9
+txt:부산시립미술관|https://www.busan.com/view/busan/view.php?code=2026111201145511903
+a:전시|https://gyeongju.museum.go.kr/site/kor/
+a:전시|https://gimhae.museum.go.kr/
+a:20|https://www.busan.go.kr/moca/exhibition01
