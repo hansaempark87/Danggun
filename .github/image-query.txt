@@ -1,0 +1,3 @@
+txt:인증키|https://www.kopis.or.kr/por/cs/openapi/openApiInfo.do?menuId=MNU_00074
+txt:인증키|https://www.kopis.or.kr/por/cs/openapi/openApiUseSend.do?menuId=MNU_00074
+txt:Open API|https://www.kopis.or.kr/por/main/main.do
