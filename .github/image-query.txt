@@ -1,6 +1,5 @@
-a:전시|https://daegu.museum.go.kr/
-a:전시|https://www.daeguartfactory.kr/front/
+a:20|https://daeguartmuseum.or.kr/index.do?menu_id=00000729
+a:전시|https://daeguartscenter.or.kr/
+a:20|https://www.daeguartfactory.kr/front/exhibit/exhibit-list.php?sc_kind=2&sc_type=1
+a:20|https://www.ulsan.go.kr/s/uam/main.ulsan
 a:전시|https://www.ulsan.go.kr/s/museum/main.ulsan
-og:https://daeguartmuseum.or.kr/index.do?menu_id=00000729
-og:https://kansong.org/
-og:https://daeguartscenter.or.kr/
