@@ -184,7 +184,7 @@ if (existsSync(qfile)) {
     }
     console.log(`\n=== Commons 검색: ${q}`);
     await sleep(1500);
-    const s = await api(base + `action=query&list=search&srnamespace=6&srlimit=6&srsearch=${encodeURIComponent(q)}`);
+    const s = await api(base + `action=query&list=search&srnamespace=6&srlimit=10&srsearch=${encodeURIComponent(q)}`);
     const titles = (s.query?.search || []).map((x) => x.title);
     if (!titles.length) { console.log('  (결과 없음)'); continue; }
     await sleep(1500);
