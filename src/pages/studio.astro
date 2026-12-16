@@ -33,6 +33,12 @@ const past = all.filter((p) => ymd(p.data.date) < today).reverse();
       <span>미술관·박물관 대표 전시 + KOPIS 공연까지 합친 전체 목록 →</span>
     </a>
 
+    <a class="trial-link" href={url('/studio/gallery/2026-12-16/')}>
+      <span class="label"><span class="dot"></span>시범 · 모임원에게는 아직 안 보여요</span>
+      <b>입체 작품 사진 슬라이드</b>
+      <span>건축·조각은 여러 각도 고화질 사진을 넘겨 봐요 (카사 바트요 5장 · 생각하는 사람 4장) →</span>
+    </a>
+
     {upcoming.length === 0 && <p class="note">예약된 글이 없어요.</p>}
     {upcoming.map((p) => (
       <article class:list={['item', { today: ymd(p.data.date) === today }]}>

@@ -39,7 +39,7 @@ function initReveal() {
 function initImages() {
   document.querySelectorAll<HTMLImageElement>('img.art-img').forEach((img) => {
     if (!once(img, 'Img')) return;
-    const holder = img.closest('.frame') ?? img.parentElement!;
+    const holder = img.closest('.slide, .frame') ?? img.parentElement!;
     const ok = () => img.classList.add('is-loaded');
     const fail = () => holder.classList.add('is-broken');
     if (img.complete) (img.naturalWidth > 0 ? ok : fail)();
@@ -103,9 +103,13 @@ function initFullArtwork() {
     if (!once(fig, 'Full')) return;
     const stage = fig.querySelector<HTMLElement>('.stage')!;
     const frame = fig.querySelector<HTMLElement>('.frame')!;
-    const img = frame.querySelector<HTMLImageElement>('img')!;
+    let img = frame.querySelector<HTMLImageElement>('img')!;
     const loupe = frame.querySelector<HTMLElement>('.loupe')!;
-    const zoomSrc = fig.dataset.zoom || img.src;
+    let zoomSrc = fig.dataset.zoom || img.src;
+    // 여러 장 슬라이드(입체 작품)
+    const track = frame.querySelector<HTMLElement>('[data-track]');
+    const slides = track ? [...track.querySelectorAll<HTMLElement>('[data-slide]')] : [];
+    let cur = 0;
     const btnLoupe = fig.querySelector<HTMLButtonElement>('[data-tool="loupe"]')!;
     const btnSpot = fig.querySelector<HTMLButtonElement>('[data-tool="spot"]')!;
     const btnViewer = fig.querySelector<HTMLButtonElement>('[data-tool="viewer"]')!;
@@ -156,10 +160,16 @@ function initFullArtwork() {
     });
 
     const move = (e: PointerEvent) => {
+      if ((e.target as Element).closest?.('.nav')) { frame.classList.remove('loupe-show'); return; }
+      // r: 액자, ir: 실제 사진이 보이는 자리(슬라이드에서는 액자 안에 맞춰 들어가요)
       const r = frame.getBoundingClientRect();
-      const x = Math.min(r.width, Math.max(0, e.clientX - r.left));
-      const y = Math.min(r.height, Math.max(0, e.clientY - r.top));
+      const ir = img.getBoundingClientRect();
+      const ix = Math.min(ir.width, Math.max(0, e.clientX - ir.left));
+      const iy = Math.min(ir.height, Math.max(0, e.clientY - ir.top));
+      const x = ix + ir.left - r.left;
+      const y = iy + ir.top - r.top;
       if (frame.classList.contains('loupe-on')) {
+        if (e.pointerType === 'mouse') frame.classList.add('loupe-show');
         let size = 220;
         let lx = x, ly = y;
         if (e.pointerType !== 'mouse') {
@@ -179,12 +189,12 @@ function initFullArtwork() {
         const half = size / 2;
         loupe.style.setProperty('--lx', `${lx}px`);
         loupe.style.setProperty('--ly', `${ly}px`);
-        loupe.style.backgroundSize = `${r.width * Z}px ${r.height * Z}px`;
-        loupe.style.backgroundPosition = `${-(x * Z - half)}px ${-(y * Z - half)}px`;
+        loupe.style.backgroundSize = `${ir.width * Z}px ${ir.height * Z}px`;
+        loupe.style.backgroundPosition = `${-(ix * Z - half)}px ${-(iy * Z - half)}px`;
       }
       if (frame.classList.contains('spot-on')) {
-        frame.style.setProperty('--sx', `${x}px`);
-        frame.style.setProperty('--sy', `${y}px`);
+        frame.style.setProperty('--sx', `${Math.min(r.width, Math.max(0, e.clientX - r.left))}px`);
+        frame.style.setProperty('--sy', `${Math.min(r.height, Math.max(0, e.clientY - r.top))}px`);
       }
     };
 
@@ -220,25 +230,93 @@ function initFullArtwork() {
       frame.style.setProperty('--sr', `${Math.min(280, Math.max(50, cur - e.deltaY * 0.2))}px`);
     }, { passive: false });
 
-    const open = () => openViewer();
-    stage.addEventListener('click', () => {
+    const open = () => {
+      const sl = slides[cur];
+      openViewer(sl ? { src: zoomSrc, alt: img.alt, cap: sl.dataset.cap || '' } : undefined);
+    };
+    stage.addEventListener('click', (e) => {
+      if ((e.target as Element).closest('.nav')) return;
       if (frame.classList.contains('spot-on') || frame.classList.contains('is-broken')) return;
+      if (slides[cur]?.classList.contains('is-broken')) return;
       // 모바일에서 돋보기로 끌어 보던 중에는 전체 화면을 열지 않아요
       if (touch && (dragged || frame.classList.contains('loupe-on'))) return;
       open();
     });
     btnViewer.addEventListener('click', open);
+
+    if (!track || slides.length < 2) return;
+    const prev = frame.querySelector<HTMLButtonElement>('[data-nav="-1"]')!;
+    const next = frame.querySelector<HTMLButtonElement>('[data-nav="1"]')!;
+    const count = frame.querySelector<HTMLElement>('[data-count]');
+    const thumbs = [...fig.querySelectorAll<HTMLButtonElement>('[data-thumb]')];
+    const caps = [...fig.querySelectorAll<HTMLElement>('[data-cap-i]')];
+
+    // 액자 비율은 대표 사진에 맞춰 한 번만 정해요(넘길 때 높이가 바뀌지 않게)
+    const first = slides[0].querySelector('img')!;
+    const setRatio = () => {
+      if (!first.naturalWidth) return;
+      const ar = Math.min(1.8, Math.max(0.62, first.naturalWidth / first.naturalHeight));
+      frame.style.setProperty('--ar', String(ar));
+    };
+    if (first.complete) setRatio(); else first.addEventListener('load', setRatio, { once: true });
+
+    const show = (i: number) => {
+      if (i === cur) return;
+      cur = i;
+      img = slides[i].querySelector('img')!;
+      zoomSrc = slides[i].dataset.zoom || img.src;
+      hiLoaded = false;
+      loupe.style.backgroundImage = `url("${img.currentSrc || img.src}")`;
+      frame.classList.remove('loupe-show');
+      if (frame.classList.contains('loupe-on')) loadHi();
+      prev.disabled = i === 0;
+      next.disabled = i === slides.length - 1;
+      if (count) count.textContent = `${i + 1} / ${slides.length}`;
+      thumbs.forEach((t, k) => t.setAttribute('aria-selected', String(k === i)));
+      thumbs[i]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      caps.forEach((c, k) => (c.hidden = k !== i));
+    };
+    const go = (i: number) => {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      track.scrollTo({ left: i * track.clientWidth, behavior: reduceMotion() ? 'auto' : 'smooth' });
+      show(i);
+    };
+    let raf = 0;
+    track.addEventListener('scroll', () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => show(Math.round(track.scrollLeft / Math.max(1, track.clientWidth))));
+    }, { passive: true });
+    [prev, next].forEach((b) => b.addEventListener('click', (e) => {
+      e.stopPropagation();
+      go(cur + Number(b.dataset.nav));
+    }));
+    thumbs.forEach((t, k) => t.addEventListener('click', () => go(k)));
+    track.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      go(cur + (e.key === 'ArrowRight' ? 1 : -1));
+    });
+    // 창 크기가 바뀌면 보던 사진에 다시 맞춰요
+    window.addEventListener('resize', () => track.scrollTo({ left: cur * track.clientWidth, behavior: 'auto' }));
   });
 }
 
+
 /* ── 전체 화면 뷰어 (확대/이동/핀치) ── */
-function openViewer() {
+function openViewer(pick?: { src: string; alt: string; cap: string }) {
   const dlg = document.querySelector<HTMLDialogElement>('[data-viewer]');
   if (!dlg) return;
   const canvas = dlg.querySelector<HTMLElement>('[data-viewer-canvas]')!;
   const img = dlg.querySelector<HTMLImageElement>('[data-viewer-img]')!;
   const pct = dlg.querySelector<HTMLElement>('[data-viewer-pct]')!;
-  if (!img.src) {
+  // 슬라이드에서 열면 지금 보던 사진을 크게 보여 줘요
+  if (pick) {
+    img.dataset.src = pick.src;
+    img.alt = pick.alt;
+    const cap = dlg.querySelector<HTMLElement>('.cap');
+    if (cap) cap.textContent = pick.cap;
+  }
+  if (img.getAttribute('src') !== img.dataset.src) {
     img.referrerPolicy = 'no-referrer';
     img.src = img.dataset.src!;
   }

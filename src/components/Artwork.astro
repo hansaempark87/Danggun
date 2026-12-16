@@ -5,13 +5,23 @@ interface Props {
   post: Post;
   mode?: 'card' | 'hero' | 'full';
   eager?: boolean;
+  /** 상세 화면에서 다른 각도 사진(gallery)을 슬라이드로 보여 줄지 */
+  gallery?: boolean;
 }
-const { post, mode = 'card', eager = false } = Astro.props;
+const { post, mode = 'card', eager = false, gallery = false } = Astro.props;
 const img = post.data.image!;
 const zoom = img.zoom ?? img.src;
 const vtName = `art-${post.id}`;
+const extra = mode === 'full' && gallery ? post.data.gallery : [];
+const slides = [
+  { src: img.src, zoom, alt: img.alt, caption: '', credit: img.credit, license: img.license },
+  ...extra.map((g) => ({ ...g, zoom: g.zoom ?? g.src })),
+];
+const many = slides.length > 1;
+// 썸네일은 작은 크기로 받아요(Commons ?width= 를 240으로)
+const thumb = (u: string) => (/[?&]width=\d+/.test(u) ? u.replace(/([?&]width=)\d+/, '$1240') : u);
 ---
-<figure class="art" data-art data-mode={mode} data-zoom={zoom}>
+<figure class="art" data-art data-mode={mode} data-zoom={zoom} data-gallery={many ? '' : undefined}>
   <div
     class="stage"
     data-tilt={mode !== 'full' ? '' : undefined}
@@ -19,26 +29,72 @@ const vtName = `art-${post.id}`;
     data-open-viewer={mode === 'full' ? '' : undefined}
   >
     <div class="frame" transition:name={vtName}>
-      <img
-        class="art-img"
-        src={img.src}
-        alt={img.alt}
-        loading={eager ? 'eager' : 'lazy'}
-        decoding="async"
-        referrerpolicy="no-referrer"
-      />
-      <div class="art-fallback">
-        <div>
-          <p class="label"><span class="dot"></span>Image</p>
-          <p>{post.data.title}{post.data.artist ? ` — ${post.data.artist}` : ''}</p>
-          <p>이미지를 불러오지 못했어요.</p>
+      {many ? (
+        <div class="track" data-track tabindex="0" aria-roledescription="슬라이드" aria-label={`사진 ${slides.length}장`}>
+          {slides.map((sl, i) => (
+            <div
+              class="slide"
+              data-slide={i}
+              data-zoom={sl.zoom}
+              data-cap={`${post.data.title}${sl.caption ? ` · ${sl.caption}` : ''} · ${sl.credit}`}
+              role="group"
+              aria-roledescription="슬라이드"
+              aria-label={`${i + 1} / ${slides.length}`}
+            >
+              <img
+                class="art-img"
+                src={sl.src}
+                alt={sl.alt}
+                loading={i === 0 && eager ? 'eager' : 'lazy'}
+                decoding="async"
+                referrerpolicy="no-referrer"
+                draggable="false"
+              />
+              <div class="art-fallback"><div><p class="label"><span class="dot"></span>Image</p><p>이미지를 불러오지 못했어요.</p></div></div>
+            </div>
+          ))}
         </div>
-      </div>
+      ) : (
+        <Fragment>
+        <img
+          class="art-img"
+          src={img.src}
+          alt={img.alt}
+          loading={eager ? 'eager' : 'lazy'}
+          decoding="async"
+          referrerpolicy="no-referrer"
+        />
+        <div class="art-fallback">
+          <div>
+            <p class="label"><span class="dot"></span>Image</p>
+            <p>{post.data.title}{post.data.artist ? ` — ${post.data.artist}` : ''}</p>
+            <p>이미지를 불러오지 못했어요.</p>
+          </div>
+        </div>
+        </Fragment>
+      )}
       <span class="sheen" aria-hidden="true"></span>
       {mode === 'full' && <span class="spot" aria-hidden="true"></span>}
       {mode === 'full' && <span class="loupe" aria-hidden="true"></span>}
+      {many && (
+        <Fragment>
+          <button type="button" class="nav prev" data-nav="-1" aria-label="이전 사진" disabled>‹</button>
+          <button type="button" class="nav next" data-nav="1" aria-label="다음 사진">›</button>
+          <span class="count label" data-count aria-live="polite">1 / {slides.length}</span>
+        </Fragment>
+      )}
     </div>
   </div>
+
+  {many && (
+    <div class="thumbs" role="tablist" aria-label="사진 고르기">
+      {slides.map((sl, i) => (
+        <button type="button" role="tab" class="thumb" data-thumb={i} aria-selected={i === 0 ? 'true' : 'false'} aria-label={`${i + 1}번째 사진${sl.caption ? `: ${sl.caption}` : ''}`}>
+          <img src={thumb(sl.src)} alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" />
+        </button>
+      ))}
+    </div>
+  )}
 
   {mode === 'full' && (
     <div class="tools" role="toolbar" aria-label="작품 감상 도구">
@@ -48,9 +104,19 @@ const vtName = `art-${post.id}`;
     </div>
   )}
   {mode === 'full' && <p class="tool-hint" data-tool-hint aria-live="polite"></p>}
-  {mode === 'full' && (
+  {mode === 'full' && !many && (
     <figcaption class="credit label">
       {img.credit} · {img.license}
+    </figcaption>
+  )}
+  {many && (
+    <figcaption class="caps">
+      {slides.map((sl, i) => (
+        <p class="cap" data-cap-i={i} hidden={i !== 0}>
+          {sl.caption && <span class="cap-t">{sl.caption}</span>}
+          <span class="credit label">{sl.credit} · {sl.license}</span>
+        </p>
+      ))}
     </figcaption>
   )}
 </figure>
@@ -133,4 +199,55 @@ const vtName = `art-${post.id}`;
     .art[data-mode='full'] .frame { margin: 0 calc(var(--pad) * -1); box-shadow: none; }
   }
   .credit { margin-top: 14px; text-transform: none; letter-spacing: .02em; }
+  /* 여러 장 슬라이드: 액자 크기는 대표 사진 비율로 고정하고, 사진은 그 안에 맞춰 넣어요 */
+  /* 대표 사진 비율 그대로, 화면 높이를 넘지 않게: 높이 상한 × 비율만큼만 넓어져요 */
+  .art[data-gallery] { --gh: min(82vh, 980px); }
+  .art[data-gallery] .frame { aspect-ratio: var(--ar, 4 / 5); width: min(100%, calc(var(--gh) * var(--ar, .8))); background: var(--paper); }
+  .track {
+    position: absolute; inset: 0; display: flex; overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain;
+    scrollbar-width: none; outline: none;
+  }
+  .track::-webkit-scrollbar { display: none; }
+  .track:focus-visible { box-shadow: inset 0 0 0 2px var(--accent); }
+  .slide { position: relative; flex: 0 0 100%; height: 100%; display: grid; place-items: center; scroll-snap-align: center; scroll-snap-stop: always; overflow: hidden; }
+  .art[data-gallery] .slide img { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; -webkit-user-drag: none; }
+  .frame.loupe-on .track, .frame.spot-on .track { overflow-x: hidden; touch-action: none; }
+  .slide.is-broken .art-img { display: none; }
+  .slide.is-broken .art-fallback { display: grid; }
+
+  .nav {
+    position: absolute; top: 50%; z-index: 3; width: 44px; height: 44px; margin-top: -22px;
+    display: grid; place-items: center; border-radius: 50%;
+    background: rgba(243, 242, 238, .92); color: var(--ink); font-size: 26px; line-height: 1;
+    box-shadow: 0 6px 18px -6px rgba(0,0,0,.35);
+    transition: opacity .3s var(--ease), background .3s var(--ease), color .3s var(--ease);
+  }
+  .nav.prev { left: 12px; } .nav.next { right: 12px; }
+  .nav:disabled { opacity: 0; pointer-events: none; }
+  @media (hover: hover) { .nav:hover { background: var(--ink); color: var(--wall); } }
+  .count {
+    position: absolute; right: 12px; bottom: 12px; z-index: 3; margin: 0;
+    padding: 4px 10px; border-radius: 999px; background: rgba(20,20,18,.72); color: #f3f2ee;
+    font-size: 11px; letter-spacing: .08em; pointer-events: none;
+  }
+
+  .thumbs { display: flex; gap: 8px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px; }
+  .thumbs::-webkit-scrollbar { display: none; }
+  .thumb { flex: 0 0 auto; width: 64px; height: 64px; padding: 0; border: 0; overflow: hidden; background: var(--paper); opacity: .55; outline: 1px solid transparent; outline-offset: 2px; transition: opacity .3s var(--ease), outline-color .3s var(--ease); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb[aria-selected='true'] { opacity: 1; outline-color: var(--ink); }
+  @media (hover: hover) { .thumb:hover { opacity: 1; } }
+
+  .caps { margin-top: 14px; }
+  .cap { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+  .cap-t { font-size: 14px; font-weight: 600; color: var(--ink); }
+  .caps .credit { margin-top: 0; }
+  @media (max-width: 640px) {
+    .art[data-gallery] { --gh: 72vh; }
+    .art[data-gallery] .frame { width: calc(100% + var(--pad) * 2); max-height: var(--gh); }
+    .nav { width: 38px; height: 38px; margin-top: -19px; font-size: 22px; }
+    .nav.prev { left: 8px; } .nav.next { right: 8px; }
+    .thumb { width: 56px; height: 56px; }
+  }
 </style>

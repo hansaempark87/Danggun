@@ -1,0 +1,19 @@
+---
+// 시험: 입체 작품(건축·조각 등) 사진 여러 장을 슬라이드로 넘겨 보기.
+// 실제 작품 페이지와 같은 화면에 gallery 만 켜서 보여 줘요. 승인되면 src/data/features.ts 의 gallery 를 true 로.
+import Work from '../../works/[slug].astro';
+import { getAllPosts, isPublished } from '../../../lib/posts';
+
+export async function getStaticPaths() {
+  const posts = await getAllPosts();
+  return posts
+    .map((post, i) => ({ post, i }))
+    .filter(({ post }) => post.data.gallery.length > 0)
+    .map(({ post, i }) => ({
+      params: { slug: post.id },
+      props: { post, older: posts[i + 1], newer: posts[i - 1] && isPublished(posts[i - 1]) ? posts[i - 1] : undefined, no: posts.length - i },
+    }));
+}
+const { post, older, newer, no } = Astro.props;
+---
+<Work post={post} older={older} newer={newer} no={no} preview={!isPublished(post)} gallery studio />

@@ -26,6 +26,19 @@ const posts = defineCollection({
         license: z.string(),
       })
       .optional(),
+    // 입체 작품(건축·조각 등)의 다른 각도 사진. 대표 이미지 다음에 슬라이드로 넘겨 봐요.
+    gallery: z
+      .array(
+        z.object({
+          src: z.url(),
+          zoom: z.url().optional(),
+          alt: z.string(),
+          caption: z.string(),
+          credit: z.string(),
+          license: z.string(),
+        }),
+      )
+      .default([]),
     // 이미지 대신 포스터에 크게 보여 줄 글자(예: '@')
     glyph: z.string().optional(),
     question: z.string(),
