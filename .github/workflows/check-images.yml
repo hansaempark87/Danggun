@@ -3,7 +3,7 @@ name: check-images
 
 on:
   push:
-    paths: ['src/content/posts/**', 'scripts/check-images.mjs', '.github/image-query.txt']
+    paths: ['src/content/posts/**', 'scripts/check-images.mjs', 'scripts/check-browser.mjs', '.github/image-query.txt']
   schedule:
     - cron: '0 20 * * 0-4' # 매일 공개 전(KST 05:00)에 한 번 더
   workflow_dispatch:
