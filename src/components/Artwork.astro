@@ -36,7 +36,7 @@ const thumb = (u: string) => (/[?&]width=\d+/.test(u) ? u.replace(/([?&]width=)\
               class="slide"
               data-slide={i}
               data-zoom={sl.zoom}
-              data-cap={`${post.data.title}${sl.caption ? ` · ${sl.caption}` : ''} · ${sl.credit}`}
+              data-cap={`${post.data.title} · ${sl.credit}`}
               role="group"
               aria-roledescription="슬라이드"
               aria-label={`${i + 1} / ${slides.length}`}
@@ -112,10 +112,7 @@ const thumb = (u: string) => (/[?&]width=\d+/.test(u) ? u.replace(/([?&]width=)\
   {many && (
     <figcaption class="caps">
       {slides.map((sl, i) => (
-        <p class="cap" data-cap-i={i} hidden={i !== 0}>
-          {sl.caption && <span class="cap-t">{sl.caption}</span>}
-          <span class="credit label">{sl.credit} · {sl.license}</span>
-        </p>
+        <p class="cap credit label" data-cap-i={i} hidden={i !== 0}>{sl.credit} · {sl.license}</p>
       ))}
     </figcaption>
   )}
@@ -240,9 +237,8 @@ const thumb = (u: string) => (/[?&]width=\d+/.test(u) ? u.replace(/([?&]width=)\
   @media (hover: hover) { .thumb:hover { opacity: 1; } }
 
   .caps { margin-top: 14px; }
-  .cap { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
-  .cap-t { font-size: 14px; font-weight: 600; color: var(--ink); }
-  .caps .credit { margin-top: 0; }
+  .caps .cap { margin: 0; }
+  .caps .cap[hidden] { display: none; }
   @media (max-width: 640px) {
     .art[data-gallery] { --gh: 72vh; }
     .art[data-gallery] .frame { width: calc(100% + var(--pad) * 2); max-height: var(--gh); }
