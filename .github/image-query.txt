@@ -1,8 +1,7 @@
-Strawberry Thief textile
-William Morris Strawberry thief
-Sainte-Chapelle haute
-Sainte Chapelle upper chapel
-Sainte-Chapelle stained glass windows
-Sainte-Chapelle Île de la Cité exterior
-a:vam|https://en.wikipedia.org/wiki/Strawberry_Thief
-txt:hand|https://en.wikipedia.org/wiki/Ssireum_(painting)
+Sainte-Chapelle chapelle basse
+Sainte-Chapelle lower chapel
+og:https://clevelandart.org/art/1937.696
+og:https://commons.wikimedia.org/wiki/File:Sainte-Chapelle_(Upper_chapel).jpg
+og:https://commons.wikimedia.org/wiki/File:Sainte-Chapelle_du_Palais.jpg
+txt:씨름|https://ko.wikipedia.org/wiki/단원_풍속도첩
+txt:Ssireum|https://en.wikipedia.org/wiki/Kim_Hong-do
