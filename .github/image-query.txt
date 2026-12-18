@@ -1,7 +1,6 @@
-Sainte-Chapelle chapelle basse
-Sainte-Chapelle lower chapel
-og:https://clevelandart.org/art/1937.696
+txt:씨름|https://ko.wikipedia.org/wiki/김홍도
+txt:hand|https://en.wikipedia.org/wiki/Ssireum_(painting)
+a:씨름|https://encykorea.aks.ac.kr/Article/Search/씨름도
+txt:손|https://www.museum.go.kr/site/main/relic/treasure/view?relicId=1008
+og:https://www.clevelandart.org/art/1937.696
 og:https://commons.wikimedia.org/wiki/File:Sainte-Chapelle_(Upper_chapel).jpg
-og:https://commons.wikimedia.org/wiki/File:Sainte-Chapelle_du_Palais.jpg
-txt:씨름|https://ko.wikipedia.org/wiki/단원_풍속도첩
-txt:Ssireum|https://en.wikipedia.org/wiki/Kim_Hong-do
