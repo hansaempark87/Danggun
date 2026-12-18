@@ -1,3 +1,3 @@
-a:씨름|https://www.museum.go.kr/site/main/relic/search/list?searchWord=씨름
-a:씨름|https://www.museum.go.kr/site/main/relic/treasure/list
-txt:씨름|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1121105270000
+txt:extract|https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=씨름_(김홍도)
+txt:extract|https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=단원_풍속도첩
+txt:extract|https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ssireum_(painting)
