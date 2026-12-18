@@ -11,7 +11,7 @@ export type Pick = {
   tags?: string[]; // 그림 타입 테스트와 연결: 어울리는 축 글자(F느낌 R이유 C고요 H열기 P현실 I상상 D몰입 E탐험)
 };
 
-export const PICKS_WEEK = '2026-12-14';
+export const PICKS_WEEK = '2026-12-21';
 
 export const PICKS: Pick[] = [
   {
@@ -20,7 +20,7 @@ export const PICKS: Pick[] = [
     start: '2026-09-16',
     end: '2026-12-27',
     why: '누적 관람객 10만 명을 넘긴 화제의 특별전. 국보 〈금강전도〉를 비롯한 216점이 나왔고, 관람객 절반 이상이 다른 지역에서 찾아올 만큼 반응이 좋아요.',
-    info: '월요일 휴관 · 12월 27일 종료, 남은 기간 2주',
+    info: '월요일 휴관 · 12월 27일(일) 종료, 이번 주가 마지막이에요',
     url: 'https://nol.yanolja.com/ticket/products/26011790',
     tags: ['C', 'P', 'F'],
   },

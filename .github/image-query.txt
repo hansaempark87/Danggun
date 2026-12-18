@@ -1,3 +1,0 @@
-txt:extract|https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=씨름_(김홍도)
-txt:extract|https://ko.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=단원_풍속도첩
-txt:extract|https://en.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&format=json&redirects=1&titles=Ssireum_(painting)
