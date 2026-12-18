@@ -1,6 +1,3 @@
-txt:씨름|https://ko.wikipedia.org/wiki/김홍도
-txt:hand|https://en.wikipedia.org/wiki/Ssireum_(painting)
-a:씨름|https://encykorea.aks.ac.kr/Article/Search/씨름도
-txt:손|https://www.museum.go.kr/site/main/relic/treasure/view?relicId=1008
-og:https://www.clevelandart.org/art/1937.696
-og:https://commons.wikimedia.org/wiki/File:Sainte-Chapelle_(Upper_chapel).jpg
+a:씨름|https://www.museum.go.kr/site/main/relic/search/list?searchWord=씨름
+a:씨름|https://www.museum.go.kr/site/main/relic/treasure/list
+txt:씨름|https://www.heritage.go.kr/heri/cul/culSelectDetail.do?ccbaCpno=1121105270000
