@@ -1,5 +1,6 @@
-Strawberry Thief
-Earthrise
-Ssireum Kim Hong-do
-Sainte-Chapelle
-txt:hand|https://en.wikipedia.org/wiki/Ssireum_(painting)
+Morris Strawberry
+Danwon pungsokdo
+김홍도 씨름
+txt:rotat|https://en.wikipedia.org/wiki/Earthrise
+txt:손|https://ko.wikipedia.org/wiki/씨름_(그림)
+txt:thrush|https://en.wikipedia.org/wiki/Strawberry_Thief
