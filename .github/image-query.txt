@@ -1,0 +1,12 @@
+Strawberry Thief Morris
+Earthrise Apollo 8 AS08-14-2383
+Kim Hong-do Ssireum wrestling
+Sainte-Chapelle upper chapel interior
+Sainte-Chapelle exterior
+txt:Strawberry Thief|https://en.wikipedia.org/wiki/Strawberry_Thief
+txt:orient|https://en.wikipedia.org/wiki/Earthrise
+txt:Anders|https://en.wikipedia.org/wiki/Earthrise
+txt:hand|https://en.wikipedia.org/wiki/Ssireum_(painting)
+txt:Crown of Thorns|https://en.wikipedia.org/wiki/Sainte-Chapelle
+txt:livres|https://en.wikipedia.org/wiki/Sainte-Chapelle
+og:https://www.vam.ac.uk/articles/the-strawberry-thief-pattern
