@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-24T22:40:44.541Z",
+  "updatedAt": "2026-12-25T00:47:31.949Z",
   "source": "한국문화정보원 문화정보 (공공데이터포털)",
   "range": {
     "from": "2026-12-25",
@@ -7882,20 +7882,6 @@
         "addr": "전북특별자치도 전주시 덕진구 소리로 31 한국소리문화의전당"
       },
       {
-        "seq": "405147",
-        "title": "《징게 맹갱 외에밋들, 물이 있던 자리》",
-        "start": "2026-10-23",
-        "end": "2027-02-14",
-        "place": "전북도립미술관",
-        "realm": "전시",
-        "area": "전북",
-        "sigungu": "완주군",
-        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202610/2db75224e69346ab9e5f9b711cca4bde.png",
-        "url": "https://www.jma.go.kr/web/page.php?pcode=AA02&exhibit_code=26101919100059&&s_ecate=1",
-        "price": "무료",
-        "addr": "전북특별자치도 완주군 구이면 모악산길 111-6 전북도립미술관"
-      },
-      {
         "seq": "405146",
         "title": "전북미술사 연구시리즈Ⅱ《참여의 미술, 온다라미술관》",
         "start": "2026-10-23",
@@ -7906,6 +7892,20 @@
         "sigungu": "완주군",
         "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202610/6faf22f1698b49fd8e23c81053647336.png",
         "url": "https://www.jma.go.kr/web/page.php?pcode=AA02&exhibit_code=26101919062984&&s_ecate=1",
+        "price": "무료",
+        "addr": "전북특별자치도 완주군 구이면 모악산길 111-6 전북도립미술관"
+      },
+      {
+        "seq": "405147",
+        "title": "《징게 맹갱 외에밋들, 물이 있던 자리》",
+        "start": "2026-10-23",
+        "end": "2027-02-14",
+        "place": "전북도립미술관",
+        "realm": "전시",
+        "area": "전북",
+        "sigungu": "완주군",
+        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202610/2db75224e69346ab9e5f9b711cca4bde.png",
+        "url": "https://www.jma.go.kr/web/page.php?pcode=AA02&exhibit_code=26101919100059&&s_ecate=1",
         "price": "무료",
         "addr": "전북특별자치도 완주군 구이면 모악산길 111-6 전북도립미술관"
       }
