@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T22:38:27.376Z",
+  "updatedAt": "2026-12-28T00:18:17.083Z",
   "source": "한국문화정보원 문화정보 (공공데이터포털)",
   "range": {
     "from": "2026-12-28",
@@ -175,20 +175,6 @@
       "addr": "대구광역시 달서구 공원순환로 201 대구문화예술회관"
     },
     {
-      "seq": "413540",
-      "title": "[대구] 대구시립교향악단, 신년음악회",
-      "start": "2027-01-08",
-      "end": "2027-01-08",
-      "place": "대구콘서트하우스 그랜드홀",
-      "realm": "음악/콘서트",
-      "area": "대구",
-      "sigungu": "중구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026121421171732900.jpg",
-      "url": "https://nol.yanolja.com/ticket/products/26017526",
-      "price": "R석 30,000원, S석 16,000원, H석 10,000원",
-      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
-    },
-    {
       "seq": "413303",
       "title": "[대구] 손세혁 피아노 독주회",
       "start": "2027-01-08",
@@ -200,6 +186,20 @@
       "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026121121255652038.png",
       "url": "https://www.ticketlink.co.kr/product/65949",
       "price": "전석 40,000원",
+      "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
+    },
+    {
+      "seq": "413540",
+      "title": "[대구] 대구시립교향악단, 신년음악회",
+      "start": "2027-01-08",
+      "end": "2027-01-08",
+      "place": "대구콘서트하우스 그랜드홀",
+      "realm": "음악/콘서트",
+      "area": "대구",
+      "sigungu": "중구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026121421171732900.jpg",
+      "url": "https://nol.yanolja.com/ticket/products/26017526",
+      "price": "R석 30,000원, S석 16,000원, H석 10,000원",
       "addr": "대구광역시 중구 태평로 141 대구콘서트하우스 그랜드홀"
     },
     {
@@ -374,20 +374,6 @@
         "addr": "서울특별시 종로구 인사동길 41-1 인사아트센터"
       },
       {
-        "seq": "411243",
-        "title": "라라라 송년음악회",
-        "start": "2026-12-28",
-        "end": "2026-12-28",
-        "place": "롯데콘서트홀",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "송파구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321251409270.jpg",
-        "url": "https://www.lotteconcerthall.com/product/performance/261277",
-        "price": "R석 120,000원, S석 100,000원, A석 80,000원, B석 60,000원, 시야방해 S석 70,000원, 시야방해 A석 56,00",
-        "addr": "서울특별시 송파구 올림픽로 300 롯데월드몰 8층 롯데콘서트홀"
-      },
-      {
         "seq": "410304",
         "title": "김우주 피아노 리사이틀",
         "start": "2026-12-28",
@@ -402,18 +388,18 @@
         "addr": "서울특별시 강남구 강남대로 652 거암아트홀"
       },
       {
-        "seq": "413493",
-        "title": "피아니스트 고다연, Beyond Dimensions: 차원을 넘어",
+        "seq": "411243",
+        "title": "라라라 송년음악회",
         "start": "2026-12-28",
         "end": "2026-12-28",
-        "place": "콘서트홀 나누",
+        "place": "롯데콘서트홀",
         "realm": "음악/콘서트",
         "area": "서울",
-        "sigungu": "마포구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_202612142117782520.jpg",
-        "url": "https://booking.naver.com/booking/12/bizes/1269745",
-        "price": "전석 20,000원",
-        "addr": "서울특별시 마포구 망원로 66 (망원동) 지하1층"
+        "sigungu": "송파구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321251409270.jpg",
+        "url": "https://www.lotteconcerthall.com/product/performance/261277",
+        "price": "R석 120,000원, S석 100,000원, A석 80,000원, B석 60,000원, 시야방해 S석 70,000원, 시야방해 A석 56,00",
+        "addr": "서울특별시 송파구 올림픽로 300 롯데월드몰 8층 롯데콘서트홀"
       },
       {
         "seq": "414441",
@@ -428,6 +414,20 @@
         "url": "https://nol.yanolja.com/ticket/products/26017781",
         "price": "전석 48,600원",
         "addr": "서울특별시 종로구 율곡로 228 지하1"
+      },
+      {
+        "seq": "413493",
+        "title": "피아니스트 고다연, Beyond Dimensions: 차원을 넘어",
+        "start": "2026-12-28",
+        "end": "2026-12-28",
+        "place": "콘서트홀 나누",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "마포구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_202612142117782520.jpg",
+        "url": "https://booking.naver.com/booking/12/bizes/1269745",
+        "price": "전석 20,000원",
+        "addr": "서울특별시 마포구 망원로 66 (망원동) 지하1층"
       },
       {
         "seq": "412225",
@@ -514,6 +514,34 @@
         "addr": ""
       },
       {
+        "seq": "409452",
+        "title": "유예린 피아노 독주회",
+        "start": "2026-12-29",
+        "end": "2026-12-29",
+        "place": "일신홀",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "용산구",
+        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/be727a7d4ad64dbb944fe01290b7c33a.jpg",
+        "url": "https://nol.yanolja.com/ticket/products/26016862",
+        "price": "전석 20,000원",
+        "addr": "서울특별시 용산구 한남대로 98 일신홀"
+      },
+      {
+        "seq": "411301",
+        "title": "제3회 달문가야금연주단 정기연주회, 열 두 줄에 실어 나빌레라; 사계四季, 장단의 흐름",
+        "start": "2026-12-29",
+        "end": "2026-12-29",
+        "place": "국립국악원 우면당",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "서초구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321231771811.gif",
+        "url": "https://nol.yanolja.com/ticket/products/26015965",
+        "price": "전석 20,000원",
+        "addr": "서울특별시 서초구 남부순환로 2364 국립국악원"
+      },
+      {
         "seq": "409904",
         "title": "제10회 서울컨템포콰이어 정기연주회",
         "start": "2026-12-29",
@@ -596,34 +624,6 @@
         "url": "https://www.sejongpac.or.kr/dfac/dfacPerformance/dfacPerformance/performTicket.do?performIdx=37893&menuNo=1200007",
         "price": "전석 20,000원",
         "addr": "서울특별시 강북구 월계로 173 북서울꿈의숲아트센터"
-      },
-      {
-        "seq": "411301",
-        "title": "제3회 달문가야금연주단 정기연주회, 열 두 줄에 실어 나빌레라; 사계四季, 장단의 흐름",
-        "start": "2026-12-29",
-        "end": "2026-12-29",
-        "place": "국립국악원 우면당",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "서초구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321231771811.gif",
-        "url": "https://nol.yanolja.com/ticket/products/26015965",
-        "price": "전석 20,000원",
-        "addr": "서울특별시 서초구 남부순환로 2364 국립국악원"
-      },
-      {
-        "seq": "409452",
-        "title": "유예린 피아노 독주회",
-        "start": "2026-12-29",
-        "end": "2026-12-29",
-        "place": "일신홀",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "용산구",
-        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/be727a7d4ad64dbb944fe01290b7c33a.jpg",
-        "url": "https://nol.yanolja.com/ticket/products/26016862",
-        "price": "전석 20,000원",
-        "addr": "서울특별시 용산구 한남대로 98 일신홀"
       },
       {
         "seq": "366524",
@@ -752,46 +752,18 @@
         "addr": ""
       },
       {
-        "seq": "410184",
-        "title": "칸타빌레 클래식 기획연주회 33, 앙상블 결 송년음악회",
+        "seq": "411887",
+        "title": "제833회 KBS교향악단 정기연주회",
         "start": "2026-12-30",
         "end": "2026-12-30",
-        "place": "칸타빌레 클래식 아트홀",
+        "place": "예술의전당 [서울] 콘서트홀",
         "realm": "음악/콘서트",
         "area": "서울",
         "sigungu": "서초구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121171405534.jpg",
-        "url": "https://booking.naver.com/booking/12/bizes/1109124",
-        "price": "전석 30,000원",
-        "addr": ""
-      },
-      {
-        "seq": "412526",
-        "title": "제2회 대한민국전통예인협회 정기연주, 잇다: 續",
-        "start": "2026-12-30",
-        "end": "2026-12-30",
-        "place": "서울돈화문국악당",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "종로구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120721173809873.jpg",
-        "url": "https://sdtt.moonhwain.kr:447/rsvc/rsv_pm.html?b_id=sdtt&p_idx=735",
-        "price": "전석 20,000원",
-        "addr": "서울특별시 종로구 율곡로 102 서울돈화문국악당"
-      },
-      {
-        "seq": "413330",
-        "title": "제2회 유니세프 후원자 합창단 정기연주회: CARITAS",
-        "start": "2026-12-30",
-        "end": "2026-12-30",
-        "place": "꿈의숲아트센터 콘서트홀",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "강북구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026121121171499244.jpg",
-        "url": "https://www.sejongpac.or.kr/dfac/dfacPerformance/dfacPerformance/performTicket.do?performIdx=37942&menuNo=1200007",
-        "price": "전석무료",
-        "addr": "서울특별시 강북구 월계로 173 북서울꿈의숲아트센터"
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321333170295.gif",
+        "url": "https://ticket.yes24.com/Perf/56447",
+        "price": "R석 150,000원, S석 120,000원, A석 80,000원, B석 50,000원, C석 10,000원",
+        "addr": "서울특별시 서초구 남부순환로 2406 예술의전당"
       },
       {
         "seq": "411528",
@@ -808,18 +780,46 @@
         "addr": "서울특별시 서초구 남부순환로 2406 예술의전당"
       },
       {
-        "seq": "411887",
-        "title": "제833회 KBS교향악단 정기연주회",
+        "seq": "413330",
+        "title": "제2회 유니세프 후원자 합창단 정기연주회: CARITAS",
         "start": "2026-12-30",
         "end": "2026-12-30",
-        "place": "예술의전당 [서울] 콘서트홀",
+        "place": "꿈의숲아트센터 콘서트홀",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "강북구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026121121171499244.jpg",
+        "url": "https://www.sejongpac.or.kr/dfac/dfacPerformance/dfacPerformance/performTicket.do?performIdx=37942&menuNo=1200007",
+        "price": "전석무료",
+        "addr": "서울특별시 강북구 월계로 173 북서울꿈의숲아트센터"
+      },
+      {
+        "seq": "412526",
+        "title": "제2회 대한민국전통예인협회 정기연주, 잇다: 續",
+        "start": "2026-12-30",
+        "end": "2026-12-30",
+        "place": "서울돈화문국악당",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "종로구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120721173809873.jpg",
+        "url": "https://sdtt.moonhwain.kr:447/rsvc/rsv_pm.html?b_id=sdtt&p_idx=735",
+        "price": "전석 20,000원",
+        "addr": "서울특별시 종로구 율곡로 102 서울돈화문국악당"
+      },
+      {
+        "seq": "410184",
+        "title": "칸타빌레 클래식 기획연주회 33, 앙상블 결 송년음악회",
+        "start": "2026-12-30",
+        "end": "2026-12-30",
+        "place": "칸타빌레 클래식 아트홀",
         "realm": "음악/콘서트",
         "area": "서울",
         "sigungu": "서초구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321333170295.gif",
-        "url": "https://ticket.yes24.com/Perf/56447",
-        "price": "R석 150,000원, S석 120,000원, A석 80,000원, B석 50,000원, C석 10,000원",
-        "addr": "서울특별시 서초구 남부순환로 2406 예술의전당"
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121171405534.jpg",
+        "url": "https://booking.naver.com/booking/12/bizes/1109124",
+        "price": "전석 30,000원",
+        "addr": ""
       },
       {
         "seq": "405809",
@@ -1256,20 +1256,6 @@
         "addr": "서울특별시 마포구 백범로 35 서강대학교 메리홀"
       },
       {
-        "seq": "411520",
-        "title": "[서울 강남] 지브리＆디즈니 오케스트라 콘서트",
-        "start": "2026-12-31",
-        "end": "2026-12-31",
-        "place": "코엑스아티움(Coex Artium)",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "강남구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321281682355.gif",
-        "url": "https://nol.yanolja.com/ticket/products/26014573",
-        "price": "VIP석 130,000원, R석 110,000원, S석 90,000원, A석 70,000원, B석 60,000원, 시야방해석 50,000원",
-        "addr": ""
-      },
-      {
         "seq": "413708",
         "title": "앙상블 자유(JaU) 제2회 정기연주회",
         "start": "2026-12-31",
@@ -1298,6 +1284,20 @@
         "addr": "서울특별시 서초구 남부순환로 2406 예술의전당"
       },
       {
+        "seq": "409020",
+        "title": "아크 기타 듀오 & 프렌즈 : A Decade of Evolution (데뷔 10주년 리사이틀)",
+        "start": "2026-12-31",
+        "end": "2026-12-31",
+        "place": "세종문화회관 세종체임버홀",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "종로구",
+        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/3ce493d7cd2f48459246716e66e683bf.jpg",
+        "url": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37844&menuNo=200320",
+        "price": "R석 5만원, S석 3만원",
+        "addr": "서울특별시 종로구 세종대로 175 세종문화회관"
+      },
+      {
         "seq": "410498",
         "title": "Plus Chamber Group 송년음악회: 클래식 만찬",
         "start": "2026-12-31",
@@ -1312,6 +1312,20 @@
         "addr": "서울특별시 서초구 남부순환로 2406 예술의전당"
       },
       {
+        "seq": "411520",
+        "title": "[서울 강남] 지브리＆디즈니 오케스트라 콘서트",
+        "start": "2026-12-31",
+        "end": "2026-12-31",
+        "place": "코엑스아티움(Coex Artium)",
+        "realm": "음악/콘서트",
+        "area": "서울",
+        "sigungu": "강남구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321281682355.gif",
+        "url": "https://nol.yanolja.com/ticket/products/26014573",
+        "price": "VIP석 130,000원, R석 110,000원, S석 90,000원, A석 70,000원, B석 60,000원, 시야방해석 50,000원",
+        "addr": ""
+      },
+      {
         "seq": "402022",
         "title": "국립창극단",
         "start": "2026-12-31",
@@ -1324,20 +1338,6 @@
         "url": "https://www.ntok.go.kr/ntok/pm/prfmng/performanceDetail.do?mi=21008&perfId=267143",
         "price": "R석 6만원 / S석 4만원 / A석 2만원",
         "addr": "서울특별시 중구 장충단로 59 국립극장"
-      },
-      {
-        "seq": "409020",
-        "title": "아크 기타 듀오 & 프렌즈 : A Decade of Evolution (데뷔 10주년 리사이틀)",
-        "start": "2026-12-31",
-        "end": "2026-12-31",
-        "place": "세종문화회관 세종체임버홀",
-        "realm": "음악/콘서트",
-        "area": "서울",
-        "sigungu": "종로구",
-        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202611/3ce493d7cd2f48459246716e66e683bf.jpg",
-        "url": "https://www.sejongpac.or.kr/portal/performance/performance/performTicket.do?performIdx=37844&menuNo=200320",
-        "price": "R석 5만원, S석 3만원",
-        "addr": "서울특별시 종로구 세종대로 175 세종문화회관"
       },
       {
         "seq": "411401",
@@ -2852,18 +2852,18 @@
         "addr": ""
       },
       {
-        "seq": "404292",
-        "title": "[대학로] 포쉬",
+        "seq": "404012",
+        "title": "[대학로] 마하고니",
         "start": "2026-11-03",
         "end": "2027-01-24",
-        "place": "굿씨어터",
-        "realm": "연극",
+        "place": "링크아트센터 페이코홀",
+        "realm": "뮤지컬/오페라",
         "area": "서울",
         "sigungu": "종로구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_202610242124450737.jpg",
-        "url": "https://www.ticketlink.co.kr/product/66150",
-        "price": "일반석 66,000원, 시야제한석 30,000원",
-        "addr": "서울특별시 종로구 대학로 144 지하 2층 굿씨어터"
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_2026102421284041422.jpg",
+        "url": "https://ticket.yes24.com/Perf/60316",
+        "price": "R석 77,000원, S석 66,000원, A석 55,000원",
+        "addr": "서울특별시 종로구 대학로14길 29 링크아트센터"
       },
       {
         "seq": "404258",
@@ -2880,18 +2880,18 @@
         "addr": "서울특별시 종로구 동숭길 123 드림아트센터"
       },
       {
-        "seq": "404012",
-        "title": "[대학로] 마하고니",
+        "seq": "404292",
+        "title": "[대학로] 포쉬",
         "start": "2026-11-03",
         "end": "2027-01-24",
-        "place": "링크아트센터 페이코홀",
-        "realm": "뮤지컬/오페라",
+        "place": "굿씨어터",
+        "realm": "연극",
         "area": "서울",
         "sigungu": "종로구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_2026102421284041422.jpg",
-        "url": "https://ticket.yes24.com/Perf/60316",
-        "price": "R석 77,000원, S석 66,000원, A석 55,000원",
-        "addr": "서울특별시 종로구 대학로14길 29 링크아트센터"
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_202610242124450737.jpg",
+        "url": "https://www.ticketlink.co.kr/product/66150",
+        "price": "일반석 66,000원, 시야제한석 30,000원",
+        "addr": "서울특별시 종로구 대학로 144 지하 2층 굿씨어터"
       },
       {
         "seq": "405451",
@@ -5872,20 +5872,6 @@
         "addr": "강원특별자치도 춘천시 스포츠타운길399번길 25 KT＆G 상상마당 춘천"
       },
       {
-        "seq": "413513",
-        "title": "라킷키 개인전 《점을 놓는 방법》",
-        "start": "2026-12-17",
-        "end": "2027-01-02",
-        "place": "KT&G 상상마당 [춘천]",
-        "realm": "전시",
-        "area": "강원",
-        "sigungu": "춘천시",
-        "thumb": "https://www.culture.go.kr/upload/ucms/oneCltInfo/2026/202612/b466a923d25e417dbf75e9d4a7b8ddbb.jpg",
-        "url": "https://archivist.kr/exi?m=gov&i=1797246881",
-        "price": "무료",
-        "addr": "강원특별자치도 춘천시 스포츠타운길399번길 25 KT＆G 상상마당 춘천"
-      },
-      {
         "seq": "414438",
         "title": "[춘천] 첼리스트 홍진호의 CELLO HOMECOMING",
         "start": "2027-01-07",
@@ -6593,18 +6579,18 @@
       "addr": "서울특별시 종로구 인사동10길 22 갤러리 그림손"
     },
     {
-      "seq": "411243",
-      "title": "라라라 송년음악회",
+      "seq": "410304",
+      "title": "김우주 피아노 리사이틀",
       "start": "2026-12-28",
       "end": "2026-12-28",
-      "place": "롯데콘서트홀",
+      "place": "거암아트홀",
       "realm": "음악/콘서트",
       "area": "서울",
-      "sigungu": "송파구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321251409270.jpg",
-      "url": "https://www.lotteconcerthall.com/product/performance/261277",
-      "price": "R석 120,000원, S석 100,000원, A석 80,000원, B석 60,000원, 시야방해 S석 70,000원, 시야방해 A석 56,00",
-      "addr": "서울특별시 송파구 올림픽로 300 롯데월드몰 8층 롯데콘서트홀"
+      "sigungu": "강남구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121175918849.gif",
+      "url": "https://nol.yanolja.com/ticket/products/26016889",
+      "price": "전석 100,000원",
+      "addr": "서울특별시 강남구 강남대로 652 거암아트홀"
     },
     {
       "seq": "413918",
@@ -6621,18 +6607,18 @@
       "addr": "서울특별시 강남구 선릉로 668 강남문화재단"
     },
     {
-      "seq": "410304",
-      "title": "김우주 피아노 리사이틀",
+      "seq": "411243",
+      "title": "라라라 송년음악회",
       "start": "2026-12-28",
       "end": "2026-12-28",
-      "place": "거암아트홀",
+      "place": "롯데콘서트홀",
       "realm": "음악/콘서트",
       "area": "서울",
-      "sigungu": "강남구",
-      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120121175918849.gif",
-      "url": "https://nol.yanolja.com/ticket/products/26016889",
-      "price": "전석 100,000원",
-      "addr": "서울특별시 강남구 강남대로 652 거암아트홀"
+      "sigungu": "송파구",
+      "thumb": "https://www.culture.go.kr/upload/rdf/26/12/rdf_2026120321251409270.jpg",
+      "url": "https://www.lotteconcerthall.com/product/performance/261277",
+      "price": "R석 120,000원, S석 100,000원, A석 80,000원, B석 60,000원, 시야방해 S석 70,000원, 시야방해 A석 56,00",
+      "addr": "서울특별시 송파구 올림픽로 300 롯데월드몰 8층 롯데콘서트홀"
     },
     {
       "seq": "414140",
