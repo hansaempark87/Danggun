@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T23:39:00.739Z",
+  "updatedAt": "2026-12-31T01:23:30.109Z",
   "source": "한국문화정보원 문화정보 (공공데이터포털)",
   "range": {
     "from": "2026-12-31",
@@ -656,20 +656,6 @@
         "addr": "경기도 광주시 회안대로 891 광주시문화재단 남한산성아트홀"
       },
       {
-        "seq": "394093",
-        "title": "[기억프로젝트Ⅹ] 기억의 창고",
-        "start": "2026-07-21",
-        "end": "2026-12-31",
-        "place": "안산어촌민속박물관",
-        "realm": "전시",
-        "area": "경기",
-        "sigungu": "안산시",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/08/rdf_2026081921241925256.jpg",
-        "url": "https://www.ansanuc.net/museum/exh/exhDetail.do?currentPageNo=1&bigCategoryIdx=0&statusType=ing&exhIdx=17",
-        "price": "2,000원",
-        "addr": "경기도 안산시 단원구 대부황금로 7 안산어촌민속박물관"
-      },
-      {
         "seq": "394094",
         "title": "[기획전시] 기억의 포구",
         "start": "2026-07-21",
@@ -680,6 +666,20 @@
         "sigungu": "안산시",
         "thumb": "https://www.culture.go.kr/upload/rdf/26/08/rdf_2026081921241901866.jpg",
         "url": "https://www.ansanuc.net/museum/exh/exhDetail.do?currentPageNo=1&bigCategoryIdx=0&statusType=ing&exhIdx=16",
+        "price": "2,000원",
+        "addr": "경기도 안산시 단원구 대부황금로 7 안산어촌민속박물관"
+      },
+      {
+        "seq": "394093",
+        "title": "[기억프로젝트Ⅹ] 기억의 창고",
+        "start": "2026-07-21",
+        "end": "2026-12-31",
+        "place": "안산어촌민속박물관",
+        "realm": "전시",
+        "area": "경기",
+        "sigungu": "안산시",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/08/rdf_2026081921241925256.jpg",
+        "url": "https://www.ansanuc.net/museum/exh/exhDetail.do?currentPageNo=1&bigCategoryIdx=0&statusType=ing&exhIdx=17",
         "price": "2,000원",
         "addr": "경기도 안산시 단원구 대부황금로 7 안산어촌민속박물관"
       },
@@ -4410,20 +4410,6 @@
         "addr": "서울특별시 종로구 세종대로 175 세종문화회관"
       },
       {
-        "seq": "404012",
-        "title": "[대학로] 마하고니",
-        "start": "2026-11-03",
-        "end": "2027-01-24",
-        "place": "링크아트센터 페이코홀",
-        "realm": "뮤지컬/오페라",
-        "area": "서울",
-        "sigungu": "종로구",
-        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_2026102421284041422.jpg",
-        "url": "https://ticket.yes24.com/Perf/60316",
-        "price": "R석 77,000원, S석 66,000원, A석 55,000원",
-        "addr": "서울특별시 종로구 대학로14길 29 링크아트센터"
-      },
-      {
         "seq": "404258",
         "title": "[대학로] FATED",
         "start": "2026-11-03",
@@ -4436,6 +4422,20 @@
         "url": "https://www.ticketlink.co.kr/product/65818",
         "price": "R석 66,000원",
         "addr": "서울특별시 종로구 동숭길 123 드림아트센터"
+      },
+      {
+        "seq": "404012",
+        "title": "[대학로] 마하고니",
+        "start": "2026-11-03",
+        "end": "2027-01-24",
+        "place": "링크아트센터 페이코홀",
+        "realm": "뮤지컬/오페라",
+        "area": "서울",
+        "sigungu": "종로구",
+        "thumb": "https://www.culture.go.kr/upload/rdf/26/10/rdf_2026102421284041422.jpg",
+        "url": "https://ticket.yes24.com/Perf/60316",
+        "price": "R석 77,000원, S석 66,000원, A석 55,000원",
+        "addr": "서울특별시 종로구 대학로14길 29 링크아트센터"
       },
       {
         "seq": "404292",
