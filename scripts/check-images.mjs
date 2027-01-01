@@ -24,10 +24,12 @@ async function api(url) {
 async function probe(url) {
   // Commons는 요청이 몰리면 잠깐 429를 줘요. 기다렸다가 다시 시도해요.
   let r;
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < 6; i++) {
     r = await probeOnce(url);
     if (r.status !== 429 && r.status < 500) return r;
-    await sleep(15000 * (i + 1));
+    // Retry-After 가 오면 그만큼, 없으면 점점 길게(최대 90초) 기다려요.
+    const wait = r.retryAfter ? r.retryAfter * 1000 : Math.min(20000 * (i + 1), 90000);
+    await sleep(wait);
   }
   return r;
 }
@@ -37,7 +39,8 @@ async function probeOnce(url) {
     const res = await fetch(url, { headers: UA, redirect: 'follow' });
     const type = res.headers.get('content-type') || '';
     const buf = await res.arrayBuffer();
-    return { ok: res.ok && type.startsWith('image/'), status: res.status, type, kb: Math.round(buf.byteLength / 1024), final: res.url };
+    const retryAfter = Number(res.headers.get('retry-after')) || 0;
+    return { ok: res.ok && type.startsWith('image/'), status: res.status, type, kb: Math.round(buf.byteLength / 1024), final: res.url, retryAfter: Math.min(retryAfter, 120) };
   } catch (e) {
     return { ok: false, status: 0, type: String(e), kb: 0, final: url };
   }
